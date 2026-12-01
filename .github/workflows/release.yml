@@ -403,6 +403,7 @@ jobs:
       - name: Download all platform packages
         uses: actions/download-artifact@v4
         with:
+          pattern: "*-installer"
           path: release-staging
 
       - name: Collect release assets and compute SHA-256 checksums
