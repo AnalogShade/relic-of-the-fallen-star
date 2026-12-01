@@ -1,0 +1,470 @@
+name: Release Relic of the Fallen Star (Multi-OS)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Numéro de version à publier (ex: 0.1.0 — créera la release v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "4.6.1"
+  GODOT_RELEASE: "4.6.1-stable"
+  GODOT_TEMPLATE_DIR: "4.6.1.stable"
+
+jobs:
+  export-and-package-windows:
+    name: Export Multi-OS (Godot 4.6.1) & Windows Installer
+    runs-on: windows-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+      numeric_version: ${{ steps.meta.outputs.numeric_version }}
+
+    steps:
+      - name: Checkout repository (selective Git LFS)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Pull required Git LFS game assets and reclaim cache space
+        shell: pwsh
+        run: |
+          git lfs pull --exclude="godot/tests/**,godot/assets/audio/preview/**"
+          if ($LASTEXITCODE -ne 0) { throw "git lfs pull failed" }
+          # Free duplicate LFS object cache immediately so the runner keeps generous disk space
+          Remove-Item -Recurse -Force ".git/lfs" -ErrorAction SilentlyContinue
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, Used, Free -AutoSize
+
+      - name: Resolve release version and tag
+        id: meta
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $raw = "${{ inputs.version }}".Trim()
+          } else {
+            $raw = "${{ github.ref_name }}".Trim()
+          }
+          $clean = $raw.TrimStart("v", "V")
+          if (-not $clean) {
+            throw "Invalid version string: '$raw'"
+          }
+          $tag = "v$clean"
+
+          if ($clean -match '^(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?') {
+            $w = if ($Matches[4]) { $Matches[4] } else { "0" }
+            $numeric = "$($Matches[1]).$($Matches[2]).$($Matches[3]).$w"
+          } elseif ($clean -match '^(\d+)\.(\d+)$') {
+            $numeric = "$($Matches[1]).$($Matches[2]).0.0"
+          } else {
+            $numeric = "0.1.0.0"
+          }
+
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "version=$clean" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "numeric_version=$numeric" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Release tag: $tag | Version: $clean | Numeric: $numeric"
+
+      - name: Download Godot 4.6.1, export templates, and rcedit
+        shell: pwsh
+        run: |
+          $toolsDir = Join-Path $env:RUNNER_TEMP "godot-tools"
+          $tplDir = Join-Path $env:APPDATA "Godot\export_templates\$env:GODOT_TEMPLATE_DIR"
+          New-Item -ItemType Directory -Force -Path $toolsDir, $tplDir | Out-Null
+
+          Write-Host "Downloading Godot $env:GODOT_RELEASE..."
+          $godotZip = Join-Path $toolsDir "godot.zip"
+          curl.exe -fsSL -o $godotZip "https://github.com/godotengine/godot/releases/download/$env:GODOT_RELEASE/Godot_v$($env:GODOT_RELEASE)_win64.exe.zip"
+          Expand-Archive -Path $godotZip -DestinationPath $toolsDir -Force
+          Remove-Item $godotZip -Force
+
+          Write-Host "Downloading Godot export templates..."
+          $tpzPath = Join-Path $toolsDir "templates.zip"
+          curl.exe -fsSL -o $tpzPath "https://github.com/godotengine/godot/releases/download/$env:GODOT_RELEASE/Godot_v$($env:GODOT_RELEASE)_export_templates.tpz"
+          $tpzExtract = Join-Path $toolsDir "tpz_extract"
+          Expand-Archive -Path $tpzPath -DestinationPath $tpzExtract -Force
+          Remove-Item $tpzPath -Force
+
+          # Keep only the desktop release templates we need to minimize disk usage
+          $needed = @("windows_release_x86_64.exe", "linux_release.x86_64", "macos.zip", "version.txt")
+          foreach ($f in $needed) {
+            $src = Join-Path $tpzExtract "templates\$f"
+            if (Test-Path $src) {
+              Move-Item -Path $src -Destination (Join-Path $tplDir $f) -Force
+            } else {
+              throw "Missing required export template: $f"
+            }
+          }
+          Remove-Item -Recurse -Force $tpzExtract
+
+          Write-Host "Downloading rcedit-x64..."
+          curl.exe -fsSL -o (Join-Path $toolsDir "rcedit-x64.exe") "https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe"
+          Get-ChildItem $tplDir | Select-Object Name, Length | Format-Table -AutoSize
+
+      - name: Prepare clean release project and stamp version
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.meta.outputs.version }}"
+          $numVer = "${{ steps.meta.outputs.numeric_version }}"
+
+          # Remove dev-only directories in this disposable CI workspace
+          foreach ($dir in @("godot/tests", "godot/backups", "godot/addons", "godot/scenes/tests", "godot/assets/audio/preview")) {
+            if (Test-Path $dir) {
+              Remove-Item -Recurse -Force $dir
+            }
+          }
+
+          # Strip dev MCP runtime and editor plugins from project.godot, set release version
+          # Import S3TC/BPTC only during headless --import (fast & disk-friendly); enable ETC2 flag before macOS export
+          $cfg = [IO.File]::ReadAllText("godot/project.godot", [Text.Encoding]::UTF8)
+          $cfg = $cfg -replace '(?m)^MCPRuntime=.*\r?\n', ''
+          $cfg = $cfg -replace '(?ms)^\[editor_plugins\]\s*.*?(?=^\[)', ''
+          $cfg = $cfg -replace '(?m)^config/version=.*$', "config/version=`"$ver`""
+          $cfg = $cfg -replace '(?m)^textures/vram_compression/import_etc2_astc=true$', 'textures/vram_compression/import_etc2_astc=false'
+          [IO.File]::WriteAllText("godot/project.godot", $cfg, [Text.UTF8Encoding]::new($false))
+
+          # Stamp release versions into export_presets.cfg; Windows icon/metadata is injected directly with rcedit
+          $presets = [IO.File]::ReadAllText("godot/export_presets.cfg", [Text.Encoding]::UTF8)
+          $presets = $presets -replace '(?m)^application/modify_resources=true$', 'application/modify_resources=false'
+          $presets = $presets -replace '(?m)^application/file_version=".*"$', "application/file_version=`"$numVer`""
+          $presets = $presets -replace '(?m)^application/product_version=".*"$', "application/product_version=`"$numVer`""
+          $presets = $presets -replace '(?m)^application/short_version=".*"$', "application/short_version=`"$ver`""
+          $presets = $presets -replace '(?m)^application/version=".*"$', "application/version=`"$ver`""
+          [IO.File]::WriteAllText("godot/export_presets.cfg", $presets, [Text.UTF8Encoding]::new($false))
+
+      - name: Import Godot project assets
+        shell: pwsh
+        run: |
+          $godot = Join-Path $env:RUNNER_TEMP "godot-tools\Godot_v$($env:GODOT_RELEASE)_win64_console.exe"
+          & $godot --headless --path godot --editor --import
+          if ($LASTEXITCODE -ne 0) { throw "Godot asset import failed with code $LASTEXITCODE" }
+
+      - name: Export Windows Desktop, inject icon, and verify packaged PCK
+        shell: pwsh
+        run: |
+          $godot = Join-Path $env:RUNNER_TEMP "godot-tools\Godot_v$($env:GODOT_RELEASE)_win64_console.exe"
+          $rcedit = Join-Path $env:RUNNER_TEMP "godot-tools\rcedit-x64.exe"
+          $ver = "${{ steps.meta.outputs.version }}"
+          $numVer = "${{ steps.meta.outputs.numeric_version }}"
+
+          New-Item -ItemType Directory -Force -Path "dist/Windows" | Out-Null
+          $outExe = (Resolve-Path "dist/Windows").Path + "\RelicOfTheFallenStar.exe"
+          & $godot --headless --path godot --export-release "Windows Desktop" $outExe
+          if ($LASTEXITCODE -ne 0) { throw "Windows export failed with code $LASTEXITCODE" }
+
+          if (-not (Test-Path "dist/Windows/RelicOfTheFallenStar.exe")) { throw "Missing RelicOfTheFallenStar.exe" }
+          if (-not (Test-Path "dist/Windows/RelicOfTheFallenStar.pck")) { throw "Missing RelicOfTheFallenStar.pck" }
+
+          & $rcedit $outExe `
+            --set-icon "installer/icon.ico" `
+            --set-file-version $numVer `
+            --set-product-version $numVer `
+            --set-version-string "ProductName" "Relic of the Fallen Star" `
+            --set-version-string "FileDescription" "Relic of the Fallen Star - Jeu d'aventure 3D" `
+            --set-version-string "CompanyName" "AnalogShade" `
+            --set-version-string "LegalCopyright" "Copyright (c) AnalogShade"
+          if ($LASTEXITCODE -ne 0) { throw "rcedit failed with code $LASTEXITCODE" }
+
+          Write-Host "Running automated headless verification against packaged PCK..."
+          $pckPath = (Resolve-Path "dist/Windows/RelicOfTheFallenStar.pck").Path
+          $verifyScript = (Resolve-Path "installer/verify_export.gd").Path
+          & $godot --headless --main-pack $pckPath --script $verifyScript
+          if ($LASTEXITCODE -ne 0) { throw "Export verification failed with code $LASTEXITCODE" }
+
+      - name: Build Windows installer with Inno Setup 6
+        shell: pwsh
+        run: |
+          $iscc = Get-Command iscc -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
+          if (-not $iscc) {
+            $candidate = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+            if (Test-Path $candidate) {
+              $iscc = $candidate
+            } else {
+              choco install innosetup -y --no-progress
+              $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+            }
+          }
+          if (-not (Test-Path $iscc)) { throw "Inno Setup compiler (ISCC.exe) not found." }
+          & $iscc "/DMyAppVersion=${{ steps.meta.outputs.version }}" "/DMyAppNumericVersion=${{ steps.meta.outputs.numeric_version }}" "installer\RelicOfTheFallenStar.iss"
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
+          Get-ChildItem "installer/Output" | Select-Object Name, @{N='MB';E={[math]::Round($_.Length/1MB,1)}} | Format-Table -AutoSize
+
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: installer/Output/RelicOfTheFallenStar-Setup-*.exe
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Free Windows staging disk space
+        shell: pwsh
+        run: |
+          Remove-Item -Recurse -Force "dist/Windows", "installer/Output" -ErrorAction SilentlyContinue
+
+      - name: Export Linux x86_64
+        shell: pwsh
+        run: |
+          $godot = Join-Path $env:RUNNER_TEMP "godot-tools\Godot_v$($env:GODOT_RELEASE)_win64_console.exe"
+          New-Item -ItemType Directory -Force -Path "dist/Linux" | Out-Null
+          $outBin = (Resolve-Path "dist/Linux").Path + "\RelicOfTheFallenStar.x86_64"
+          & $godot --headless --path godot --export-release "Linux" $outBin
+          if ($LASTEXITCODE -ne 0) { throw "Linux export failed with code $LASTEXITCODE" }
+          Copy-Item "installer/icon.png" "dist/Linux/icon.png" -Force
+          Get-ChildItem "dist/Linux" | Select-Object Name, @{N='MB';E={[math]::Round($_.Length/1MB,1)}} | Format-Table -AutoSize
+
+      - name: Upload Linux export artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-export
+          path: dist/Linux/*
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Free Linux staging disk space
+        shell: pwsh
+        run: |
+          Remove-Item -Recurse -Force "dist/Linux" -ErrorAction SilentlyContinue
+
+      - name: Export macOS Universal
+        shell: pwsh
+        run: |
+          $cfg = [IO.File]::ReadAllText("godot/project.godot", [Text.Encoding]::UTF8)
+          if ($cfg -notmatch 'import_etc2_astc') {
+            $cfg = $cfg -replace '(?m)^\[rendering\]', "[rendering]`ntextures/vram_compression/import_etc2_astc=true"
+          } else {
+            $cfg = $cfg -replace '(?m)^textures/vram_compression/import_etc2_astc=false$', 'textures/vram_compression/import_etc2_astc=true'
+          }
+          [IO.File]::WriteAllText("godot/project.godot", $cfg, [Text.UTF8Encoding]::new($false))
+
+          $godot = Join-Path $env:RUNNER_TEMP "godot-tools\Godot_v$($env:GODOT_RELEASE)_win64_console.exe"
+          New-Item -ItemType Directory -Force -Path "dist/Mac" | Out-Null
+          $outZip = (Resolve-Path "dist/Mac").Path + "\RelicOfTheFallenStar-macOS.zip"
+          & $godot --headless --path godot --export-release "macOS" $outZip
+          if ($LASTEXITCODE -ne 0) { throw "macOS export failed with code $LASTEXITCODE" }
+          Get-ChildItem "dist/Mac" | Select-Object Name, @{N='MB';E={[math]::Round($_.Length/1MB,1)}} | Format-Table -AutoSize
+
+      - name: Upload macOS export artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-export
+          path: dist/Mac/RelicOfTheFallenStar-macOS.zip
+          if-no-files-found: error
+          retention-days: 1
+
+  package-macos:
+    name: Package macOS Universal Installer (.dmg)
+    needs: export-and-package-windows
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout installer files (no LFS)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          sparse-checkout: |
+            installer/macos
+            LICENSE
+
+      - name: Download macOS export artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-export
+          path: macos-raw
+
+      - name: Sign ad-hoc and build macOS .dmg installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          VER="${{ needs.export-and-package-windows.outputs.version }}"
+          mkdir -p dmg-stage dmg-out
+
+          ditto -x -k macos-raw/RelicOfTheFallenStar-macOS.zip dmg-stage/
+          APP_PATH="$(find dmg-stage -maxdepth 2 -name '*.app' -print -quit)"
+          if [ -z "$APP_PATH" ]; then
+            echo "ERROR: No .app bundle found inside macOS export zip!"
+            ls -la dmg-stage
+            exit 1
+          fi
+
+          TARGET_APP="dmg-stage/Relic of the Fallen Star.app"
+          if [ "$APP_PATH" != "$TARGET_APP" ]; then
+            mv "$APP_PATH" "$TARGET_APP"
+          fi
+
+          chmod +x "$TARGET_APP/Contents/MacOS/"*
+          codesign --force --deep --sign - "$TARGET_APP"
+          codesign --verify --deep --strict "$TARGET_APP"
+
+          ln -s /Applications dmg-stage/Applications
+          cp installer/macos/LISEZ-MOI.txt dmg-stage/LISEZ-MOI.txt
+          cp LICENSE dmg-stage/LICENSE.txt
+
+          DMG_NAME="RelicOfTheFallenStar-${VER}-macOS.dmg"
+          hdiutil create \
+            -volname "Relic of the Fallen Star" \
+            -srcfolder dmg-stage \
+            -ov \
+            -format UDZO \
+            "dmg-out/${DMG_NAME}"
+
+          ls -lh "dmg-out/${DMG_NAME}"
+
+      - name: Upload macOS DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-installer
+          path: dmg-out/*.dmg
+          if-no-files-found: error
+          retention-days: 1
+
+  package-linux:
+    name: Package Linux (.AppImage & .tar.gz Installer)
+    needs: export-and-package-windows
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout installer files (no LFS)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          sparse-checkout: |
+            installer/linux
+            LICENSE
+            README.md
+
+      - name: Download Linux export artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-export
+          path: linux-raw
+
+      - name: Build Linux AppImage and .tar.gz installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          VER="${{ needs.export-and-package-windows.outputs.version }}"
+          mkdir -p linux-out
+
+          chmod +x linux-raw/RelicOfTheFallenStar.x86_64
+          sed -i 's/\r$//' installer/linux/AppRun installer/linux/install.sh installer/linux/uninstall.sh installer/linux/relic-of-the-fallen-star.desktop
+
+          # 1. Build universal Linux AppImage
+          mkdir -p AppDir/usr/bin
+          cp linux-raw/RelicOfTheFallenStar.x86_64 AppDir/usr/bin/
+          cp linux-raw/RelicOfTheFallenStar.pck AppDir/usr/bin/
+          cp installer/linux/AppRun AppDir/AppRun
+          chmod +x AppDir/AppRun
+          cp installer/linux/relic-of-the-fallen-star.desktop AppDir/relic-of-the-fallen-star.desktop
+          cp linux-raw/icon.png AppDir/relic-of-the-fallen-star.png
+          ln -sf relic-of-the-fallen-star.png AppDir/.DirIcon
+
+          curl -fsSL -o appimagetool "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
+          chmod +x appimagetool
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run AppDir "linux-out/RelicOfTheFallenStar-${VER}-Linux-x86_64.AppImage"
+          chmod +x "linux-out/RelicOfTheFallenStar-${VER}-Linux-x86_64.AppImage"
+
+          # 2. Build Linux .tar.gz with install.sh / uninstall.sh
+          TAR_DIR="RelicOfTheFallenStar-${VER}-Linux-x86_64"
+          mkdir -p "${TAR_DIR}"
+          cp linux-raw/RelicOfTheFallenStar.x86_64 "${TAR_DIR}/"
+          cp linux-raw/RelicOfTheFallenStar.pck "${TAR_DIR}/"
+          cp linux-raw/icon.png "${TAR_DIR}/icon.png"
+          cp installer/linux/install.sh "${TAR_DIR}/install.sh"
+          cp installer/linux/uninstall.sh "${TAR_DIR}/uninstall.sh"
+          cp LICENSE "${TAR_DIR}/LICENSE"
+          cp README.md "${TAR_DIR}/README.md"
+          chmod +x "${TAR_DIR}/RelicOfTheFallenStar.x86_64" "${TAR_DIR}/install.sh" "${TAR_DIR}/uninstall.sh"
+
+          tar -czf "linux-out/${TAR_DIR}.tar.gz" "${TAR_DIR}"
+          ls -lh linux-out/
+
+      - name: Upload Linux packages artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-installer
+          path: linux-out/*
+          if-no-files-found: error
+          retention-days: 1
+
+  publish-release:
+    name: Publish Official GitHub Release
+    needs: [export-and-package-windows, package-macos, package-linux]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download all platform packages
+        uses: actions/download-artifact@v4
+        with:
+          path: release-staging
+
+      - name: Collect release assets and compute SHA-256 checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          find release-staging -type f -exec mv -t release-assets {} +
+          cd release-assets
+          sha256sum * > SHA256SUMS.txt
+          ls -lh
+          cat SHA256SUMS.txt
+
+      - name: Write bilingual release notes
+        shell: bash
+        run: |
+          VER="${{ needs.export-and-package-windows.outputs.version }}"
+          TAG="${{ needs.export-and-package-windows.outputs.tag }}"
+          cat > release-notes.md <<EOF
+          # Relic of the Fallen Star — ${TAG}
+
+          Version complète et autonome prête à jouer sur **Windows**, **macOS** et **Linux** — aucune installation de Godot ni de Git n'est requise.
+
+          ## Téléchargement et installation
+
+          | Système | Fichier à télécharger | Installation |
+          | --- | --- | --- |
+          | **Windows (64 bits)** | \`RelicOfTheFallenStar-Setup-${VER}.exe\` | Double-clique sur l'installateur, choisis le dossier et lance le jeu depuis le Bureau ou le Menu Démarrer. |
+          | **macOS (Apple Silicon & Intel)** | \`RelicOfTheFallenStar-${VER}-macOS.dmg\` | Ouvre le fichier \`.dmg\` et glisse **Relic of the Fallen Star.app** dans **Applications**. |
+          | **Linux / SteamOS (AppImage)** | \`RelicOfTheFallenStar-${VER}-Linux-x86_64.AppImage\` | Rends le fichier exécutable (\`chmod +x\`) et double-clique pour jouer directement. |
+          | **Linux (Archive + installateur)** | \`RelicOfTheFallenStar-${VER}-Linux-x86_64.tar.gz\` | Extrais l'archive puis lance \`./install.sh\` pour créer le raccourci dans le menu d'applications. |
+
+          ### Note importante pour macOS (premier lancement)
+          L'application est signée localement (signature ad hoc, sans notarisation payante Apple). Si macOS bloque le premier lancement, ouvre **Terminal** et exécute :
+          \`\`\`bash
+          xattr -dr com.apple.quarantine "/Applications/Relic of the Fallen Star.app"
+          \`\`\`
+
+          ### Note pour Windows SmartScreen
+          L'installateur n'étant pas signé par un certificat commercial payant, Windows Defender SmartScreen peut afficher un écran bleu au premier lancement : clique sur **Informations complémentaires** → **Exécuter quand même**.
+
+          ---
+
+          ## Commandes principales
+          - **WASD / ZQSD** : se déplacer
+          - **Souris / molette** : caméra et zoom
+          - **Espace** : sauter / double saut / planer (maintenir)
+          - **Maj** : courir
+          - **Clic gauche** : attaquer (et coup de pied plongeant en l'air après un double saut)
+          - **F** : interagir / ramasser / cueillir
+          - **I / J** : inventaire / journal de quêtes
+          - **Échap** : menu pause, options et sauvegarde
+          EOF
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.export-and-package-windows.outputs.tag }}
+          name: Relic of the Fallen Star ${{ needs.export-and-package-windows.outputs.tag }}
+          body_path: release-notes.md
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+          files: |
+            release-assets/*

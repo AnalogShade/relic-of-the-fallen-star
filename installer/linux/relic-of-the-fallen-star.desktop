@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Relic of the Fallen Star
+GenericName=3D Fantasy Adventure Game
+Comment=Jeu d'aventure fantastique 3D — Explore la Forêt des lueurs avec Nael
+Exec=RelicOfTheFallenStar.x86_64
+Icon=relic-of-the-fallen-star
+Terminal=false
+Categories=Game;AdventureGame;ActionGame;
+StartupNotify=true
+StartupWMClass=RelicOfTheFallenStar

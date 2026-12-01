@@ -4,11 +4,26 @@
 
 ![Nael affronte le monstre du lac depuis un ponton](docs/nael-monstre-du-lac.webp)
 
-## Jouer
+## Télécharger et jouer
 
-Le jeu est en développement. La version de test permet d’explorer plusieurs zones, de suivre des quêtes, d’essayer le combat et la magie, et de sauvegarder sa progression.
+Le jeu est en développement actif. Les versions prêtes à jouer (sans installation de Godot ni de Git) sont disponibles sur la page **[Releases](https://github.com/AnalogShade/relic-of-the-fallen-star/releases/latest)** :
 
-Les versions publiques seront disponibles dans [Releases](https://github.com/AnalogShade/relic-of-the-fallen-star/releases) lorsqu’elles seront publiées. Des exécutables autonomes ont été préparés pour Windows, Linux et macOS. Le démarrage de la version Windows 64 bits a été vérifié. Les exports Linux et macOS restent à tester sur leurs plateformes respectives.
+| Système d'exploitation | Format | Installation |
+| --- | --- | --- |
+| **Windows (64 bits)** | Installateur officiel `RelicOfTheFallenStar-Setup-*.exe` | Télécharge et double-clique sur l'installateur (Menu Démarrer, raccourci Bureau et désinstallateur inclus). |
+| **macOS (Apple Silicon & Intel)** | Image disque `RelicOfTheFallenStar-*-macOS.dmg` | Ouvre le `.dmg` et glisse **Relic of the Fallen Star.app** dans **Applications**. |
+| **Linux / SteamOS (64 bits)** | `.AppImage` ou `.tar.gz` avec `install.sh` | Double-clique sur l'AppImage (après `chmod +x`) ou extrais le `.tar.gz` et lance `./install.sh`. |
+
+> **Note macOS (premier lancement)** : L'application utilise une signature locale ad hoc (sans notarisation Apple). Si macOS affiche un avertissement, exécute dans **Terminal** :
+> ```bash
+> xattr -dr com.apple.quarantine "/Applications/Relic of the Fallen Star.app"
+> ```
+>
+> **Note Windows SmartScreen** : Si Windows affiche un avertissement « Windows a protégé votre ordinateur », clique sur **Informations complémentaires** → **Exécuter quand même**.
+
+### Publier une nouvelle version (mainteneurs)
+
+Exécute `.\scripts\release.bat` (ou `.\scripts\release.ps1 0.2.0`) : le script crée et pousse le tag Git `vX.Y.Z`, puis GitHub Actions construit et publie automatiquement les installateurs Windows, macOS et Linux.
 
 ### Commandes principales
 

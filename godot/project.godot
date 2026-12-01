@@ -10,9 +10,13 @@ config_version=5
 
 [application]
 
-config/name="Relic of the fallen star â€” ForÃªt des lueurs"
+config/name="Relic of the Fallen Star"
+config/version="0.1.0"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="RelicOfTheFallenStar"
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
+config/icon="res://assets/ui/icon.png"
 
 [audio]
 

@@ -1,0 +1,32 @@
+RELIC OF THE FALLEN STAR — INSTALLATION MACOS
+=============================================
+
+FRANÇAIS
+--------
+1. Glisse « Relic of the Fallen Star.app » dans le dossier « Applications ».
+2. Double-clique sur le jeu dans Applications pour jouer.
+
+Application universelle compatible Mac Apple Silicon (M1/M2/M3/M4) et Mac Intel.
+
+Si macOS affiche un avertissement (« développeur non vérifié » ou « endommagé ») :
+Le jeu est un projet indépendant gratuit signé localement (sans notarisation payante Apple).
+Pour l'autoriser sur ton Mac :
+  1. Ouvre l'application Terminal.
+  2. Exécute la commande suivante :
+     xattr -dr com.apple.quarantine "/Applications/Relic of the Fallen Star.app"
+  3. Relance ensuite « Relic of the Fallen Star » depuis Applications.
+
+ENGLISH
+-------
+1. Drag "Relic of the Fallen Star.app" into the "Applications" folder.
+2. Double-click the game in Applications to play.
+
+Universal app supporting Apple Silicon (M1/M2/M3/M4) and Intel Macs.
+
+If macOS blocks the first launch ("unverified developer" or "damaged"):
+This free indie game uses ad-hoc signing without paid Apple notarization.
+To allow it on your Mac:
+  1. Open Terminal.
+  2. Run:
+     xattr -dr com.apple.quarantine "/Applications/Relic of the Fallen Star.app"
+  3. Launch "Relic of the Fallen Star" from Applications again.
