@@ -181,7 +181,7 @@ func _physics_process(delta: float) -> void:
 	# Apply gravity & floor snap
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
-	else:
+	elif velocity.y <= 0.0:
 		velocity.y = -0.5
 		
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
@@ -201,7 +201,7 @@ func _physics_process(delta: float) -> void:
 		HitFeedback.apply_recoil(self, delta)
 		move_and_slide()
 		return
-	elif animator and not animator.is_playing() and state != "idle":
+	elif animator and not animator.is_playing() and state != "idle" and state != "knockdown":
 		animator.play()
 		
 	# Acquire player reference

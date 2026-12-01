@@ -11,6 +11,7 @@ const HitFeedback = preload("res://scripts/hit_feedback.gd")
 @onready var pivot: Node3D = $CameraPivot
 @onready var arm: SpringArm3D = $CameraPivot/SpringArm3D
 var dodge: Node
+var dive_kick: Node
 var spawn_position: Vector3
 var coyote_time: float = 0.0
 var jump_buffer: float = 0.0
@@ -150,6 +151,9 @@ func _ready() -> void:
 	dodge = preload("res://scripts/nael_dodge.gd").new()
 	dodge.name = "Dodge"
 	add_child(dodge)
+	dive_kick = preload("res://scripts/nael_dive_kick.gd").new()
+	dive_kick.name = "DiveKick"
+	add_child(dive_kick)
 	rest_controller = preload("res://scripts/camp_rest.gd").new()
 	add_child(rest_controller)
 	combat_ui = CanvasLayer.new()
@@ -275,6 +279,12 @@ func _physics_process(delta: float) -> void:
 	_update_swimming()
 	if dodge.tick(delta):
 		damage_invulnerability = maxf(0.0, damage_invulnerability - delta)
+		return
+	if dive_kick.tick(delta):
+		damage_invulnerability = maxf(0.0, damage_invulnerability - delta)
+		combat_feedback_time = maxf(0.0, combat_feedback_time - delta)
+		if combat_feedback_time <= 0.0: attack_feedback.text = ""
+		damage_flash.color.a = move_toward(damage_flash.color.a, 0.0, delta * 0.8)
 		return
 	claw_buffer_remaining = maxf(0.0, claw_buffer_remaining - delta)
 	if not is_attacking:
@@ -517,6 +527,9 @@ func respawn() -> void:
 	if dodge_trail: dodge_trail.clear_trail()
 	dodge.cancel()
 	dodge.cooldown = 0.0
+	if dive_kick:
+		dive_kick.cancel()
+		dive_kick.cooldown = 0.0
 	if water_footsteps:
 		water_footsteps.reset()
 	rest_controller.cancel()
@@ -549,6 +562,7 @@ func restore_health(saved_health: float) -> void:
 
 func receive_guardian_kick(source: Vector3) -> void:
 	dodge.cancel()
+	if dive_kick: dive_kick.cancel()
 	rest_controller.cancel()
 	cancel_claw()
 	cancel_fireball_aim()
@@ -567,6 +581,7 @@ func receive_guardian_kick(source: Vector3) -> void:
 func take_damage(amount: float, source: Vector3) -> void:
 	if damage_invulnerability > 0.0 or amount <= 0.0 or dodge.avoids_damage(): return
 	dodge.cancel()
+	if dive_kick: dive_kick.cancel()
 	rest_controller.cancel()
 	HitFeedback.hit(self, source, 7.5)
 	cancel_claw()
@@ -593,6 +608,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		cancel_fireball_aim()
 		if dodge: dodge.cancel()
+		if dive_kick: dive_kick.cancel()
 
 func begin_fireball_aim() -> bool:
 	var inv = get_node_or_null("/root/Inventory")
@@ -744,9 +760,13 @@ func spawn_fireball() -> void:
 		claw_audio_player.play()
 
 func request_claw() -> void:
-	if dodge.active: return
+	if dodge.active or (dive_kick and dive_kick.active): return
 	if rest_state != "": return
-	if _is_ui_blocking() or not is_on_floor() or is_casting_spell:
+	if _is_ui_blocking() or is_casting_spell:
+		return
+	if not is_on_floor():
+		if dive_kick:
+			dive_kick.try_start()
 		return
 	if is_attacking:
 		# Keep only one next strike; further clicks refresh its expiry.

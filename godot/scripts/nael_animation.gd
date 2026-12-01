@@ -56,7 +56,7 @@ func _process(delta: float) -> void:
 		return
 	var swim_moving: bool = body.swimming and Vector2(body.velocity.x, body.velocity.z).length() > 0.15
 	position.y = move_toward(position.y, grounded_model_y + (0.35 if swim_moving else 0.0), delta * 2.0)
-	if body.dodge and body.dodge.active:
+	if (body.dodge and body.dodge.active) or (body.dive_kick and body.dive_kick.active):
 		was_airborne = false
 		return
 	if body.is_attacking:

@@ -1,5 +1,22 @@
 # Nael — personnage animé
 
+## Coup de pied plongeant (après double saut) & IK jambes — 1er décembre 2026
+
+Contrôleurs IK non-déformants ajoutés sur les jambes dans `nael_low_poly_with_animations_018.blend`
+(`IK_Foot.L/R`, `Pole_Knee.L/R`, collection `IK_Legs`, switch `Hips["IK_Legs"]` à `0.0` par défaut
+pour préserver à 100 % les 31 actions existantes).
+
+Nouvelles actions Blender (26 images à 30 i/s, 0,833 s) :
+- `Nael_Dive_Kick` : version bakée propre sur les 24 os déformants (`IK_Legs = 0.0`), active dans Blender et fusionnée chirurgicalement dans `nael.glb` (tous les 20 clips existants, le squelette et les matériaux conservés bit pour bit).
+- `Nael_Dive_Kick_IK` : version éditable avec les contrôleurs IK actifs (`IK_Legs = 1.0`).
+
+Mécanique Godot (`scripts/nael_dive_kick.gd`, `scripts/enemy_combat.gd`, `scripts/hit_feedback.gd`) :
+- Clic gauche en l'air pendant ou après le double saut (*front flip*) déclenche le coup de pied plongeant rapide vers le bas (avec légère aide de visée vers l'ennemi ciblé).
+- Cible directe : 45 dégâts de base, propulsion en l'air, renversement et étourdissement (2,2 s ; 1,25 s sur golem).
+- Zone d'onde de choc (rayon 4,4 m) : 22 dégâts de zone, projection radiale et soulèvement aérien + étourdissement (1,65 s ; 0,85 s sur golem), effet visuel d'onde de choc au sol et SFX générés localement via Stable Audio 3 Medium.
+- Sauvegardes, script de fusion et rendus de contrôle : `3D MODELS/MAIN CHARACTER/dive_kick_20261201/`.
+- Tests : `tests/test_dive_kick.gd`, `test_nael_dodge.gd`, `test_claw_combat.gd`, `test_reactive_combat.gd` (zéro échec).
+
 ## Animation de charge avant — 15 octobre 2026
 
 Double W joue `esquive_front`, exportée depuis l’action active de la version 015

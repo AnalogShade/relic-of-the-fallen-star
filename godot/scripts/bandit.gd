@@ -141,7 +141,7 @@ func _physics_process(delta: float) -> void:
 		HitFeedback.apply_recoil(self, delta)
 		move_and_slide()
 		return
-	if not animator.is_playing(): animator.play()
+	if not animator.is_playing() and state != "knockdown": animator.play()
 	if combat.tick(delta):
 		HitFeedback.apply_recoil(self, delta)
 		move_and_slide()
@@ -220,6 +220,9 @@ func _die() -> void:
 	attack_audio_player.stop()
 	animator.clear_queue()
 	animator.speed_scale = 1.0
+	if visual:
+		visual.rotation.x = 0.0
+		visual.rotation.z = 0.0
 	animator.play(DEATH_ANIMATION, 0.08, 1.0)
 	await animator.animation_finished
 	# A non-looping AnimationPlayer holds the last pose while the body remains.

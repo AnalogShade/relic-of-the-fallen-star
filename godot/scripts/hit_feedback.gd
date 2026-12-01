@@ -4,14 +4,27 @@ extends Node
 static func clear_recoil(actor: CharacterBody3D) -> void:
 	actor.remove_meta("hit_recoil")
 	actor.remove_meta("hit_recoil_time")
+	actor.remove_meta("hit_recoil_duration")
 
 static func apply_recoil(actor: CharacterBody3D, delta: float) -> void:
 	var remaining: float = actor.get_meta("hit_recoil_time", 0.0)
 	if remaining <= 0.0: return
+	var duration: float = maxf(0.01, float(actor.get_meta("hit_recoil_duration", 0.22)))
 	var impulse: Vector3 = actor.get_meta("hit_recoil", Vector3.ZERO)
-	actor.velocity.x = impulse.x * remaining / 0.22
-	actor.velocity.z = impulse.z * remaining / 0.22
+	actor.velocity.x = impulse.x * remaining / duration
+	actor.velocity.z = impulse.z * remaining / duration
 	actor.set_meta("hit_recoil_time", maxf(0.0, remaining - delta))
+
+static func launch(actor: CharacterBody3D, source: Vector3, horizontal_strength: float, vertical_strength: float, duration: float = 0.44) -> void:
+	var direction := actor.global_position - source
+	direction.y = 0.0
+	if direction.length_squared() < 0.001:
+		direction = actor.global_basis.z
+	direction = direction.normalized()
+	actor.set_meta("hit_recoil", direction * horizontal_strength)
+	actor.set_meta("hit_recoil_time", duration)
+	actor.set_meta("hit_recoil_duration", duration)
+	actor.velocity.y = maxf(actor.velocity.y, vertical_strength)
 
 static func hit(actor: CharacterBody3D, source: Vector3, strength: float) -> void:
 	var direction := actor.global_position - source
@@ -20,6 +33,7 @@ static func hit(actor: CharacterBody3D, source: Vector3, strength: float) -> voi
 	direction = direction.normalized()
 	actor.set_meta("hit_recoil", direction * strength)
 	actor.set_meta("hit_recoil_time", 0.22)
+	actor.set_meta("hit_recoil_duration", 0.22)
 	var feedback := actor.get_node_or_null("HitFeedback")
 	if feedback == null:
 		feedback = load("res://scripts/hit_feedback.gd").new()

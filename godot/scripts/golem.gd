@@ -191,7 +191,7 @@ func _physics_process(delta: float) -> void:
 		HitFeedback.apply_recoil(self, delta)
 		move_and_slide()
 		return
-	elif animator != null and not animator.is_playing():
+	elif animator != null and not animator.is_playing() and state != "knockdown":
 		animator.play()
 
 	if combat.tick(delta):

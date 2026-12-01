@@ -3,6 +3,7 @@ extends Node
 ## Animation slots use exact AnimationPlayer names and can be set on each enemy.
 signal action_started(action: String)
 const Temperaments = preload("res://scripts/combat_temperaments.gd")
+const HitFeedback = preload("res://scripts/hit_feedback.gd")
 var temperament := "equilibre"
 var profile: Dictionary
 var rng := RandomNumberGenerator.new()
@@ -30,6 +31,8 @@ var hit_done := false
 var saw_player_attack := false
 var dodge_delay := -1.0
 var dodge_side := 1.0
+var knockdown_duration := 0.0
+var knockdown_tilt := 0.0
 var status_label: Label3D
 
 func setup(body, archetype: String) -> void:
@@ -100,6 +103,15 @@ func _play_action(action: String, duration: float) -> void:
 			anim.play(clip, 0.08, impact / maxf(duration, 0.01))
 			return
 	# A stopped attack cannot visually continue after being interrupted.
+	if action == "knockdown":
+		if kind == "bandit" and anim.has_animation("Death_Fall_Back"):
+			anim.play("Death_Fall_Back", 0.06, 1.35)
+		else:
+			anim.stop()
+			if kind == "golem": actor._play_anim("rest_position")
+			elif kind == "spider": actor._play_anim(actor.walk_anim_name, 0.08, 0.0)
+			else: actor._play("Idle")
+		return
 	if action in ["stagger", "dodge", "retreat", "flee", "charge_windup", "charge", "recover"]:
 		anim.stop()
 		if kind == "bandit": actor._play("Running" if action in ["charge", "flee"] else "Idle")
@@ -131,6 +143,21 @@ func tick(delta: float) -> bool:
 	special_cooldown = maxf(0.0, special_cooldown - delta)
 	counter_window = maxf(0.0, counter_window - delta)
 	flee_cooldown = maxf(0.0, flee_cooldown - delta)
+	if phase == "knockdown":
+		actor.velocity.x = 0.0
+		actor.velocity.z = 0.0
+		remaining -= delta
+		elapsed += delta
+		_update_knockdown_visual()
+		if remaining <= 0.0:
+			_clear_knockdown_visual()
+			if _target_valid():
+				_reset()
+			else:
+				phase = ""
+				actor.state = "idle"
+				status_label.hide()
+		return true
 	if not _target_valid():
 		if not phase.is_empty(): _reset()
 		aggression = 0.0
@@ -227,7 +254,41 @@ func _recover() -> void:
 	var duration := 1.05 if kind == "golem" else (0.55 if kind == "spider" else 0.7)
 	_enter("recover", duration * float(profile.recovery) * rhythm, "OUVERTURE !", Color(0.35, 1, 0.65))
 
+func _clear_knockdown_visual() -> void:
+	if actor and actor.visual:
+		actor.visual.rotation.x = 0.0
+		actor.visual.rotation.z = 0.0
+	if actor and actor.animator:
+		actor.animator.speed_scale = 1.0
+
+func _update_knockdown_visual() -> void:
+	var anim: AnimationPlayer = actor.animator
+	if kind == "bandit" and anim and anim.assigned_animation == "Death_Fall_Back":
+		var hold_pos := maxf(0.2, anim.current_animation_length * 0.72)
+		if remaining > 0.35:
+			if anim.current_animation_position >= hold_pos:
+				anim.seek(hold_pos, true)
+				anim.pause()
+		else:
+			if actor.visual:
+				actor.visual.rotation.z = 0.0
+			if not anim.is_playing():
+				actor._play("Idle")
+		if actor.visual and remaining > 0.35:
+			actor.visual.rotation.z = sin(elapsed * 18.0) * 0.05
+		return
+	if actor and actor.visual:
+		var recover_window := 0.35
+		var tilt := knockdown_tilt
+		if elapsed < 0.16:
+			tilt *= elapsed / 0.16
+		elif remaining < recover_window:
+			tilt *= clampf(remaining / recover_window, 0.0, 1.0)
+		actor.visual.rotation.x = tilt
+		actor.visual.rotation.z = sin(elapsed * 20.0) * (0.09 if remaining > recover_window else 0.0)
+
 func _reset() -> void:
+	_clear_knockdown_visual()
 	phase = ""
 	follow_up = ""
 	actor.state = "chase"
@@ -275,6 +336,24 @@ func receive_hit(amount: float, source: Vector3, attack_kind: String) -> float:
 	var frightened: bool = flee_cooldown <= 0.0 and float(profile.flee_health) > 0.0 and health_after > 0.0 and (health_after / actor.max_health <= float(profile.flee_health) or rng.randf() < float(profile.flee_chance))
 	posture += 60.0 if attack_kind == "fireball" else 25.0
 	dodge_delay = -1.0
+	if attack_kind in ["dive_kick_direct", "dive_kick_aoe"]:
+		var is_direct := attack_kind == "dive_kick_direct"
+		posture = 0.0
+		stagger_guard = 0.8 if kind == "golem" else 0.4
+		hit_done = true
+		follow_up = ""
+		var launch_y := (3.2 if kind == "golem" else 6.4) if is_direct else (2.4 if kind == "golem" else 5.4)
+		var push_h := (4.5 if kind == "golem" else 8.5) if is_direct else (5.5 if kind == "golem" else 11.2)
+		var stun_time := (1.25 if kind == "golem" else 2.2) if is_direct else (0.85 if kind == "golem" else 1.65)
+		knockdown_duration = stun_time
+		knockdown_tilt = -0.35 if kind == "golem" else (-0.85 if kind == "spider" else -0.45)
+		HitFeedback.launch(actor, source, push_h, launch_y, 0.45)
+		var away: Vector3 = actor.global_position - source
+		away.y = 0.0
+		if away.length_squared() > 0.001:
+			_face(-away.normalized())
+		_enter("knockdown", stun_time, "ÉTOURDI !" if is_direct else "PROJETÉ !", Color(1.0, 0.85, 0.25) if is_direct else Color(0.75, 0.9, 1.0))
+		return dealt
 	# Damage always lands. Resistance prevents infinite interruption, not damage.
 	var threshold := 55.0 if kind == "golem" else 25.0
 	if posture >= threshold and stagger_guard <= 0.0:
