@@ -146,3 +146,7 @@ func _configure_world() -> void:
 			var birds_audio := preload("res://scripts/forest_birds_ambience.gd").new()
 			birds_audio.name = "ForestBirdsAmbience"
 			add_child(birds_audio)
+		if get_node_or_null("AltitudeWindBreeze") == null:
+			var altitude_breeze := preload("res://scripts/altitude_wind_breeze.gd").new()
+			altitude_breeze.name = "AltitudeWindBreeze"
+			add_child(altitude_breeze)
