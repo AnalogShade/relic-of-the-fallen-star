@@ -54,6 +54,7 @@ func _configure_world() -> void:
 	ground.shader = preload("res://shaders/world_ground.gdshader")
 	preload("res://scripts/hybrid_grass_material.gd").configure(ground)
 	preload("res://scripts/mountain_ground_material.gd").configure(ground)
+	preload("res://scripts/desert_ground_material.gd").configure(ground)
 	var water := ShaderMaterial.new()
 	water.shader = WATER
 	var oasis_water := ShaderMaterial.new()

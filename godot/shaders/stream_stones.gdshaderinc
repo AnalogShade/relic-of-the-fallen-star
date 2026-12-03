@@ -3,7 +3,8 @@ uniform sampler2D stream_footprint : filter_linear, repeat_disable;
 uniform vec4 stream_rect;
 
 // World-space rounded cobbles, shared by the bed and the terrain bank seals.
-void stream_stones(vec3 p, inout vec3 color, inout float roughness) {
+void stream_stones_with_height(vec3 p, inout vec3 color, inout float roughness, out float cobble_height) {
+	cobble_height = 0.0;
 	if (!stream_stones_enabled) { return; }
 	vec2 uv = (p.xz-stream_rect.xy)/stream_rect.zw;
 	if (any(lessThan(uv,vec2(0.0))) || any(greaterThan(uv,vec2(1.0)))) { return; }
@@ -45,4 +46,11 @@ void stream_stones(vec3 p, inout vec3 color, inout float roughness) {
 	float wet = 1.0-smoothstep(0.0,0.45,p.y-water_height);
 	color = mix(color,gravel*mix(1.0,0.72,wet),blend);
 	roughness = mix(roughness,mix(0.91,0.65,wet),blend);
+	float dome = (1.0-smoothstep(0.0,0.55,first))*joint;
+	cobble_height = dome*0.016*blend;
+}
+
+void stream_stones(vec3 p, inout vec3 color, inout float roughness) {
+	float unused_h;
+	stream_stones_with_height(p, color, roughness, unused_h);
 }

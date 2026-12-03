@@ -1,6 +1,7 @@
 shader_type spatial;
 varying vec3 world_pos;
 varying vec3 world_normal;
+varying float view_dist;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){
 	vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.0-2.0*f);
@@ -79,12 +80,15 @@ float castle_village_wear(vec3 wp) {
     wear=max(wear,1.0-smoothstep(width-.20,width+.30,road+forest_path_edge(wp.xz)));
     return wear*(1.0-smoothstep(.30,.80,abs(wp.y-12.0)));
 }
+#include "res://shaders/ground_relief.gdshaderinc"
 #include "res://shaders/stream_stones.gdshaderinc"
 #include "res://shaders/hybrid_grass.gdshaderinc"
 #include "res://shaders/mountain_ground.gdshaderinc"
+#include "res://shaders/desert_ground.gdshaderinc"
 void vertex(){
 	world_pos=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
 	world_normal=normalize(MODEL_NORMAL_MATRIX*NORMAL);
+	view_dist=length((MODELVIEW_MATRIX*vec4(VERTEX,1.0)).xyz);
 }
 void fragment(){
 	float n=noise(world_pos.xz*1.3)*0.65+noise(world_pos.xz*4.0)*0.25+noise(world_pos.xz*12.0)*0.1;
@@ -125,7 +129,8 @@ void fragment(){
     vec3 sand=mix(vec3(.48,.32,.16),vec3(.72,.56,.32),n*.75+ripple*.25);
     vec3 dry_rock=mix(vec3(.37,.28,.20),vec3(.59,.45,.29),n);
     vec3 base=mix(mix(grass,rock,rocky),slate,mountain);
-    base=mix(base,mix(sand,dry_rock,smoothstep(.19,.48,slope)),desert);
+    vec3 original_desert=mix(sand,dry_rock,smoothstep(.19,.48,slope));
+    base=mix(base,original_desert,desert);
     ALBEDO=base;
     // Trampled earth follows the existing relief of the temporary bandit camp.
     float camp_radius=length((world_pos.xz-vec2(22.0,-60.0))/vec2(5.3,7.0));
@@ -182,7 +187,7 @@ void fragment(){
     ROUGHNESS=mix(ROUGHNESS,mix(.94,.48,wet),coast);
     ROUGHNESS=mix(ROUGHNESS,0.96,corrupt_mask*0.4);
     ROUGHNESS=mix(ROUGHNESS,.97,village_wear);
-    SPECULAR=0.15;
+    SPECULAR=0.36;
 
     // Subtle relief on the paths; no added meshes or collisions.
     vec3 dpdx=dFdx(VERTEX);
@@ -190,37 +195,66 @@ void fragment(){
     vec3 r1=cross(dpdy,NORMAL);
     vec3 r2=cross(NORMAL,dpdx);
     float determinant=dot(dpdx,r1);
-    float soil_height=path_height*worn;
+    float near_relief_fade=1.0-smoothstep(35.0,105.0,view_dist);
+    float mid_relief_fade=1.0-smoothstep(65.0,210.0,view_dist);
+    // Add subtle procedural micro-relief for beach ripples & corrupted forest floor.
+    float beach_height=(beach_ripple*0.014+grain*0.003)*coast*(1.0-wet*0.65)*near_relief_fade;
+    float corrupt_height=(n*0.014+noise(world_pos.xz*18.0)*0.005)*corrupt_mask*(1.0-worn*0.88)*near_relief_fade;
+    float soil_height=path_height*worn+beach_height+corrupt_height;
     NORMAL=normalize(NORMAL-sign(determinant)*(dFdx(soil_height)*r1+dFdy(soil_height)*r2)/max(abs(determinant),.00001));
     ROUGHNESS=mix(ROUGHNESS,.94,worn);
 
-    // Detail the grass UNDER the unchanged soil mix, including its transition.
-    // The dirt contribution itself is never multiplied by the grass texture.
-    // Fade only inside the dirt-dominant end, leaving path interiors identical.
+    float ground_ao=1.0;
+    vec3 relief_world_grad=vec3(0.0);
+    // Detail the grass continuously wherever grass actually contributes to ALBEDO.
+    // Smoothly feathers across rocky slopes, camp rims, foothills, coasts, and stream banks
+    // (eliminates binary sawtooth/pixellated bald patches on grassy hills).
     float grass_clearance=1.0-smoothstep(.65,1.0,worn);
-    float protected_ground=max(step(1.0,worn),max(camp_wear,camp_access));
-    protected_ground=max(protected_ground,max(max(coast,damp),max(fringe,corrupt_mask)));
-    protected_ground=max(protected_ground,max(max(mountain,desert),max(rocky,spring_shadow)));
-    if (hybrid_grass_enabled && protected_ground <= 0.0) {
-        float grass_mask=grass_clearance*(1.0-worn*.88)*hybrid_grass_stream_clearance(world_pos);
-        ALBEDO+=grass*(hybrid_grass_modulation(world_pos.xz)-1.0)*hybrid_grass_strength*grass_mask;
+    float grass_biome_weight=(1.0-rocky)*(1.0-mountain)*(1.0-desert)*(1.0-coast)*(1.0-corrupt_mask)*(1.0-spring_shadow);
+    grass_biome_weight*=(1.0-smoothstep(0.0,0.85,max(camp_wear,camp_access)))*(1.0-damp)*(1.0-fringe);
+    float protected_ground=step(0.995,max(max(worn,max(mountain,desert)),max(max(coast,corrupt_mask),max(rocky,spring_shadow))));
+    if (hybrid_grass_enabled && protected_ground <= 0.0 && grass_biome_weight > 0.001) {
+        float grass_mask=grass_biome_weight*grass_clearance*(1.0-worn*.88)*hybrid_grass_stream_clearance(world_pos);
+        if (grass_mask > 0.001) {
+            ALBEDO+=grass*(hybrid_grass_modulation(world_pos.xz)-1.0)*hybrid_grass_strength*grass_mask;
+            hybrid_grass_surface_relief(world_pos.xz, grass_mask, near_relief_fade, ALBEDO, ROUGHNESS, ground_ao, relief_world_grad);
+        }
     }
     // Reuse regional/path/grass exclusions; mountain detail cannot spill onto
     // the desert, coastal sand, corrupted ground, camps, spring or river gravel.
     float mountain_protected=max(max(coast,damp),max(fringe,corrupt_mask));
     mountain_protected=max(mountain_protected,max(max(camp_wear,camp_access),max(village_wear,spring_shadow)));
     mountain_protected=max(mountain_protected,1.0-hybrid_grass_stream_clearance(world_pos));
-    mountain_protected=max(mountain_protected,worn);
-    float mountain_mask=mountain_surface_mask(rocky,mountain,desert,mountain_protected);
+    mountain_protected=max(mountain_protected,step(0.995,worn));
+    float mountain_mask=mountain_surface_mask(rocky,mountain,desert,mountain_protected)*(1.0-worn*.88);
     // Feather entirely on the mountain side, before the original sand begins.
     mountain_mask*=1.0-smoothstep(31.0,39.0,expansion);
     float original_rock_coverage=rocky*(1.0-mountain)+mountain;
     vec3 original_mountain_color=(rock*rocky*(1.0-mountain)+slate*mountain)/max(original_rock_coverage,.00001);
     float snow_mask=mountain_snow_mask(world_pos,normalize(world_normal),mountain_mask);
     float mountain_height=0.0;
-    mountain_surface(world_pos,normalize(world_normal),original_mountain_color,mountain_mask,snow_mask,ALBEDO,ROUGHNESS,mountain_height);
-    NORMAL=normalize(NORMAL-sign(determinant)*(dFdx(mountain_height)*r1+dFdy(mountain_height)*r2)/max(abs(determinant),.00001));
-	stream_stones(world_pos, ALBEDO, ROUGHNESS);
+    mountain_surface(world_pos,normalize(world_normal),original_mountain_color,mountain_mask,snow_mask,near_relief_fade,mid_relief_fade,ALBEDO,ROUGHNESS,ground_ao,mountain_height,relief_world_grad);
+    if (mountain_height > 0.0) {
+        NORMAL=normalize(NORMAL-sign(determinant)*(dFdx(mountain_height)*r1+dFdy(mountain_height)*r2)/max(abs(determinant),.00001));
+    }
+    // Desert sand & arid sandstone rock stay strictly inside the desert mask,
+    // feathering cleanly under oasis shore, oasis fringe, and trails.
+    float desert_hard_protected=max(max(coast,corrupt_mask),max(camp_wear,camp_access));
+    desert_hard_protected=max(desert_hard_protected,max(village_wear,spring_shadow));
+    desert_hard_protected=max(desert_hard_protected,1.0-hybrid_grass_stream_clearance(world_pos));
+    float desert_mask=desert_surface_mask(desert,desert_hard_protected)*(1.0-damp*.65)*(1.0-fringe*.65)*(1.0-worn*.88);
+    desert_surface(world_pos,normalize(world_normal),original_desert,slope,desert_mask,mid_relief_fade,ALBEDO,ROUGHNESS,ground_ao,relief_world_grad);
+    float cobble_height=0.0;
+    stream_stones_with_height(world_pos, ALBEDO, ROUGHNESS, cobble_height);
+    if (cobble_height > 0.0) {
+        NORMAL=normalize(NORMAL-sign(determinant)*(dFdx(cobble_height)*r1+dFdy(cobble_height)*r2)/max(abs(determinant),.00001));
+    }
+    if (dot(relief_world_grad, relief_world_grad) > 1e-8) {
+        NORMAL=relief_apply_world_grad(NORMAL, VIEW_MATRIX, relief_world_grad);
+    }
+    AO=ground_ao;
+    AO_LIGHT_AFFECT=0.50;
     if (mountain_mask_preview==1) { ALBEDO=vec3(mountain_mask); }
     if (mountain_mask_preview==2) { ALBEDO=vec3(snow_mask); }
+    if (desert_mask_preview==1) { ALBEDO=vec3(desert_mask); }
 }
