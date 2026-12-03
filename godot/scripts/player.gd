@@ -119,6 +119,14 @@ var attack_feedback: Label
 @export var glide_speed := 8.4
 @export var glide_fall_speed := 1.3
 @export var glide_braking := 14.0
+const FLIGHT_WIND_SFX_PATH := "res://assets/audio/sfx/movement/vol_vent_boucle.wav"
+@export var flight_wind_volume_db := -11.0
+@export var glide_fov_boost := 3.5
+var flight_wind_player: AudioStreamPlayer
+var flight_wind_sound: AudioStream
+var flight_wind_vfx: Node3D
+var flight_wind_intensity := 0.0
+var base_camera_fov := 70.0
 
 func _enter_tree() -> void:
 	Inventory.changed.connect(_on_fireball_inventory_changed)
@@ -191,6 +199,14 @@ func _ready() -> void:
 	held.name = "HeldEquipment"
 	add_child(held)
 	claw_trail = get_node_or_null("ClawTrail")
+	var cam := arm.get_node_or_null("Camera3D") as Camera3D
+	if cam:
+		base_camera_fov = cam.fov
+	flight_wind_vfx = get_node_or_null("FlightWindVFX")
+	if flight_wind_vfx == null:
+		flight_wind_vfx = preload("res://scripts/flight_wind_vfx.gd").new()
+		flight_wind_vfx.name = "FlightWindVFX"
+		add_child(flight_wind_vfx)
 	_init_audio()
 	spawn_position = global_position
 	water_surface = preload("res://scripts/water_surface.gd").new()
@@ -252,6 +268,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		arm.rotation.x = clampf(arm.rotation.x - event.relative.y * mouse_sensitivity, -1.1, 0.35)
 	if event.is_action_pressed("reset_player"):
 		respawn()
+
+func _process(delta: float) -> void:
+	_process_flight_wind(delta)
 
 func _physics_process(delta: float) -> void:
 	stuck_recovery.tick(delta)
@@ -885,6 +904,23 @@ func _init_audio() -> void:
 	voice_player.bus = "SFX"
 	add_child(voice_player)
 
+	flight_wind_player = AudioStreamPlayer.new()
+	flight_wind_player.name = "FlightWindPlayer"
+	flight_wind_player.bus = "SFX"
+	flight_wind_player.volume_db = -50.0
+	add_child(flight_wind_player)
+	if not flight_wind_player.finished.is_connected(_on_flight_wind_finished):
+		flight_wind_player.finished.connect(_on_flight_wind_finished)
+
+	flight_wind_sound = _load_sfx(FLIGHT_WIND_SFX_PATH)
+	if flight_wind_sound != null:
+		if flight_wind_sound is AudioStreamWAV:
+			var wind_wav := flight_wind_sound as AudioStreamWAV
+			wind_wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			wind_wav.loop_begin = 0
+			wind_wav.loop_end = int(wind_wav.get_length() * wind_wav.mix_rate)
+		flight_wind_player.stream = flight_wind_sound
+
 	claw_sounds.clear()
 	# Son sélectionné pour le personnage : 01 branche vive (avec variations procédurales pitch/volume au déclenchement)
 	var claw_sfx := _load_sfx("res://assets/audio/sfx/combat/griffe_whoosh_01_branche_vive.wav")
@@ -934,6 +970,52 @@ func _load_sfx(path: String) -> AudioStream:
 	if FileAccess.file_exists(path):
 		return AudioStreamWAV.load_from_file(path)
 	return null
+
+func _on_flight_wind_finished() -> void:
+	if is_instance_valid(flight_wind_player) and flight_wind_intensity > 0.01 and not flight_wind_player.playing:
+		flight_wind_player.play()
+
+func _process_flight_wind(delta: float) -> void:
+	var cam := arm.get_node_or_null("Camera3D") as Camera3D if arm else null
+	var blocked := swimming or rest_state != "" or _is_ui_blocking()
+	var active_gliding := gliding and not is_on_floor() and not blocked
+	var air_velocity := velocity if (not is_on_floor() and not blocked) else Vector3.ZERO
+
+	var glide_w := 0.0
+	var fall_w := 0.0
+	if flight_wind_vfx and flight_wind_vfx.has_method("update_wind"):
+		flight_wind_vfx.update_wind(delta, active_gliding, air_velocity, global_position, cam)
+		glide_w = float(flight_wind_vfx.glide_weight)
+		fall_w = float(flight_wind_vfx.fall_weight)
+		flight_wind_intensity = float(flight_wind_vfx.current_intensity)
+	else:
+		var target_i := 1.0 if active_gliding else 0.0
+		flight_wind_intensity = move_toward(flight_wind_intensity, target_i, (4.2 if target_i > flight_wind_intensity else 3.2) * delta)
+		glide_w = flight_wind_intensity
+
+	# Audio : sifflement continu du vent modulé en volume et pitch selon la vitesse
+	if flight_wind_player and flight_wind_sound:
+		if flight_wind_intensity > 0.005:
+			if not flight_wind_player.playing:
+				var start_offset := randf_range(0.0, maxf(0.0, flight_wind_sound.get_length() * 0.6))
+				flight_wind_player.volume_db = -50.0
+				flight_wind_player.play(start_offset)
+			var horiz_speed := Vector2(air_velocity.x, air_velocity.z).length()
+			var speed_ratio := clampf(horiz_speed / maxf(1.0, glide_speed), 0.0, 1.35)
+			var glide_pitch := lerpf(0.93, 1.06, clampf(speed_ratio, 0.0, 1.0))
+			var fall_pitch := lerpf(1.04, 1.18, fall_w)
+			var fall_blend := fall_w / maxf(0.0001, glide_w + fall_w)
+			flight_wind_player.pitch_scale = lerpf(glide_pitch, fall_pitch, fall_blend)
+			var peak_db := flight_wind_volume_db + (1.5 * fall_w)
+			flight_wind_player.volume_db = clampf(linear_to_db(maxf(0.0001, flight_wind_intensity)) + peak_db, -55.0, 0.0)
+		elif flight_wind_player.playing:
+			flight_wind_player.stop()
+			flight_wind_player.volume_db = -50.0
+
+	# Légère ouverture du FOV caméra pour renforcer l'impression de fendre l'air
+	if cam:
+		var target_fov := base_camera_fov + glide_fov_boost * glide_w + (glide_fov_boost * 0.65) * fall_w
+		cam.fov = lerpf(cam.fov, target_fov, 1.0 - exp(-5.0 * delta))
 
 func _process_footsteps(delta: float) -> void:
 	if swimming or not is_on_floor() or is_attacking or get_node("/root/Inventory").is_open:
