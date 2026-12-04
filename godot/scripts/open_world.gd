@@ -102,6 +102,9 @@ func _configure_world() -> void:
 		verge_grass.mesh = preload("res://assets/environment/path_edge_grass/undergrowth.res")
 	preload("res://scripts/broadleaf_foliage.gd").apply(self)
 	preload("res://scripts/pine_foliage.gd").apply(self)
+	var sapins := get_node_or_null("SapinsChateau")
+	if sapins != null:
+		preload("res://scripts/natural_surface_materials.gd").apply(sapins)
 	preload("res://scripts/fern_replacements.gd").apply(self)
 	preload("res://scripts/grass_replacements.gd").apply(self)
 	preload("res://scripts/stream_grass_trial.gd").apply(self)

@@ -120,6 +120,16 @@ PROFILES: tuple[MaterialProfile, ...] = (
         ao_radius_large=24.0,
         ao_strength=0.95,
     ),
+    # Forest tree bark: deep longitudinal fissures + rough layered bark plates
+    MaterialProfile(
+        rel_path="bark/bark_forest_v1.png",
+        delight_sigma=76.0,
+        height_bands=((0.7, 0.16), (2.5, 0.28), (8.5, 0.34), (22.0, 0.22)),
+        normal_scales=((0.0, 5.2), (2.0, 9.0), (7.5, 11.5), (18.0, 8.5)),
+        ao_radius_small=3.5,
+        ao_radius_large=22.0,
+        ao_strength=1.00,
+    ),
 )
 
 
