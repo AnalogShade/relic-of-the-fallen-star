@@ -72,6 +72,7 @@ func _configure_world() -> void:
 				child.material_override = ground
 			elif str(child.name).begins_with("Ocean"):
 				child.material_override = ocean
+				preload("res://scripts/estuary_water.gd").apply(self, child)
 			elif str(child.name).begins_with("Paths"):
 				child.visible = false
 			elif str(child.name).begins_with("Water_Oasis_Reservoir") or str(child.name).begins_with("Water_Oasis_Exutoire"):
@@ -80,6 +81,8 @@ func _configure_world() -> void:
 					FLOWING_WATER.apply_lake(child)
 				else:
 					FLOWING_WATER.apply(child)
+			elif str(child.name) == "Water_Estuary":
+				continue
 			elif str(child.name).begins_with("Water"):
 				child.material_override = water
 				if str(child.name) == "Water_Moat":
@@ -89,6 +92,8 @@ func _configure_world() -> void:
 			elif str(child.name).begins_with("Undergrowth"):
 				child.visibility_range_end = 90.0
 				child.visibility_range_end_margin = 12.0
+		if player != null and player.get("water_surface") != null:
+			player.water_surface.call_deferred("rebuild")
 
 	# Ground materials are recreated above, including during editor reloads.
 	preload("res://scripts/stream_stone_ground.gd").apply.call_deferred(self)

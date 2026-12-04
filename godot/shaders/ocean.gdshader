@@ -35,12 +35,17 @@ void fragment(){
     vec3 shallow=vec3(.035,.36,.35);
     vec3 ocean=vec3(.018,.095,.18);
     vec3 color=mix(shallow,ocean,deep)+ripple*.006*detail;
-    // Blend the river material into the estuary, then into ocean swells.
-    float river_rip=sin(world_pos.x*8.0+world_pos.z*3.5+TIME*1.8)*sin(world_pos.z*12.0-TIME*2.0);
-    vec3 river_color=mix(vec3(.025,.20,.20),vec3(.08,.38,.34),river_rip*.5+.5);
-    color=mix(river_color,color,smoothstep(88.0,108.0,world_pos.z));
+    // Harmonize the ocean surface directly under and beyond the river-mouth plume,
+    // keeping all offshore ocean waves, swells and coastal beaches untouched.
+    float mouth_center = 0.1474 + 6.0 * sin((min(world_pos.z, 155.0) - 88.0) * 0.045);
+    float mouth_dx = abs(world_pos.x - mix(mouth_center, 3.0, smoothstep(148.0, 162.0, world_pos.z)));
+    float plume_lat = 1.0 - smoothstep(9.0, 22.0 + max(0.0, distance_to_shore) * 0.45, mouth_dx);
+    float plume_out = smoothstep(-2.0, 2.0, distance_to_shore) * (1.0 - smoothstep(10.0, 28.0, distance_to_shore));
+    float mouth_plume = plume_lat * plume_out;
+    vec3 estuary_tint = vec3(0.08, 0.28, 0.28);
+    color = mix(color, estuary_tint, mouth_plume * 0.55);
     float wave=sin(distance_to_shore*2.4-TIME*1.5+sin(world_pos.x*.7)*.3)*.5+.5;
-    float mouth=1.0-smoothstep(12.0,18.0,abs(world_pos.x-(.1474+6.0*sin((world_pos.z-88.0)*.045))));
+    float mouth=1.0-smoothstep(10.0,18.0,mouth_dx);
     float foam=(1.0-smoothstep(.0,2.8,distance_to_shore))*smoothstep(.45,.8,wave)*(1.0-mouth);
     foam*=smoothstep(-.8,.1,distance_to_shore);
     // Offshore crests arrive in parallel sets, retaining the original shore wash.
@@ -51,8 +56,11 @@ void fragment(){
     float rows=smoothstep(.90-crest_width,.99+crest_width,crest);
     float row_envelope=smoothstep(1.8,4.0,distance_to_shore)*(1.0-smoothstep(14.0,22.0,distance_to_shore));
     float row_variation=.78+.22*sin(world_pos.x*.19+sin(world_pos.x*.043)+TIME*.22);
-    foam=max(foam,rows*row_envelope*row_variation*(1.0-mouth)*.72);
+    // Let outer parallel crests softly meet the river plume rather than cutting off abruptly.
+    float mouth_row_damp = 1.0 - mouth * (1.0 - smoothstep(8.0, 18.0, distance_to_shore));
+    foam=max(foam,rows*row_envelope*row_variation*mouth_row_damp*.72);
     ALBEDO=mix(color,vec3(.76,.87,.80),foam*.40);
-    NORMAL=normalize(NORMAL+vec3(ripple*.016,0.0,cos(world_pos.z*.6+TIME)*.012)*detail);
+    float plume_chop = sin(world_pos.x * 1.9 + world_pos.z * 1.4 - TIME * 1.8) * cos(world_pos.z * 2.1 + TIME * 1.3);
+    NORMAL=normalize(NORMAL+vec3((ripple*.016 + plume_chop * mouth_plume * .045),0.0,(cos(world_pos.z*.6+TIME)*.012 + plume_chop * mouth_plume * .035))*detail);
     METALLIC=.12; ROUGHNESS=.26; SPECULAR=.5;
 }
