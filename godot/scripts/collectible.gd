@@ -70,21 +70,21 @@ func can_interact() -> bool:
 
 func interaction_text() -> String:
 	if item_id == "fishing_rod":
-		return "Prendre la canne à pêche"
+		return Localization.t("world.take_fishing_rod")
 	elif item_id == "blueberry":
-		return "Cueillir les bleuets"
+		return Localization.t("world.pick_blueberries")
 	elif item_id == "raspberry":
-		return "Cueillir les framboises"
+		return Localization.t("world.pick_raspberries")
 	elif item_id == "golden_berry":
-		return "Cueillir les baies dorées"
-	return "Cueillir les champignons"
+		return Localization.t("world.pick_golden_berries")
+	return Localization.t("world.pick_mushrooms")
 
 func interact() -> void:
 	if not can_interact(): return
 	var inventory := get_node_or_null("/root/Inventory")
 	if not inventory or is_harvested(): return
 	if not inventory.add_item(item_id, quantity):
-		inventory.ui.notify("Inventaire plein")
+		inventory.ui.notify(Localization.t("inv.full"))
 		return
 		
 	if respawn_time > 0.0:
@@ -97,4 +97,4 @@ func interact() -> void:
 		hide()
 		queue_free()
 		
-	inventory.ui.notify("+ %d  %s" % [quantity, inventory.ITEMS[item_id].name])
+	inventory.ui.notify("+ %d  %s" % [quantity, inventory.get_item_name(item_id)])

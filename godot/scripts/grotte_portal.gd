@@ -6,7 +6,7 @@ func _ready() -> void:
 	add_to_group("interactable")
 
 func interaction_text() -> String:
-	return "Sortir dans la forêt" if exit_to_forest else "Entrer dans la caverne"
+	return Localization.t("world.exit_forest") if exit_to_forest else Localization.t("world.enter_cave")
 
 func can_interact() -> bool:
 	if not exit_to_forest:

@@ -102,34 +102,34 @@ func can_interact() -> bool:
 	return player.global_position.distance_to(global_position) <= 4.0
 
 func interaction_text() -> String:
-	return "Observer l'ogre endormi" if state == "sleeping" else "Parler à l'ogre"
+	return Localization.t("npc.ogre.prompt_sleep") if state == "sleeping" else Localization.t("npc.ogre.prompt_talk")
 
 func interact() -> void:
 	if not can_interact(): return
 	var dm := get_node("/root/DialogueManager")
 	if state == "sleeping":
-		var sleeping_pages: Array[String] = ["Il respire profondément. Il dort, bien vivant. Je peux passer sans lui faire de mal."]
-		dm.show_dialogue("Naël", "Le gardien", sleeping_pages)
+		var sleeping_pages: Array[String] = [Localization.t("npc.ogre.sleep_line")]
+		dm.show_dialogue(Localization.t("npc.ogre.sleep_speaker"), Localization.t("npc.ogre.sleep_title"), sleeping_pages)
 		return
 	Access.remember(self, Access.MET)
-	var options: Array[String] = ["Je comprends. Je vais rebrousser chemin.", "Je dois entrer dans cette caverne. Écarte-toi."]
+	var options: Array[String] = [Localization.t("npc.ogre.choice_leave"), Localization.t("npc.ogre.choice_insist")]
 	if get_node("/root/Inventory").get_item_count(Access.DART) > 0:
-		options.append("Préparer mes fléchettes soporifiques.")
-	var pages: Array[String] = ["Halte-là, voyageur. Je ne peux te laisser entrer. Une puissance obscure sommeille dans les profondeurs de cette caverne. Et je ne laisserai personne risquer de la réveiller."]
-	dm.show_choices("L'ogre", "Gardien de la caverne", pages, options, _answer)
+		options.append(Localization.t("npc.ogre.choice_darts"))
+	var pages: Array[String] = [Localization.t("npc.ogre.halt")]
+	dm.show_choices(Localization.t("npc.ogre.name"), Localization.t("npc.ogre.role"), pages, options, _answer)
 
 func _answer(index: int) -> void:
 	if state != "guard": return
 	if index == 1:
 		var dm := get_node("/root/DialogueManager")
-		var pages: Array[String] = ["Je t'aurai prévenu. Si tu tiens tant à passer, il faudra d'abord me passer sur le corps."]
-		dm.show_dialogue("L'ogre", "Dernier avertissement", pages, func():
+		var pages: Array[String] = [Localization.t("npc.ogre.warn_line")]
+		dm.show_dialogue(Localization.t("npc.ogre.name"), Localization.t("npc.ogre.warn_title"), pages, func():
 			if is_instance_valid(self): start_kick()
 		)
 	elif index == 2:
 		var bag := get_node("/root/Inventory")
 		if bag.equipped != Access.DART: bag.toggle_equipment(Access.DART)
-		bag.ui.notify("Maintenez le clic droit pour viser, puis relâchez pour lancer.")
+		bag.ui.notify(Localization.t("npc.ogre.aim_tip"))
 
 func start_kick() -> void:
 	var player := _player()
@@ -167,7 +167,7 @@ func _animation_finished(clip: StringName) -> void:
 		animator.play("Guardian_Sleep", 0.25)
 		_open_passage()
 		get_node("/root/QuestManager").refresh_journal_ui()
-		get_node("/root/Inventory").ui.notify("Le gardien s'est endormi. Sa respiration est paisible.")
+		get_node("/root/Inventory").ui.notify(Localization.t("npc.ogre.asleep_notify"))
 
 func take_damage(_amount: float, _source: Vector3, _attack_kind: String = "claw") -> void:
 	# A territorial response only; no chase, death, loot or XP farming.

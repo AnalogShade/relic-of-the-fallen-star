@@ -30,11 +30,12 @@ static func passage_open(context: Node) -> bool:
 
 static func journal_note(context: Node) -> String:
 	if not has_fact(context, MET): return ""
+	var loc := context.get_node("/root/Localization")
 	if passage_open(context):
 		var guardian := context.get_tree().get_first_node_in_group("cave_guardian")
-		if guardian and guardian.state != "sleeping": return "La préparation fait effet. L'ogre lutte contre le sommeil."
-		return "L'ogre dort paisiblement. Le passage vers les profondeurs est libre."
-	var note := "Un ogre garde le seuil pour empêcher le réveil d'une puissance obscure. Il refuse de me laisser passer."
-	if has_fact(context, REPELLED): note += " Sa force me dépasse largement."
-	if has_fact(context, HINT): note += " Maëlor m'a rappelé ses anciennes leçons sur les plantes."
+		if guardian and guardian.state != "sleeping": return loc.t("cave_access.drowsy")
+		return loc.t("cave_access.sleeping")
+	var note: String = loc.t("cave_access.blocking")
+	if has_fact(context, REPELLED): note += loc.t("cave_access.repelled")
+	if has_fact(context, HINT): note += loc.t("cave_access.hint")
 	return note

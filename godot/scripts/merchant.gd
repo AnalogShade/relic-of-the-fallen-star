@@ -91,7 +91,7 @@ func can_interact() -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 func interaction_text() -> String:
-	return "Commercer avec Merrick"
+	return Localization.t("shop.prompt")
 
 func interact() -> void:
 	if can_interact(): shop.open_shop()

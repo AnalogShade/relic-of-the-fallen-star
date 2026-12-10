@@ -354,7 +354,7 @@ func take_damage(amount: float, source: Vector3, attack_kind: String = "claw") -
 	if health <= 0.0 or amount <= 0.0: return
 	if corrupted_carapace:
 		if attack_kind != "nova":
-			combat.status_label.text = "CARAPACE CORROMPUE · ONDE PRIMORDIALE (Q)"
+			combat.status_label.text = Localization.t("enemy.corrupted_carapace")
 			combat.status_label.modulate = Color("aaffea")
 			combat.status_label.show()
 			sight_memory = 8.0
@@ -362,14 +362,14 @@ func take_damage(amount: float, source: Vector3, attack_kind: String = "claw") -
 		corrupted_carapace = false
 		if is_instance_valid(corruption_shell): corruption_shell.queue_free()
 		var bag := get_node_or_null("/root/Inventory")
-		if bag: bag.ui.notify("L’Onde primordiale brise la carapace corrompue !")
+		if bag: bag.ui.notify(Localization.t("enemy.carapace_broken"))
 	
 	HitFeedback.hit(self, source, 6.5)
 	health = maxf(0.0, health - combat.receive_hit(amount, source, attack_kind))
 	label_hide_timer = 4.5
 	
 	if health_label:
-		health_label.text = "%s : %d / %d PV" % [enemy_name, int(health), int(max_health)]
+		health_label.text = Localization.tf("enemy.hp", [Localization.enemy_name(enemy_name), int(health), int(max_health)])
 		health_label.show()
 		
 	# Immediate agro on attacker
@@ -390,7 +390,7 @@ func _die() -> void:
 		collision_shape.set_deferred("disabled", true)
 		
 	if health_label:
-		health_label.text = "%s : Éliminée !" % enemy_name
+		health_label.text = Localization.tf("enemy.spider_dead", [Localization.enemy_name(enemy_name)])
 		
 	var tween := create_tween()
 	if visual:

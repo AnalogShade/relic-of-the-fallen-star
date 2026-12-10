@@ -15,12 +15,43 @@ var options_view: VBoxContainer
 var controls_view: VBoxContainer
 
 var continue_button: Button
+var save_button: Button
+var load_button: Button
 var options_button: Button
+var quit_button: Button
 var controls_button: Button
 var save_name_input: LineEdit
 var save_status_label: Label
 var saves_list_container: VBoxContainer
 var load_saves_list_container: VBoxContainer
+
+var pause_title_lbl: Label
+var pause_subtitle_lbl: Label
+var pause_hint_lbl: Label
+
+var save_title_lbl: Label
+var save_subtitle_lbl: Label
+var save_recent_lbl: Label
+var save_confirm_btn: Button
+var save_back_btn: Button
+
+var load_title_lbl: Label
+var load_subtitle_lbl: Label
+var load_back_btn: Button
+
+var options_title_lbl: Label
+var options_subtitle_lbl: Label
+var lang_title_lbl: Label
+var lang_fr_btn: Button
+var lang_en_btn: Button
+var music_title_lbl: Label
+var music_lbl: Label
+var sfx_title_lbl: Label
+var sfx_lbl: Label
+
+var controls_title_lbl: Label
+var controls_subtitle_lbl: Label
+var controls_content: VBoxContainer
 
 var music_check: CheckBox
 var music_slider: HSlider
@@ -63,6 +94,11 @@ func _ready() -> void:
 	_build_options_view(inventory_ui, gold)
 	_build_controls_view(inventory_ui, gold)
 	
+	var loc = get_node_or_null("/root/Localization")
+	if loc:
+		loc.language_changed.connect(_on_language_changed)
+	_apply_translations()
+	
 	show_main_view()
 	hide()
 
@@ -98,60 +134,60 @@ func _build_main_view(inventory_ui: CanvasLayer, gold: Color) -> void:
 	main_view.add_theme_constant_override("separation", 16)
 	panel.add_child(main_view)
 	
-	var title: Label = inventory_ui.label("PAUSE", 28, gold)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	main_view.add_child(title)
+	pause_title_lbl = inventory_ui.label(Localization.t("pause.title"), 28, gold)
+	pause_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	main_view.add_child(pause_title_lbl)
 	
-	var subtitle: Label = inventory_ui.label("NAËL   /   RELIC OF THE FALLEN STAR", 13, Color("8da79c"))
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	main_view.add_child(subtitle)
+	pause_subtitle_lbl = inventory_ui.label(Localization.t("pause.subtitle"), 13, Color("8da79c"))
+	pause_subtitle_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	main_view.add_child(pause_subtitle_lbl)
 	
 	main_view.add_child(HSeparator.new())
 	
-	continue_button = make_button("Continuer", inventory_ui)
+	continue_button = make_button(Localization.t("pause.continue"), inventory_ui)
 	main_view.add_child(continue_button)
 	continue_button.pressed.connect(resume)
 	
-	var save_btn := make_button("Sauvegarder la partie", inventory_ui)
-	main_view.add_child(save_btn)
-	save_btn.pressed.connect(show_save_view)
+	save_button = make_button(Localization.t("pause.save"), inventory_ui)
+	main_view.add_child(save_button)
+	save_button.pressed.connect(show_save_view)
 	
-	var load_btn := make_button("Charger une partie", inventory_ui)
-	main_view.add_child(load_btn)
-	load_btn.pressed.connect(show_load_view)
+	load_button = make_button(Localization.t("pause.load"), inventory_ui)
+	main_view.add_child(load_button)
+	load_button.pressed.connect(show_load_view)
 	
-	options_button = make_button("Options", inventory_ui)
+	options_button = make_button(Localization.t("pause.options"), inventory_ui)
 	main_view.add_child(options_button)
 	options_button.pressed.connect(show_options_view)
 	
-	var quit_button := make_button("Quitter le jeu", inventory_ui)
+	quit_button = make_button(Localization.t("pause.quit"), inventory_ui)
 	main_view.add_child(quit_button)
 	quit_button.pressed.connect(func(): get_tree().quit())
 	
-	var hint: Label = inventory_ui.label("Échap  ·  Reprendre l’aventure", 14, Color("8da79c"))
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	main_view.add_child(hint)
+	pause_hint_lbl = inventory_ui.label(Localization.t("pause.hint"), 14, Color("8da79c"))
+	pause_hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	main_view.add_child(pause_hint_lbl)
 
 func _build_save_view(inventory_ui: CanvasLayer, gold: Color) -> void:
 	save_view = VBoxContainer.new()
 	save_view.add_theme_constant_override("separation", 14)
 	panel.add_child(save_view)
 	
-	var title: Label = inventory_ui.label("SAUVEGARDER LA PARTIE", 24, gold)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	save_view.add_child(title)
+	save_title_lbl = inventory_ui.label(Localization.t("pause.save.title"), 24, gold)
+	save_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	save_view.add_child(save_title_lbl)
 	
-	var subtitle: Label = inventory_ui.label("Entrez un nom pour votre sauvegarde", 13, Color("8da79c"))
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	save_view.add_child(subtitle)
+	save_subtitle_lbl = inventory_ui.label(Localization.t("pause.save.subtitle"), 13, Color("8da79c"))
+	save_subtitle_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	save_view.add_child(save_subtitle_lbl)
 	
 	save_view.add_child(HSeparator.new())
 	
-	save_name_input = make_line_edit("Nom de la partie...", inventory_ui)
+	save_name_input = make_line_edit(Localization.t("pause.save.placeholder"), inventory_ui)
 	save_view.add_child(save_name_input)
 	
-	var lbl_recent: Label = inventory_ui.label("Sauvegardes existantes (cliquez pour écraser) :", 12, Color("7a8f86"))
-	save_view.add_child(lbl_recent)
+	save_recent_lbl = inventory_ui.label(Localization.t("pause.save.recent"), 12, Color("7a8f86"))
+	save_view.add_child(save_recent_lbl)
 	
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(0, 140)
@@ -171,28 +207,28 @@ func _build_save_view(inventory_ui: CanvasLayer, gold: Color) -> void:
 	btns_row.add_theme_constant_override("separation", 12)
 	save_view.add_child(btns_row)
 	
-	var confirm_save_btn := make_button("Enregistrer", inventory_ui, 18, 46)
-	confirm_save_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btns_row.add_child(confirm_save_btn)
-	confirm_save_btn.pressed.connect(_on_save_confirmed)
+	save_confirm_btn = make_button(Localization.t("pause.save.confirm"), inventory_ui, 18, 46)
+	save_confirm_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btns_row.add_child(save_confirm_btn)
+	save_confirm_btn.pressed.connect(_on_save_confirmed)
 	
-	var back_btn := make_button("Retour", inventory_ui, 18, 46)
-	back_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btns_row.add_child(back_btn)
-	back_btn.pressed.connect(show_main_view)
+	save_back_btn = make_button(Localization.t("opt.back"), inventory_ui, 18, 46)
+	save_back_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btns_row.add_child(save_back_btn)
+	save_back_btn.pressed.connect(show_main_view)
 
 func _build_load_view(inventory_ui: CanvasLayer, gold: Color) -> void:
 	load_view = VBoxContainer.new()
 	load_view.add_theme_constant_override("separation", 14)
 	panel.add_child(load_view)
 	
-	var title: Label = inventory_ui.label("CHARGER UNE PARTIE", 24, gold)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	load_view.add_child(title)
+	load_title_lbl = inventory_ui.label(Localization.t("pause.load.title"), 24, gold)
+	load_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	load_view.add_child(load_title_lbl)
 	
-	var subtitle: Label = inventory_ui.label("Sélectionnez la partie que vous souhaitez reprendre", 13, Color("8da79c"))
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	load_view.add_child(subtitle)
+	load_subtitle_lbl = inventory_ui.label(Localization.t("pause.load.subtitle"), 13, Color("8da79c"))
+	load_subtitle_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	load_view.add_child(load_subtitle_lbl)
 	
 	load_view.add_child(HSeparator.new())
 	
@@ -210,35 +246,61 @@ func _build_load_view(inventory_ui: CanvasLayer, gold: Color) -> void:
 	btns_row.add_theme_constant_override("separation", 10)
 	load_view.add_child(btns_row)
 	
-	load_confirm_btn = make_button("Charger la partie", inventory_ui, 18, 46)
+	load_confirm_btn = make_button(Localization.t("pause.load.confirm"), inventory_ui, 18, 46)
 	load_confirm_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btns_row.add_child(load_confirm_btn)
 	load_confirm_btn.disabled = true
 	load_confirm_btn.pressed.connect(_on_load_confirmed)
 	
-	delete_btn = make_button("Supprimer", inventory_ui, 16, 46)
+	delete_btn = make_button(Localization.t("pause.load.delete"), inventory_ui, 16, 46)
 	delete_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	delete_btn.disabled = true
 	btns_row.add_child(delete_btn)
 	delete_btn.pressed.connect(_on_delete_confirmed)
 	
-	var back_btn := make_button("Retour", inventory_ui, 18, 46)
-	back_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btns_row.add_child(back_btn)
-	back_btn.pressed.connect(show_main_view)
+	load_back_btn = make_button(Localization.t("opt.back"), inventory_ui, 18, 46)
+	load_back_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btns_row.add_child(load_back_btn)
+	load_back_btn.pressed.connect(show_main_view)
 
 func _build_options_view(inventory_ui: CanvasLayer, gold: Color) -> void:
 	options_view = VBoxContainer.new()
-	options_view.add_theme_constant_override("separation", 14)
+	options_view.add_theme_constant_override("separation", 12)
 	panel.add_child(options_view)
 	
-	var title: Label = inventory_ui.label("OPTIONS", 24, gold)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	options_view.add_child(title)
+	options_title_lbl = inventory_ui.label(Localization.t("opt.title"), 24, gold)
+	options_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	options_view.add_child(options_title_lbl)
 	
-	var subtitle: Label = inventory_ui.label("RÉGLAGES AUDIO & JEU", 13, Color("8da79c"))
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	options_view.add_child(subtitle)
+	options_subtitle_lbl = inventory_ui.label(Localization.t("opt.subtitle"), 13, Color("8da79c"))
+	options_subtitle_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	options_view.add_child(options_subtitle_lbl)
+	
+	options_view.add_child(HSeparator.new())
+	
+	# --- Section Langue / Language ---
+	var lang_box := VBoxContainer.new()
+	lang_box.add_theme_constant_override("separation", 8)
+	options_view.add_child(lang_box)
+	
+	lang_title_lbl = inventory_ui.label(Localization.t("opt.language.section"), 15, gold)
+	lang_box.add_child(lang_title_lbl)
+	
+	var lang_row := HBoxContainer.new()
+	lang_row.add_theme_constant_override("separation", 12)
+	lang_box.add_child(lang_row)
+	
+	lang_fr_btn = make_button("Français", inventory_ui, 16, 40)
+	lang_fr_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lang_fr_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	lang_fr_btn.pressed.connect(_on_language_selected.bind("fr"))
+	lang_row.add_child(lang_fr_btn)
+	
+	lang_en_btn = make_button("English", inventory_ui, 16, 40)
+	lang_en_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lang_en_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	lang_en_btn.pressed.connect(_on_language_selected.bind("en"))
+	lang_row.add_child(lang_en_btn)
 	
 	options_view.add_child(HSeparator.new())
 	
@@ -247,11 +309,11 @@ func _build_options_view(inventory_ui: CanvasLayer, gold: Color) -> void:
 	music_box.add_theme_constant_override("separation", 8)
 	options_view.add_child(music_box)
 	
-	var music_title: Label = inventory_ui.label("✦   MUSIQUE", 15, gold)
-	music_box.add_child(music_title)
+	music_title_lbl = inventory_ui.label(Localization.t("opt.music.section"), 15, gold)
+	music_box.add_child(music_title_lbl)
 	
 	music_check = CheckBox.new()
-	music_check.text = "Activer la musique"
+	music_check.text = Localization.t("opt.music.enable")
 	music_check.add_theme_font_size_override("font_size", 15)
 	music_check.add_theme_color_override("font_color", Color("e8e1cc"))
 	music_check.add_theme_color_override("font_pressed_color", Color("e8e1cc"))
@@ -264,7 +326,7 @@ func _build_options_view(inventory_ui: CanvasLayer, gold: Color) -> void:
 	music_slider_row.add_theme_constant_override("separation", 12)
 	music_box.add_child(music_slider_row)
 	
-	var music_lbl: Label = inventory_ui.label("Volume :", 14, Color("a3b5ad"))
+	music_lbl = inventory_ui.label(Localization.t("opt.volume"), 14, Color("a3b5ad"))
 	music_lbl.custom_minimum_size.x = 65
 	music_slider_row.add_child(music_lbl)
 	
@@ -283,11 +345,11 @@ func _build_options_view(inventory_ui: CanvasLayer, gold: Color) -> void:
 	sfx_box.add_theme_constant_override("separation", 8)
 	options_view.add_child(sfx_box)
 	
-	var sfx_title: Label = inventory_ui.label("✦   EFFETS SONORES (SFX)", 15, gold)
-	sfx_box.add_child(sfx_title)
+	sfx_title_lbl = inventory_ui.label(Localization.t("opt.sfx.section"), 15, gold)
+	sfx_box.add_child(sfx_title_lbl)
 	
 	sfx_check = CheckBox.new()
-	sfx_check.text = "Activer les effets sonores"
+	sfx_check.text = Localization.t("opt.sfx.enable")
 	sfx_check.add_theme_font_size_override("font_size", 15)
 	sfx_check.add_theme_color_override("font_color", Color("e8e1cc"))
 	sfx_check.add_theme_color_override("font_pressed_color", Color("e8e1cc"))
@@ -300,7 +362,7 @@ func _build_options_view(inventory_ui: CanvasLayer, gold: Color) -> void:
 	sfx_slider_row.add_theme_constant_override("separation", 12)
 	sfx_box.add_child(sfx_slider_row)
 	
-	var sfx_lbl: Label = inventory_ui.label("Volume :", 14, Color("a3b5ad"))
+	sfx_lbl = inventory_ui.label(Localization.t("opt.volume"), 14, Color("a3b5ad"))
 	sfx_lbl.custom_minimum_size.x = 65
 	sfx_slider_row.add_child(sfx_lbl)
 	
@@ -314,12 +376,12 @@ func _build_options_view(inventory_ui: CanvasLayer, gold: Color) -> void:
 	
 	options_view.add_child(HSeparator.new())
 	
-	controls_button = make_button("Commandes / Raccourcis clavier", inventory_ui, 18, 46)
+	controls_button = make_button(Localization.t("opt.controls_btn"), inventory_ui, 18, 46)
 	controls_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	options_view.add_child(controls_button)
 	controls_button.pressed.connect(show_controls_view)
 	
-	options_back_btn = make_button("Retour", inventory_ui, 18, 46)
+	options_back_btn = make_button(Localization.t("opt.back"), inventory_ui, 18, 46)
 	options_back_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	options_view.add_child(options_back_btn)
 	options_back_btn.pressed.connect(show_main_view)
@@ -369,13 +431,13 @@ func _build_controls_view(inventory_ui: CanvasLayer, gold: Color) -> void:
 	controls_view.add_theme_constant_override("separation", 12)
 	panel.add_child(controls_view)
 	
-	var title: Label = inventory_ui.label("COMMANDES DU JEU", 24, gold)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	controls_view.add_child(title)
+	controls_title_lbl = inventory_ui.label(Localization.t("ctrl.title"), 24, gold)
+	controls_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	controls_view.add_child(controls_title_lbl)
 	
-	var subtitle: Label = inventory_ui.label("RACCOURCIS CLAVIER & SOURIS", 13, Color("8da79c"))
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	controls_view.add_child(subtitle)
+	controls_subtitle_lbl = inventory_ui.label(Localization.t("ctrl.subtitle"), 13, Color("8da79c"))
+	controls_subtitle_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	controls_view.add_child(controls_subtitle_lbl)
 	
 	controls_view.add_child(HSeparator.new())
 	
@@ -385,42 +447,50 @@ func _build_controls_view(inventory_ui: CanvasLayer, gold: Color) -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	controls_view.add_child(scroll)
 	
-	var content := VBoxContainer.new()
-	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_theme_constant_override("separation", 12)
-	scroll.add_child(content)
+	controls_content = VBoxContainer.new()
+	controls_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	controls_content.add_theme_constant_override("separation", 12)
+	scroll.add_child(controls_content)
 	
-	_add_controls_category(content, inventory_ui, gold, "✦   DÉPLACEMENT & EXPLORATION", [
-		["Marcher", "WASD / ZQSD"],
-		["Courir (Sprint)", "MAJ (Shift)"],
-		["Sauter / Salto avant", "ESPACE"],
-		["Esquive rapide (Roulade)", "Double appui A / D / S"],
-		["Charge avant", "Double appui W / Z"],
-		["Orienter la caméra", "Mouvement Souris"],
-		["Zoomer / Dézoomer", "Molette Souris"],
-	])
-	
-	_add_controls_category(content, inventory_ui, gold, "✦   COMBAT & ACTIONS", [
-		["Attaque aux griffes (Combo)", "Clic Gauche"],
-		["Lancer la hache (équipée)", "CTRL + Clic Gauche"],
-		["Souffle igné (Boule de feu)", "Clic Droit (Maintenir & relâcher)"],
-		["Onde primordiale (fragment du lac)", "Q · Recharge : 7 s"],
-		["Ramasser / Cueillir / Interagir", "F"],
-	])
-	
-	_add_controls_category(content, inventory_ui, gold, "✦   MENUS & INTERFACE", [
-		["Sac de voyage (Inventaire)", "I"],
-		["Journal de quêtes", "J"],
-		["Menu Pause & Options", "ÉCHAP"],
-		["Réapparaître au dernier point", "R"],
-	])
+	_populate_controls_content(inventory_ui, gold)
 	
 	controls_view.add_child(HSeparator.new())
 	
-	controls_back_btn = make_button("Retour aux options", inventory_ui, 18, 46)
+	controls_back_btn = make_button(Localization.t("ctrl.back"), inventory_ui, 18, 46)
 	controls_back_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	controls_view.add_child(controls_back_btn)
 	controls_back_btn.pressed.connect(show_options_view)
+
+func _populate_controls_content(inventory_ui: CanvasLayer, gold: Color) -> void:
+	if not is_instance_valid(controls_content): return
+	for child in controls_content.get_children():
+		controls_content.remove_child(child)
+		child.queue_free()
+	
+	_add_controls_category(controls_content, inventory_ui, gold, Localization.t("ctrl.cat.movement"), [
+		[Localization.t("ctrl.walk"), Localization.t("ctrl.walk.key")],
+		[Localization.t("ctrl.sprint"), Localization.t("ctrl.sprint.key")],
+		[Localization.t("ctrl.jump"), Localization.t("ctrl.jump.key")],
+		[Localization.t("ctrl.dodge"), Localization.t("ctrl.dodge.key")],
+		[Localization.t("ctrl.charge"), Localization.t("ctrl.charge.key")],
+		[Localization.t("ctrl.camera"), Localization.t("ctrl.camera.key")],
+		[Localization.t("ctrl.zoom"), Localization.t("ctrl.zoom.key")],
+	])
+	
+	_add_controls_category(controls_content, inventory_ui, gold, Localization.t("ctrl.cat.combat"), [
+		[Localization.t("ctrl.claw"), Localization.t("ctrl.claw.key")],
+		[Localization.t("ctrl.axe"), Localization.t("ctrl.axe.key")],
+		[Localization.t("ctrl.fireball"), Localization.t("ctrl.fireball.key")],
+		[Localization.t("ctrl.nova"), Localization.t("ctrl.nova.key")],
+		[Localization.t("ctrl.interact"), Localization.t("ctrl.interact.key")],
+	])
+	
+	_add_controls_category(controls_content, inventory_ui, gold, Localization.t("ctrl.cat.menus"), [
+		[Localization.t("ctrl.inventory"), Localization.t("ctrl.inventory.key")],
+		[Localization.t("ctrl.journal"), Localization.t("ctrl.journal.key")],
+		[Localization.t("ctrl.pause"), Localization.t("ctrl.pause.key")],
+		[Localization.t("ctrl.respawn"), Localization.t("ctrl.respawn.key")],
+	])
 
 func _add_controls_category(parent: VBoxContainer, inventory_ui: CanvasLayer, gold: Color, cat_title: String, bindings: Array) -> void:
 	var cat_box := VBoxContainer.new()
@@ -491,6 +561,7 @@ func show_controls_view() -> void:
 		controls_back_btn.grab_focus()
 
 func _sync_options_from_settings() -> void:
+	_update_language_buttons()
 	var audio_settings = get_node_or_null("/root/AudioSettings")
 	if not audio_settings: return
 	
@@ -503,6 +574,75 @@ func _sync_options_from_settings() -> void:
 	sfx_slider.set_value_no_signal(audio_settings.sfx_volume)
 	sfx_vol_lbl.text = "%d%%" % int(round(audio_settings.sfx_volume * 100))
 	sfx_slider.editable = audio_settings.sfx_enabled
+
+func _on_language_selected(lang: String) -> void:
+	Localization.set_language(lang)
+	_update_language_buttons()
+
+func _update_language_buttons() -> void:
+	var inventory_ui = get_node("/root/Inventory").ui
+	var current: String = Localization.get_language()
+	var active_style: StyleBoxFlat = inventory_ui.style(Color("2e473c"), inventory_ui.gold, 2)
+	var inactive_style: StyleBoxFlat = inventory_ui.style(Color("202a28"), Color("45514a"), 1)
+	if lang_fr_btn:
+		var fr_active := current == "fr"
+		lang_fr_btn.text = "✓  Français" if fr_active else "Français"
+		lang_fr_btn.add_theme_stylebox_override("normal", active_style if fr_active else inactive_style)
+		lang_fr_btn.add_theme_color_override("font_color", inventory_ui.gold if fr_active else Color("e8e1cc"))
+	if lang_en_btn:
+		var en_active := current == "en"
+		lang_en_btn.text = "✓  English" if en_active else "English"
+		lang_en_btn.add_theme_stylebox_override("normal", active_style if en_active else inactive_style)
+		lang_en_btn.add_theme_color_override("font_color", inventory_ui.gold if en_active else Color("e8e1cc"))
+
+func _on_language_changed(_lang: String) -> void:
+	_apply_translations()
+	if save_view and save_view.visible:
+		_refresh_saves_list_for_saving()
+	if load_view and load_view.visible:
+		_refresh_saves_list_for_loading()
+
+func _apply_translations() -> void:
+	var inventory_ui = get_node("/root/Inventory").ui
+	pause_title_lbl.text = Localization.t("pause.title")
+	pause_subtitle_lbl.text = Localization.t("pause.subtitle")
+	continue_button.text = Localization.t("pause.continue")
+	save_button.text = Localization.t("pause.save")
+	load_button.text = Localization.t("pause.load")
+	options_button.text = Localization.t("pause.options")
+	quit_button.text = Localization.t("pause.quit")
+	pause_hint_lbl.text = Localization.t("pause.hint")
+
+	save_title_lbl.text = Localization.t("pause.save.title")
+	save_subtitle_lbl.text = Localization.t("pause.save.subtitle")
+	save_name_input.placeholder_text = Localization.t("pause.save.placeholder")
+	save_recent_lbl.text = Localization.t("pause.save.recent")
+	save_confirm_btn.text = Localization.t("pause.save.confirm")
+	save_back_btn.text = Localization.t("opt.back")
+
+	load_title_lbl.text = Localization.t("pause.load.title")
+	load_subtitle_lbl.text = Localization.t("pause.load.subtitle")
+	load_confirm_btn.text = Localization.t("pause.load.confirm")
+	delete_btn.text = Localization.t("pause.load.delete")
+	load_back_btn.text = Localization.t("opt.back")
+
+	options_title_lbl.text = Localization.t("opt.title")
+	options_subtitle_lbl.text = Localization.t("opt.subtitle")
+	lang_title_lbl.text = Localization.t("opt.language.section")
+	music_title_lbl.text = Localization.t("opt.music.section")
+	music_check.text = Localization.t("opt.music.enable")
+	music_lbl.text = Localization.t("opt.volume")
+	sfx_title_lbl.text = Localization.t("opt.sfx.section")
+	sfx_check.text = Localization.t("opt.sfx.enable")
+	sfx_lbl.text = Localization.t("opt.volume")
+	controls_button.text = Localization.t("opt.controls_btn")
+	options_back_btn.text = Localization.t("opt.back")
+
+	controls_title_lbl.text = Localization.t("ctrl.title")
+	controls_subtitle_lbl.text = Localization.t("ctrl.subtitle")
+	controls_back_btn.text = Localization.t("ctrl.back")
+	_populate_controls_content(inventory_ui, inventory_ui.gold)
+	_update_language_buttons()
 
 func _on_music_check_toggled(toggled_on: bool) -> void:
 	var audio_settings = get_node_or_null("/root/AudioSettings")
@@ -554,7 +694,7 @@ func show_save_view() -> void:
 	
 	# Pré-remplir le nom de sauvegarde par défaut
 	var save_mgr = get_node_or_null("/root/SaveManager")
-	var loc: String = save_mgr.get_current_location_name() if save_mgr else "Forêt des lueurs"
+	var loc: String = save_mgr.get_current_location_name() if save_mgr else Localization.t("loc.glimmering_forest")
 	var date_dict := Time.get_datetime_dict_from_system()
 	save_name_input.text = "%s (%02d:%02d)" % [loc, date_dict.hour, date_dict.minute]
 	save_name_input.grab_focus()
@@ -587,14 +727,14 @@ func _refresh_saves_list_for_saving() -> void:
 	var inventory_ui = get_node("/root/Inventory").ui
 	
 	if saves.is_empty():
-		var empty_lbl = inventory_ui.label("Aucune sauvegarde enregistrée pour le moment.", 13, Color("5c6b65"))
+		var empty_lbl = inventory_ui.label(Localization.t("pause.save.empty"), 13, Color("5c6b65"))
 		empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		saves_list_container.add_child(empty_lbl)
 		return
 		
 	for save in saves:
 		var btn := Button.new()
-		btn.text = "%s  ·  %s" % [save.get("save_name", "Sauvegarde"), save.get("datetime_string", "")]
+		btn.text = "%s  ·  %s" % [save.get("save_name", Localization.t("pause.default_save_name")), save.get("datetime_string", "")]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.custom_minimum_size.y = 36
 		btn.add_theme_font_size_override("font_size", 14)
@@ -617,7 +757,7 @@ func _refresh_saves_list_for_loading() -> void:
 	var inventory_ui = get_node("/root/Inventory").ui
 	
 	if saves.is_empty():
-		var empty_lbl = inventory_ui.label("Aucune sauvegarde disponible.", 14, Color("5c6b65"))
+		var empty_lbl = inventory_ui.label(Localization.t("pause.load.empty"), 14, Color("5c6b65"))
 		empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		load_saves_list_container.add_child(empty_lbl)
 		return
@@ -643,7 +783,7 @@ func _refresh_saves_list_for_loading() -> void:
 		vbox.add_child(top_row)
 		
 		var title := Label.new()
-		title.text = save.get("save_name", "Sauvegarde")
+		title.text = save.get("save_name", Localization.t("pause.default_save_name"))
 		title.add_theme_font_size_override("font_size", 16)
 		title.add_theme_color_override("font_color", inventory_ui.gold)
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -659,14 +799,14 @@ func _refresh_saves_list_for_loading() -> void:
 		bottom_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		vbox.add_child(bottom_row)
 		
-		var loc: String = save.get("location_name", "Inconnu")
+		var loc: String = Localization.location_name(str(save.get("location_name", Localization.t("pause.unknown_location"))))
 		var hp: int = int(save.get("player", {}).get("health", 100))
 		var eq_list: Array = save.get("inventory", {}).get("equipment", [])
 		var has_fireball := eq_list.has("first_echo")
-		var fireball_tag := " · ✦ Souffle igné" if has_fireball else ""
+		var fireball_tag := Localization.t("pause.load.fireball_tag") if has_fireball else ""
 		
 		var info_lbl := Label.new()
-		info_lbl.text = "%s  ·  %d PV%s" % [loc, hp, fireball_tag]
+		info_lbl.text = Localization.tf("pause.load.info", [loc, hp, fireball_tag])
 		info_lbl.add_theme_font_size_override("font_size", 13)
 		info_lbl.add_theme_color_override("font_color", Color("a3b5ad"))
 		bottom_row.add_child(info_lbl)
@@ -701,7 +841,7 @@ func _on_save_confirmed() -> void:
 	var saved_path: String = save_mgr.save_game(name_text)
 	if not saved_path.is_empty():
 		save_status_label.add_theme_color_override("font_color", Color("70eed8"))
-		save_status_label.text = "✓ Partie sauvegardée avec succès !"
+		save_status_label.text = Localization.t("pause.save.success")
 		_refresh_saves_list_for_saving()
 		
 		# Revenir au menu principal après un court délai
@@ -710,7 +850,7 @@ func _on_save_confirmed() -> void:
 		t.tween_callback(show_main_view)
 	else:
 		save_status_label.add_theme_color_override("font_color", Color("ee7070"))
-		save_status_label.text = "Erreur lors de la sauvegarde."
+		save_status_label.text = Localization.t("pause.save.error")
 
 func _on_load_confirmed() -> void:
 	if selected_save_path.is_empty(): return

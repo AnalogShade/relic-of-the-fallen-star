@@ -200,4 +200,4 @@ func _charge_hits(from: Vector3, to: Vector3) -> void:
 			enemy.set_meta("hit_recoil_time", 0.22)
 		actor.combat_feedback_time = 2.0
 		actor.combat_ui.show()
-		actor.attack_feedback.text = "Charge : impact !"
+		actor.attack_feedback.text = Localization.t("hud.charge_impact")

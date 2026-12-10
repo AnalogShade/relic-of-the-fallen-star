@@ -80,7 +80,7 @@ func _process(_delta: float) -> void:
 		material.set_shader_parameter("presence", 1.0 if can_interact() else 0.0)
 
 func interaction_text() -> String:
-	return "Retourner à l’entrée de la grotte"
+	return Localization.t("world.return_cave_entrance")
 
 func can_interact() -> bool:
 	var inventory := get_node("/root/Inventory")

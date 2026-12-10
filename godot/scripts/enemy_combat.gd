@@ -133,7 +133,7 @@ func start_attack(is_counter := false) -> void:
 	elif kind == "spider": windup = 0.65
 	if counter: windup *= 0.85
 	windup *= float(profile.windup) * rhythm
-	_enter("windup", windup, "CONTRE-ATTAQUE !" if counter else ("FRAPPE LOURDE !" if heavy else "ATTAQUE !"), Color(1, 0.65, 0.2))
+	_enter("windup", windup, Localization.t("enemy.status.counter") if counter else (Localization.t("enemy.status.heavy") if heavy else Localization.t("enemy.status.attack")), Color(1, 0.65, 0.2))
 
 func tick(delta: float) -> bool:
 	aggression = maxf(0.0, aggression - delta * float(profile.decay))
@@ -181,7 +181,7 @@ func tick(delta: float) -> bool:
 			hit_done = false
 			attack_direction = offset.normalized()
 			_face(attack_direction)
-			_enter("charge_windup", 0.75 if kind == "golem" else 0.55, "FURIE — CHARGE !", Color(1, 0.25, 0.2))
+			_enter("charge_windup", 0.75 if kind == "golem" else 0.55, Localization.t("enemy.status.fury_charge"), Color(1, 0.25, 0.2))
 		else: return false
 	actor.velocity.x = 0.0
 	actor.velocity.z = 0.0
@@ -194,7 +194,7 @@ func tick(delta: float) -> bool:
 				attack_direction = offset.normalized()
 				_face(attack_direction)
 			if remaining <= 0.0:
-				_enter("strike", 0.16, "FRAPPE !", Color(1, 0.3, 0.2))
+				_enter("strike", 0.16, Localization.t("enemy.status.strike"), Color(1, 0.3, 0.2))
 				_strike()
 		"strike":
 			if remaining <= 0.0: _recover()
@@ -231,7 +231,7 @@ func tick(delta: float) -> bool:
 			if remaining <= 0.0:
 				aggression = 0.0
 				special_cooldown = 5.0
-				_enter("charge", 0.65, "CHARGE !", Color(1, 0.25, 0.2))
+				_enter("charge", 0.65, Localization.t("enemy.status.charge"), Color(1, 0.25, 0.2))
 		"charge":
 			_move(attack_direction, 6.0 if kind == "golem" else 8.0, delta)
 			if offset.length() <= actor.attack_range + 0.25:
@@ -252,7 +252,7 @@ func _strike() -> void:
 
 func _recover() -> void:
 	var duration := 1.05 if kind == "golem" else (0.55 if kind == "spider" else 0.7)
-	_enter("recover", duration * float(profile.recovery) * rhythm, "OUVERTURE !", Color(0.35, 1, 0.65))
+	_enter("recover", duration * float(profile.recovery) * rhythm, Localization.t("enemy.status.opening"), Color(0.35, 1, 0.65))
 
 func _clear_knockdown_visual() -> void:
 	if actor and actor.visual:
@@ -302,14 +302,14 @@ func _evade(action: String) -> void:
 		flee_cooldown = 6.0
 		flee_blocked = 0.0
 		counter_window = 0.0
-		_enter("flee", 1.4, "PREND LA FUITE !", Color(0.5, 0.8, 1))
+		_enter("flee", 1.4, Localization.t("enemy.status.flee"), Color(0.5, 0.8, 1))
 		return
 	var toward := _flat_target().normalized()
 	dodge_side *= -1.0
 	direction = toward.cross(Vector3.UP) * dodge_side
 	if action == "retreat": direction = (-toward + direction * 0.4).normalized()
 	dodge_cooldown = (2.0 if kind == "spider" else 3.2) * float(profile.evade_cooldown) * rhythm
-	_enter(action, 0.28, "ESQUIVE" if action == "dodge" else "REPLI", Color(0.5, 0.8, 1))
+	_enter(action, 0.28, Localization.t("enemy.status.dodge") if action == "dodge" else Localization.t("enemy.status.retreat"), Color(0.5, 0.8, 1))
 
 func _escape_clear(dir: Vector3) -> bool:
 	var origin: Vector3 = actor.global_position + Vector3.UP * 0.6
@@ -352,7 +352,7 @@ func receive_hit(amount: float, source: Vector3, attack_kind: String) -> float:
 		away.y = 0.0
 		if away.length_squared() > 0.001:
 			_face(-away.normalized())
-		_enter("knockdown", stun_time, "ÉTOURDI !" if is_direct else "PROJETÉ !", Color(1.0, 0.85, 0.25) if is_direct else Color(0.75, 0.9, 1.0))
+		_enter("knockdown", stun_time, Localization.t("enemy.status.stunned") if is_direct else Localization.t("enemy.status.launched"), Color(1.0, 0.85, 0.25) if is_direct else Color(0.75, 0.9, 1.0))
 		return dealt
 	# Damage always lands. Resistance prevents infinite interruption, not damage.
 	var threshold := 55.0 if kind == "golem" else 25.0
@@ -366,12 +366,12 @@ func receive_hit(amount: float, source: Vector3, attack_kind: String) -> float:
 		if temperament == "agressif": follow_up = ""
 		if frightened: follow_up = "flee"
 		hit_done = true
-		_enter("stagger", 0.75 if kind == "golem" else 0.23, "DÉSÉQUILIBRÉ !" if kind == "golem" else "INTERROMPU !", Color(0.6, 0.85, 1))
+		_enter("stagger", 0.75 if kind == "golem" else 0.23, Localization.t("enemy.status.staggered") if kind == "golem" else Localization.t("enemy.status.interrupted"), Color(0.6, 0.85, 1))
 	elif frightened and phase != "flee":
 		_evade("flee")
 	elif phase.is_empty():
 		actor.state = "chase"
-		status_label.text = "ARMURE : %d / %d" % [int(posture), int(threshold)] if kind == "golem" else "RIPOSTE EN PRÉPARATION"
+		status_label.text = Localization.tf("enemy.status.armor", [int(posture), int(threshold)]) if kind == "golem" else Localization.t("enemy.status.riposte")
 		status_label.modulate = Color(1, 0.65, 0.2)
 		status_label.show()
 	return dealt

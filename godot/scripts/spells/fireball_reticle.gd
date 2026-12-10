@@ -23,7 +23,7 @@ func set_world_target(camera: Camera3D, release: Vector3, target: Vector3, is_bl
 	launch_screen = camera.unproject_position(release) - position
 	impact_screen = camera.unproject_position(target) - position
 	blocked = is_blocked
-	distance_label.text = ("Obstacle · " if blocked else "") + "%d m" % roundi(release.distance_to(target))
+	distance_label.text = (Localization.t("hud.reticle_obstacle") if blocked else "") + "%d m" % roundi(release.distance_to(target))
 	distance_label.position = Vector2(22, 24) * perspective_size
 	queue_redraw()
 

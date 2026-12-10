@@ -341,11 +341,11 @@ func _trigger_impact() -> void:
 	if total_hits > 0:
 		actor.combat_feedback_time = 3.2
 		actor.combat_ui.show()
-		actor.health_label.text = "Vie : %d / %d" % [ceili(actor.health), int(actor.max_health)]
+		actor.health_label.text = Localization.tf("hud.health", [ceili(actor.health), int(actor.max_health)])
 		if total_hits == 1:
-			actor.attack_feedback.text = "Coup de pied plongeant sur %s : −%d PV (Étourdi !)" % [last_target_name, last_dealt]
+			actor.attack_feedback.text = Localization.tf("hud.dive_kick_hit", [Localization.enemy_name(last_target_name), last_dealt])
 		else:
-			actor.attack_feedback.text = "Onde de choc ! %d ennemis projetés et étourdis !" % total_hits
+			actor.attack_feedback.text = Localization.tf("hud.dive_kick_aoe", [total_hits])
 
 func _spawn_shockwave_vfx(origin: Vector3) -> void:
 	var parent_node := actor.get_tree().current_scene

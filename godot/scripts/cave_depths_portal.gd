@@ -11,10 +11,7 @@ var previous_mouse: Input.MouseMode
 func _ready() -> void:
 	add_to_group("interactable")
 	dialog = ConfirmationDialog.new()
-	dialog.title = "La descente des échos"
-	dialog.dialog_text = "Voulez-vous revenir dans la salle d’entrée ?" if returning else "Voulez-vous entrer dans la caverne ?"
-	dialog.ok_button_text = "Revenir" if returning else "Entrer"
-	dialog.cancel_button_text = "Rester ici"
+	_refresh_dialog_texts()
 	dialog.min_size = Vector2i(460, 160)
 	var ui: CanvasLayer = get_node("/root/Inventory").ui
 	dialog.add_theme_stylebox_override("panel", ui.style(Color("172321"), ui.gold, 2))
@@ -29,6 +26,21 @@ func _ready() -> void:
 	dialog.confirmed.connect(_confirm)
 	dialog.canceled.connect(_cancel)
 	add_child(dialog)
+	Localization.language_changed.connect(_on_language_changed)
+
+func _exit_tree() -> void:
+	if is_instance_valid(Localization) and Localization.language_changed.is_connected(_on_language_changed):
+		Localization.language_changed.disconnect(_on_language_changed)
+
+func _on_language_changed(_lang: String) -> void:
+	_refresh_dialog_texts()
+
+func _refresh_dialog_texts() -> void:
+	if not is_instance_valid(dialog): return
+	dialog.title = Localization.t("world.depths_dialog_title")
+	dialog.dialog_text = Localization.t("world.depths_dialog_return") if returning else Localization.t("world.depths_dialog_enter")
+	dialog.ok_button_text = Localization.t("world.depths_ok_return") if returning else Localization.t("world.depths_ok_enter")
+	dialog.cancel_button_text = Localization.t("world.depths_cancel")
 
 func _near() -> bool:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
@@ -41,7 +53,7 @@ func _physics_process(_delta: float) -> void:
 	was_near = near
 
 func interaction_text() -> String:
-	return "Revenir à la salle d’entrée" if returning else "Entrer dans la caverne"
+	return Localization.t("world.return_entrance") if returning else Localization.t("world.enter_cave")
 
 func can_interact() -> bool:
 	return not get_node("/root/CabinTravel").busy and _near()

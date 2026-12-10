@@ -12,8 +12,15 @@ var loading_label: Label
 var menu: VBoxContainer
 var load_panel: PanelContainer
 var load_list: VBoxContainer
+var load_title_label: Label
+var load_back_button: Button
+var chapter_label: Label
+var hint_label: Label
+var location_label: Label
+var tagline_label: Label
 var new_button: Button
 var status: Label
+var status_key := "menu.status_default"
 var fade: ColorRect
 var elapsed := 0.0
 var busy := false
@@ -33,6 +40,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_resize)
 	_resize()
 	PauseMenu.title_options_closed.connect(_options_closed)
+	Localization.language_changed.connect(_on_language_changed)
 	ResourceLoader.load_threaded_request(WORLD)
 	# Present the loading screen before scene instantiation can block the main thread.
 	await get_tree().process_frame
@@ -51,6 +59,8 @@ func _suspend_game_ui() -> void:
 
 func _exit_tree() -> void:
 	# This scene owns its music; it must never survive a new/load transition.
+	if is_instance_valid(Localization) and Localization.language_changed.is_connected(_on_language_changed):
+		Localization.language_changed.disconnect(_on_language_changed)
 	if is_instance_valid(menu_music): menu_music.stop()
 	if is_instance_valid(MusicManager): MusicManager.play_music()
 	for singleton in previous_modes:
@@ -78,7 +88,7 @@ func _process(delta: float) -> void:
 			_reveal_menu()
 		elif load_status == ResourceLoader.THREAD_LOAD_FAILED or load_status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 			backdrop_pending = false
-			loading_label.text = "Le décor n’a pas pu être chargé. Veuillez relancer le jeu."
+			loading_label.text = Localization.t("menu.load_backdrop_error")
 	if camera:
 		camera.position = Vector3(38.0 + sin(elapsed * 0.035) * 5.0, 28.0 + sin(elapsed * 0.06), 62.0)
 		camera.look_at(Vector3(-23.0, 7.0, -40.0))
@@ -169,8 +179,8 @@ func _build_ui() -> void:
 	_place(title, Rect2(35, 105, 620, 105))
 	var subtitle := _label("of the Fallen Star", 29, GOLD, TITLE_FONT)
 	_place(subtitle, Rect2(35, 205, 620, 48))
-	var chapter := _label("L ’ É C H O   D E S   É T O I L E S", 12, Color("c2c8b5"))
-	_place(chapter, Rect2(35, 259, 620, 25))
+	chapter_label = _label(Localization.t("menu.chapter"), 12, Color("c2c8b5"))
+	_place(chapter_label, Rect2(35, 259, 620, 25))
 	var paper := TextureRect.new()
 	paper.texture = PAPER
 	paper.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -179,21 +189,21 @@ func _build_ui() -> void:
 	menu = VBoxContainer.new()
 	menu.add_theme_constant_override("separation", 4)
 	_place(menu, Rect2(167, 365, 362, 196))
-	new_button = _menu_button("Nouvelle partie", _new_game)
+	new_button = _menu_button("menu.new_game", _new_game)
 	menu.add_child(new_button)
-	menu.add_child(_menu_button("Charger une partie", _show_load))
-	menu.add_child(_menu_button("Options", _show_options))
-	menu.add_child(_menu_button("Quitter", func(): get_tree().quit()))
-	status = _label("Une étoile s’éteint. Une légende s’éveille.", 14, Color("d4d0b6"))
+	menu.add_child(_menu_button("menu.load_game", _show_load))
+	menu.add_child(_menu_button("menu.options", _show_options))
+	menu.add_child(_menu_button("menu.quit", func(): get_tree().quit()))
+	status = _label(Localization.t("menu.status_default"), 14, Color("d4d0b6"))
 	_place(status, Rect2(30, 659, 640, 30))
-	var hint := _label("↑ ↓  Choisir     ·     Entrée  Confirmer", 12, Color("9daea6"))
-	_place(hint, Rect2(30, 693, 640, 22))
-	var location := _label("F O R Ê T   D E S   L U E U R S", 13, Color("e0d9b7"))
-	_place(location, Rect2(820, 647, 400, 28))
-	var tagline := _label("Là où les fragments du ciel sommeillent…", 12, Color("b2c4b8"))
-	_place(tagline, Rect2(820, 678, 400, 25))
+	hint_label = _label(Localization.t("menu.hint"), 12, Color("9daea6"))
+	_place(hint_label, Rect2(30, 693, 640, 22))
+	location_label = _label(Localization.t("menu.location"), 13, Color("e0d9b7"))
+	_place(location_label, Rect2(820, 647, 400, 28))
+	tagline_label = _label(Localization.t("menu.tagline"), 12, Color("b2c4b8"))
+	_place(tagline_label, Rect2(820, 678, 400, 25))
 	_build_load_panel()
-	loading_label = _label("Chargement en cours…", 30, GOLD)
+	loading_label = _label(Localization.t("menu.loading"), 30, GOLD)
 	loading_label.name = "LoadingLabel"
 	layer.add_child(loading_label)
 	loading_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -222,9 +232,10 @@ func _label(text: String, font_size: int, color: Color, font: Font = MENU_FONT) 
 	label.add_theme_constant_override("shadow_outline_size", 1 if font_size > 26 else 0)
 	return label
 
-func _menu_button(text: String, action: Callable) -> Button:
+func _menu_button(key: String, action: Callable) -> Button:
 	var button := Button.new()
-	button.text = text
+	button.set_meta("tr_key", key)
+	button.text = Localization.t(key)
 	button.custom_minimum_size.y = 46
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.add_theme_font_override("font", MENU_FONT)
@@ -241,10 +252,29 @@ func _menu_button(text: String, action: Callable) -> Button:
 	button.add_theme_stylebox_override("focus", hover)
 	button.add_theme_stylebox_override("pressed", hover)
 	button.pressed.connect(action)
-	button.focus_entered.connect(func(): button.text = "✦  " + text + "  ✦")
-	button.focus_exited.connect(func(): button.text = text)
+	button.focus_entered.connect(func(): button.text = "✦  " + Localization.t(key) + "  ✦")
+	button.focus_exited.connect(func(): button.text = Localization.t(key))
 	button.mouse_entered.connect(button.grab_focus)
 	return button
+
+func _on_language_changed(_lang: String) -> void:
+	chapter_label.text = Localization.t("menu.chapter")
+	status.text = Localization.t(status_key)
+	hint_label.text = Localization.t("menu.hint")
+	location_label.text = Localization.t("menu.location")
+	tagline_label.text = Localization.t("menu.tagline")
+	if loading_label and loading_label.visible:
+		loading_label.text = Localization.t("menu.loading")
+	for child in menu.get_children():
+		if child is Button and child.has_meta("tr_key"):
+			var k: String = str(child.get_meta("tr_key"))
+			child.text = ("✦  " + Localization.t(k) + "  ✦") if child.has_focus() else Localization.t(k)
+	if load_title_label:
+		load_title_label.text = Localization.t("menu.load_panel_title")
+	if load_back_button:
+		load_back_button.text = Localization.t("opt.back")
+	if load_panel and load_panel.visible:
+		_populate_load_list()
 
 func _build_load_panel() -> void:
 	load_panel = PanelContainer.new()
@@ -260,7 +290,8 @@ func _build_load_panel() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
 	load_panel.add_child(column)
-	column.add_child(_label("Reprendre l’aventure", 23, GOLD))
+	load_title_label = _label(Localization.t("menu.load_panel_title"), 23, GOLD)
+	column.add_child(load_title_label)
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size.y = 204
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -269,28 +300,32 @@ func _build_load_panel() -> void:
 	load_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	load_list.add_theme_constant_override("separation", 8)
 	scroll.add_child(load_list)
-	var back := PauseMenu.make_button("Retour", Inventory.ui, 16, 40)
-	back.pressed.connect(_close_load)
-	column.add_child(back)
+	load_back_button = PauseMenu.make_button(Localization.t("opt.back"), Inventory.ui, 16, 40)
+	load_back_button.pressed.connect(_close_load)
+	column.add_child(load_back_button)
 	load_panel.hide()
 
-func _show_load() -> void:
-	if busy or not menu_ready: return
-	menu.hide()
-	load_panel.show()
+func _populate_load_list() -> void:
 	for child in load_list.get_children():
 		load_list.remove_child(child)
 		child.queue_free()
 	var saves := SaveManager.list_saves()
 	if saves.is_empty():
-		var empty := _label("Aucune sauvegarde pour le moment.\nVotre légende reste à écrire.", 16, Color("d6c8a4"))
+		var empty := _label(Localization.t("menu.load_empty"), 16, Color("d6c8a4"))
 		empty.custom_minimum_size.y = 160
 		load_list.add_child(empty)
 	for save in saves:
-		var text := "%s\n%s · %s" % [str(save.get("save_name", "Aventure")).left(35), str(save.get("location_name", "Forêt des lueurs")).left(32), save.get("datetime_string", "")]
+		var loc := Localization.location_name(str(save.get("location_name", Localization.t("loc.glimmering_forest"))))
+		var text := "%s\n%s · %s" % [str(save.get("save_name", Localization.t("loc.adventure"))).left(35), loc.left(32), save.get("datetime_string", "")]
 		var button := PauseMenu.make_button(text, Inventory.ui, 14, 66)
 		button.pressed.connect(_load_game.bind(str(save.file_path)))
 		load_list.add_child(button)
+
+func _show_load() -> void:
+	if busy or not menu_ready: return
+	menu.hide()
+	load_panel.show()
+	_populate_load_list()
 	if load_list.get_child_count() > 0 and load_list.get_child(0) is Button:
 		load_list.get_child(0).grab_focus()
 	else:
@@ -318,7 +353,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _new_game() -> void:
 	if busy or not menu_ready: return
 	busy = true
-	status.text = "L’aventure commence…"
+	status_key = "menu.starting"
+	status.text = Localization.t(status_key)
 	await _fade_out()
 	# The launcher's New Game never overwrites existing saves.
 	Inventory.stacks.clear()
@@ -332,17 +368,20 @@ func _new_game() -> void:
 	Progression.load_from_dict({})
 	var error := get_tree().change_scene_to_file(WORLD)
 	if error != OK:
-		_show_error("Le monde n’a pas pu être chargé. Réessayez.")
+		status_key = "menu.world_load_error"
+		_show_error(Localization.t(status_key))
 
 func _load_game(path: String) -> void:
 	if busy or not menu_ready: return
 	# Check before fading; rejected saves leave the title and current state intact.
 	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not data is Dictionary or SaveManager.normalize_save_data(data).is_empty():
-		status.text = "Cette sauvegarde est illisible ou incompatible."
+		status_key = "menu.save_corrupt"
+		status.text = Localization.t(status_key)
 		return
 	busy = true
-	status.text = "Les souvenirs se réveillent…"
+	status_key = "menu.loading_save"
+	status.text = Localization.t(status_key)
 	await _fade_out()
 	# SaveManager owns the asynchronous transition after this scene is freed.
 	SaveManager.load_game_from_file(path)

@@ -51,13 +51,14 @@ func _ready() -> void:
 	glow.position.y = 1.0
 	add_child(glow)
 	label = Label3D.new()
-	label.text = "Éclat de l’Onde primordiale\nDeuxième fragment du Premier Souffle"
+	label.text = Localization.t("world.lake_frag_label")
 	label.position.y = 2.1
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.font_size = 25
 	label.pixel_size = 0.009
 	label.modulate = Color("a0ffe7")
 	add_child(label)
+	Localization.language_changed.connect(_on_language_changed)
 	trail = CPUParticles3D.new()
 	trail.emitting = false
 	trail.amount = 64
@@ -81,6 +82,14 @@ func _ready() -> void:
 	add_child(trail)
 	hide()
 
+func _exit_tree() -> void:
+	if is_instance_valid(Localization) and Localization.language_changed.is_connected(_on_language_changed):
+		Localization.language_changed.disconnect(_on_language_changed)
+
+func _on_language_changed(_lang: String) -> void:
+	if is_instance_valid(label):
+		label.text = Localization.t("world.lake_frag_label")
+
 func _unclaimed(bag: Node) -> bool:
 	return bool(bag.collected.get(FLAG, false)) and not bool(bag.collected.get(CLAIMED, false)) and not bag.equipment.has("primordial_wave")
 
@@ -95,7 +104,7 @@ func release_from(origin: Vector3) -> void:
 	label.hide()
 	trail.emitting = true
 	show()
-	bag.ui.notify("Le fragment quitte le Dévoreur et rejoint le bout du quai…")
+	bag.ui.notify(Localization.t("world.lake_frag_release"))
 
 func _process(delta: float) -> void:
 	var bag := get_node("/root/Inventory")
@@ -106,7 +115,7 @@ func _process(delta: float) -> void:
 	if not appeared:
 		appeared = true
 		global_position = landing_point
-		bag.ui.notify("L’Éclat de l’Onde primordiale vous attend au bout du quai.")
+		bag.ui.notify(Localization.t("world.lake_frag_waiting"))
 	show()
 	if bag.is_open: return
 	if flying:
@@ -119,7 +128,7 @@ func _process(delta: float) -> void:
 			global_position = landing_point
 			label.show()
 			trail.emitting = false
-			bag.ui.notify("Fragment libéré ! F au bout du quai pour éveiller la Nova (Q).")
+			bag.ui.notify(Localization.t("world.lake_frag_freed"))
 	elapsed += delta
 	relic.position.y = 1.1 + (0.0 if flying else sin(elapsed * 2) * 0.12)
 	relic.rotation.y += delta * 0.65
@@ -128,7 +137,7 @@ func _process(delta: float) -> void:
 	halo.rotation = Vector3(0.2 * sin(elapsed), elapsed * 0.3, 0.25)
 
 func interaction_text() -> String:
-	return "Recueillir l’Éclat de l’Onde primordiale"
+	return Localization.t("world.lake_frag_prompt")
 
 func can_interact() -> bool:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
@@ -138,8 +147,8 @@ func interact() -> void:
 	if not can_interact(): return
 	var bag := get_node("/root/Inventory")
 	if not bag.add_item("primordial_wave"):
-		bag.ui.notify("Libérez une place dans l’équipement pour recueillir le fragment.")
+		bag.ui.notify(Localization.t("world.lake_frag_no_space"))
 		return
 	bag.collected[CLAIMED] = true
 	hide()
-	bag.ui.notify("Onde primordiale éveillée ! Q : nova circulaire. Dans la Forêt Maléfique, elle brise les carapaces corrompues.")
+	bag.ui.notify(Localization.t("world.lake_frag_awakened"))

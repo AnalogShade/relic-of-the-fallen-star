@@ -25,18 +25,18 @@ func can_interact() -> bool:
 	return not flight and player != null and player.rest_state == "" and not player.is_attacking and not player.swimming and player.global_position.distance_to(global_position) <= reach
 
 func interaction_text() -> String:
-	return "Prendre la hache"
+	return Localization.t("world.take_axe")
 
 func interact() -> void:
 	if not can_interact(): return
 	var bag := get_node("/root/Inventory")
 	if not bag.add_item("axe"):
-		bag.ui.notify("Inventaire plein")
+		bag.ui.notify(Localization.t("inv.full"))
 		return
 	bag.axe_state = {"taken": true}
 	if is_instance_valid(source_billot):
 		source_billot.remove_original_axe()
-	bag.ui.notify("Hache ajoutée au sac · Cliquez dessus pour l’équiper")
+	bag.ui.notify(Localization.t("world.axe_added"))
 	queue_free()
 
 func _physics_process(delta: float) -> void:

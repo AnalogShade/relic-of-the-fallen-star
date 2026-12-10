@@ -284,7 +284,7 @@ func can_interact() -> bool:
 	return global_position.distance_to(player.global_position) <= TALK_PROXIMITY
 
 func interaction_text() -> String:
-	return "Parler à Maëlor"
+	return Localization.t("npc.maelor.prompt")
 
 func interact() -> void:
 	if not can_interact(): return
@@ -311,12 +311,12 @@ func _start_maelor_dialogue() -> void:
 	var access := preload("res://scripts/cave_access.gd")
 	if access.has_fact(self, access.REPELLED) and not access.passage_open(self):
 		var pages: Array[String] = [
-			"Naël : « Maëlor, un ogre garde l'entrée de la caverne. Il refuse de me laisser passer. Et je doute de pouvoir le vaincre... »",
-			"« Tu as encore beaucoup à apprendre, Naël. Avec le peu d'expérience que tu possèdes, je doute que tu puisses vaincre une telle créature par la force. »",
-			"« Mais la force n'est pas toujours la solution. »",
-			"« Souviens-toi de ce que je t'ai enseigné lorsque tu étais plus jeune... particulièrement au sujet des plantes. »"
+			Localization.t("npc.maelor.hint.p1"),
+			Localization.t("npc.maelor.hint.p2"),
+			Localization.t("npc.maelor.hint.p3"),
+			Localization.t("npc.maelor.hint.p4")
 		]
-		dm.show_dialogue("Maëlor", "D'anciennes leçons", pages, func():
+		dm.show_dialogue(Localization.t("npc.maelor.name"), Localization.t("npc.maelor.hint.title"), pages, func():
 			is_talking = false
 			access.remember(self, access.HINT)
 		)
@@ -335,15 +335,15 @@ func _start_maelor_dialogue() -> void:
 		var pages: Array[String]
 		if skipped_intro:
 			pages = [
-				"« Naël ! Ciel... J'ai accouru à perdre haleine dès que la falaise s'est mise à gronder ! Quand j'ai compris que tu t'étais engouffré seul dans cette caverne sans m'attendre, mon vieux cœur a failli défaillir.\n\nMais regarde-toi... Tu te tiens debout, et tu portes en toi la lueur de l'Écho ancestral ! »",
-				"« Bien des hivers ont passé depuis cette nuit d'orage où le ciel s'est fendu en deux, laissant choir une étoile embrasée dans nos bois. Quand je t'ai extirpé de ce berceau de pierre céleste, tu n'étais qu'un souffle fragile. Je t'ai élevé dans le secret pour te protéger... mais lors de la chute, un fragment primordial s'était disloqué sous cette montagne. »",
-				"« Tu as affronté les sentinelles rocheuses et purifié le sanctuaire sans faiblir. Je sens la chaleur ardente qui vibre à travers toi : cet éclat chante à l'unisson avec ton âme et réveille le souffle igné de tes ancêtres. Tu as prouvé au-delà de toute espérance que tu étais prêt à affronter ton destin, mon enfant ! »"
+				Localization.t("npc.maelor.victory_skip.p1"),
+				Localization.t("npc.maelor.victory_skip.p2"),
+				Localization.t("npc.maelor.victory_skip.p3")
 			]
 		else:
 			pages = [
-				"« Par les astres... Tu es sorti ! Je t'attendais ici avec inquiétude en surveillant l'entrée de la caverne.\n\nJe sens la chaleur ardente qui vibre à travers toi. Cet éclat chante à l'unisson avec ton âme. Tu as réveillé le souffle igné de tes ancêtres. Ce n'est que la première étape de ta quête, mais aujourd'hui, tu as prouvé que tu étais prêt à affronter ton destin. »"
+				Localization.t("npc.maelor.victory.p1")
 			]
-		dm.show_dialogue("Maëlor", "L'Herboriste / Victoire", pages, func():
+		dm.show_dialogue(Localization.t("npc.maelor.name"), Localization.t("npc.maelor.victory.title"), pages, func():
 			is_talking = false
 			qm.complete_objective("echo_depths", 4)
 			qm.complete_quest("echo_depths")
@@ -351,11 +351,11 @@ func _start_maelor_dialogue() -> void:
 	elif not qm.is_quest_active("echo_depths") and not qm.is_quest_completed("echo_depths"):
 		# 1. Récit initial et amorce de la quête au bord du ruisseau
 		var pages: Array[String] = [
-			"« Ah, te voilà, Naël... Viens près de moi. Depuis le sentier, observe le ruisseau... L'eau semble paisible, n'est-ce pas ? Pourtant, depuis quelques lunes, son lit tremble et ses eaux se troublent.\n\nBien des hivers ont passé depuis cette nuit d'orage où le ciel s'est fendu en deux, laissant choir une étoile embrasée au cœur de nos bois. Quand j'ai brisé ce cocon de pierre et de nacre pour t'en extirper, tu n'étais qu'un souffle fragile venu d'au-delà des cieux. Je t'ai élevé ici, dans le secret de la canopée, pour te protéger de la peur et de la cruauté des hommes... Mais l'enfant sans défense a cédé la place à un être vif et vigoureux. »",
-			"« Hier encore, un bûcheron égaré est venu frapper à ma cabane, le visage blême et les mains tremblantes. Il a entendu d'étranges grondements sourds émaner de la grande caverne qui plonge sous la falaise nord. Des bruits de roche broyée, des lamentations minérales... comme si les entrailles de la montagne prenaient vie.\n\nCe ne sont pas des chimères de vieillard, Naël. Lors de la chute de ton berceau céleste, un fragment primordial de l'étoile s'est disloqué et s'est engouffré tout au fond de ces galeries. Pendant des années, son énergie est restée enfouie... mais aujourd'hui, cette résonance extraterrestre s'est réveillée. Elle dénature la terre et donne naissance à des colosses de pierre agressifs qui verrouillent les profondeurs. »",
-			"« Mes vieux os et mes décoctions d'herboriste ne suffiront plus à calmer ce qui fermente là-dessous. Tu as grandi, Naël. Ton agilité, ta force et ces marques de lumière qui parcourent ta peau... tout cela n'attendait que l'épreuve du monde.\n\nIl est temps de franchir le seuil. Rends-toi à l'entrée de la caverne au nord. Traverse ses boyaux, affronte les sentinelles de roche et récupère l'éclat qui gît au fond du sanctuaire. Ce n'est pas seulement pour sauver notre forêt... Ce fragment fait partie de toi. Va, mon enfant. Que le souffle des étoiles guide tes pas. »"
+			Localization.t("npc.maelor.intro.p1"),
+			Localization.t("npc.maelor.intro.p2"),
+			Localization.t("npc.maelor.intro.p3")
 		]
-		dm.show_dialogue("Maëlor", "L'Herboriste / La ronde du sage", pages, func():
+		dm.show_dialogue(Localization.t("npc.maelor.name"), Localization.t("npc.maelor.intro.title"), pages, func():
 			is_talking = false
 			qm.start_quest("echo_depths")
 			qm.complete_objective("echo_depths", 0) # Objectif : Parler à Maëlor validé
@@ -363,16 +363,16 @@ func _start_maelor_dialogue() -> void:
 	elif qm.is_quest_active("echo_depths") and not has_relic:
 		# 2. Rappel et conseils pendant la quête
 		var pages: Array[String] = [
-			"« La caverne s'ouvre au pied des falaises septentrionales, en remontant le cours du ruisseau. Prends garde, Naël : les golems nés de la roche ne connaissent ni la peur ni le doute. Utilise ton agilité et ne reste jamais immobile face à leurs coups de masse. »"
+			Localization.t("npc.maelor.advice.p1")
 		]
-		dm.show_dialogue("Maëlor", "L'Herboriste / Conseils", pages, func():
+		dm.show_dialogue(Localization.t("npc.maelor.name"), Localization.t("npc.maelor.advice.title"), pages, func():
 			is_talking = false
 		)
 	else:
 		# 4. Paroles bienveillantes une fois la quête terminée
 		var pages: Array[String] = [
-			"« Prends soin de toi, Naël. Les bois respirent plus paisiblement grâce à toi. Mais reste sur tes gardes : les mystères de ton étoile sont vastes, et d'autres secrets t'attendent au-delà de ces arbres. »"
+			Localization.t("npc.maelor.blessing.p1")
 		]
-		dm.show_dialogue("Maëlor", "L'Herboriste / Bénédiction", pages, func():
+		dm.show_dialogue(Localization.t("npc.maelor.name"), Localization.t("npc.maelor.blessing.title"), pages, func():
 			is_talking = false
 		)

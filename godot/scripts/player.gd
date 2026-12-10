@@ -135,6 +135,8 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	if Inventory.changed.is_connected(_on_fireball_inventory_changed):
 		Inventory.changed.disconnect(_on_fireball_inventory_changed)
+	if is_instance_valid(Localization) and Localization.language_changed.is_connected(_on_language_changed):
+		Localization.language_changed.disconnect(_on_language_changed)
 	if prepared_fireball:
 		prepared_fireball.free()
 		prepared_fireball = null
@@ -216,8 +218,13 @@ func _ready() -> void:
 	water_footsteps.name = "WaterFootsteps"
 	add_child(water_footsteps)
 	arm.add_excluded_object(get_rid())
+	Localization.language_changed.connect(_on_language_changed)
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _on_language_changed(_lang: String) -> void:
+	if health_label and combat_ui and combat_ui.visible:
+		health_label.text = Localization.tf("hud.health", [ceili(health), int(max_health)])
 
 func _is_ui_blocking() -> bool:
 	var inv = get_node_or_null("/root/Inventory")
@@ -555,7 +562,7 @@ func respawn() -> void:
 	cancel_claw()
 	health = max_health
 	damage_invulnerability = 2.0
-	if health_label != null: health_label.text = "Vie : %d / %d" % [ceili(health), int(max_health)]
+	if health_label != null: health_label.text = Localization.tf("hud.health", [ceili(health), int(max_health)])
 	gliding = false
 	swimming = false
 	water_jump_active = false
@@ -577,7 +584,7 @@ func restore_health(saved_health: float) -> void:
 		health = minf(saved_health, max_health)
 	combat_feedback_time = 4.0
 	combat_ui.show()
-	health_label.text = "Vie : %d / %d" % [ceili(health), int(max_health)]
+	health_label.text = Localization.tf("hud.health", [ceili(health), int(max_health)])
 
 func receive_guardian_kick(source: Vector3) -> void:
 	dodge.cancel()
@@ -609,11 +616,11 @@ func take_damage(amount: float, source: Vector3) -> void:
 	combat_feedback_time = 4.0
 	combat_ui.show()
 	damage_flash.color.a = 0.22
-	health_label.text = "Vie : %d / %d" % [ceili(health), int(max_health)]
+	health_label.text = Localization.tf("hud.health", [ceili(health), int(max_health)])
 	_play_voice(voice_damage_sounds, -1.0)
 	if health <= 0.0:
 		respawn()
-		health_label.text = "Vous reprenez vos esprits au point de départ."
+		health_label.text = Localization.t("hud.respawned")
 
 func heal(amount: float) -> void:
 	if amount <= 0.0: return
@@ -621,7 +628,7 @@ func heal(amount: float) -> void:
 	health = minf(max_health, health + amount)
 	combat_feedback_time = 3.5
 	combat_ui.show()
-	health_label.text = "Vie : %d / %d (+%d)" % [ceili(health), int(max_health), int(health - prev_health)]
+	health_label.text = Localization.tf("hud.health_heal", [ceili(health), int(max_health), int(health - prev_health)])
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
@@ -735,7 +742,7 @@ func spawn_sleep_dart() -> void:
 	var dart := preload("res://scripts/sleep_dart.gd").new()
 	get_parent().add_child(dart)
 	dart.launch(release, heading, get_rid())
-	inv.ui.notify("Fléchette lancée · %d restantes" % inv.get_item_count("sleep_dart"))
+	inv.ui.notify(Localization.tf("hud.dart_thrown", [inv.get_item_count("sleep_dart")]))
 
 func spawn_fireball() -> void:
 	if ranged_item == "sleep_dart":
@@ -763,8 +770,8 @@ func spawn_fireball() -> void:
 	# Feedback UI
 	combat_feedback_time = 2.5
 	combat_ui.show()
-	health_label.text = "Vie : %d / %d" % [ceili(health), int(max_health)]
-	attack_feedback.text = "Boule de feu lancée !"
+	health_label.text = Localization.tf("hud.health", [ceili(health), int(max_health)])
+	attack_feedback.text = Localization.t("hud.fireball_cast")
 	
 	# Son de projection / souffle magique de boule de feu
 	if fireball_audio_player and not fireball_sounds.is_empty():
@@ -863,10 +870,11 @@ func apply_claw_hit() -> void:
 		enemy.take_damage((35.0 if active_axe_strike else claw_damage * (left_claw_damage_multiplier if active_claw_left else 1.0)) * Progression.physical_multiplier(), global_position)
 		combat_feedback_time = 3.0
 		combat_ui.show()
-		health_label.text = "Vie : %d / %d" % [ceili(health), int(max_health)]
-		var target_name: String = enemy.enemy_name if "enemy_name" in enemy else "Bandit"
-		var strike_name := "Coup de hache" if active_axe_strike else ("Griffe gauche puissante" if active_claw_left else "Coup de griffe")
-		attack_feedback.text = "%s éliminé !" % target_name if enemy.health <= 0.0 else "%s : −%d PV" % [strike_name, int(health_before - enemy.health)]
+		health_label.text = Localization.tf("hud.health", [ceili(health), int(max_health)])
+		var raw_target_name: String = enemy.enemy_name if "enemy_name" in enemy else "Bandit"
+		var target_name: String = Localization.enemy_name(raw_target_name)
+		var strike_name := Localization.t("hud.strike_axe") if active_axe_strike else (Localization.t("hud.strike_left_claw") if active_claw_left else Localization.t("hud.strike_claw"))
+		attack_feedback.text = Localization.tf("hud.enemy_defeated", [target_name]) if enemy.health <= 0.0 else Localization.tf("hud.strike_damage", [strike_name, int(health_before - enemy.health)])
 
 func _init_audio() -> void:
 	# Initialisation des lecteurs audio sur le bus SFX (en attente de la nouvelle sélection)
@@ -1242,4 +1250,4 @@ func axe_aim_point(camera: Camera3D, release: Vector3, direction: Vector3) -> Ve
 func _on_progression_changed() -> void:
 	health = minf(health, max_health)
 	if health_label:
-		health_label.text = "Vie : %d / %d" % [ceili(health), int(max_health)]
+		health_label.text = Localization.tf("hud.health", [ceili(health), int(max_health)])

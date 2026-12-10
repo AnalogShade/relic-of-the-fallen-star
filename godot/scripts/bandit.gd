@@ -193,7 +193,7 @@ func take_damage(amount: float, source: Vector3, attack_kind: String = "claw") -
 		Progression.reward_enemy(self, 40)
 		_die()
 		return
-	health_label.text = "%s : %d / %d PV" % [enemy_name, int(health), int(max_health)]
+	health_label.text = Localization.tf("enemy.hp", [Localization.enemy_name(enemy_name), int(health), int(max_health)])
 	health_label.show()
 	last_seen_position = source
 	sight_memory = 4.0

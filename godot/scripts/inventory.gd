@@ -174,12 +174,50 @@ func use_item(id: String) -> bool:
 	toggle_equipment(id)
 	return true
 
+func get_item_name(id: String) -> String:
+	if ITEMS.has(id):
+		return Localization.t("item." + id + ".name")
+	return id
+
+func get_item_description(id: String) -> String:
+	if ITEMS.has(id):
+		return Localization.t("item." + id + ".desc")
+	return ""
+
+func get_recipe_name(recipe_id: String) -> String:
+	if RECIPES.has(recipe_id):
+		return Localization.t("recipe." + recipe_id + ".name")
+	return recipe_id
+
+func get_recipe_verb(recipe_id: String) -> String:
+	if RECIPES.has(recipe_id):
+		return Localization.t("recipe." + recipe_id + ".verb")
+	return Localization.t("recipe.hunter_stew.verb")
+
+func get_recipe_description(recipe_id: String) -> String:
+	if not RECIPES.has(recipe_id): return ""
+	var recipe: Dictionary = RECIPES[recipe_id]
+	if recipe.has("description"):
+		return Localization.t("recipe." + recipe_id + ".desc")
+	var heal := int(ITEMS[recipe.result_id].get("heal", 0))
+	return Localization.tf("cook.portion_desc", [heal])
+
+func get_ingredient_label(recipe_id: String, index: int) -> String:
+	var key := "recipe.%s.ing.%d" % [recipe_id, index]
+	var translated := Localization.t(key)
+	if translated != key:
+		return translated
+	if RECIPES.has(recipe_id) and index >= 0 and index < RECIPES[recipe_id].ingredients.size():
+		return str(RECIPES[recipe_id].ingredients[index].get("label", ""))
+	return ""
+
 func get_missing_ingredients(recipe_id := "hunter_stew") -> Array[String]:
 	var missing: Array[String] = []
 	if not RECIPES.has(recipe_id):
 		return missing
 	var recipe: Dictionary = RECIPES[recipe_id]
-	for ing in recipe.ingredients:
+	for idx in range(recipe.ingredients.size()):
+		var ing: Dictionary = recipe.ingredients[idx]
 		var req_qty: int = int(ing.get("quantity", 1))
 		var have := 0
 		if ing.get("type", "item") == "any":
@@ -187,14 +225,14 @@ func get_missing_ingredients(recipe_id := "hunter_stew") -> Array[String]:
 		else:
 			have = get_item_count(str(ing.get("id", "")))
 		if have < req_qty:
-			missing.append(str(ing.get("label", ing.get("id", ""))))
+			missing.append(get_ingredient_label(recipe_id, idx))
 	return missing
 
 func craft_recipe(recipe_id := "hunter_stew") -> bool:
 	if not can_craft(recipe_id):
 		var missing := get_missing_ingredients(recipe_id)
 		if ui and not missing.is_empty():
-			ui.notify("Ingrédients manquants : " + ", ".join(missing))
+			ui.notify(Localization.t("inv.missing_ingredients") + ", ".join(missing))
 		return false
 	var recipe: Dictionary = RECIPES[recipe_id]
 	var result_id: String = str(recipe.get("result_id", recipe_id))
@@ -209,12 +247,12 @@ func craft_recipe(recipe_id := "hunter_stew") -> bool:
 	if not add_item(result_id, result_qty):
 		stacks = before
 		changed.emit()
-		if ui: ui.notify("Inventaire plein : libérez une place pour la préparation")
+		if ui: ui.notify(Localization.t("inv.full_craft"))
 		return false
 	if ui:
 		var heal_val := int(ITEMS[result_id].get("heal", 0))
-		var healing := " (+%d PV)" % heal_val if heal_val > 0 else ""
-		ui.notify("Recette préparée : + %d %s%s" % [result_qty, ITEMS[result_id].name, healing])
+		var healing := Localization.tf("inv.craft_heal_suffix", [heal_val]) if heal_val > 0 else ""
+		ui.notify(Localization.tf("inv.craft_done", [result_qty, get_item_name(result_id), healing]))
 	changed.emit()
 	return true
 
@@ -243,7 +281,7 @@ func consume_item(id: String) -> bool:
 	if not player: return false
 	
 	if player.health >= player.max_health:
-		ui.notify("Santé déjà au maximum (%d / %d PV)" % [int(player.max_health), int(player.max_health)])
+		ui.notify(Localization.tf("inv.health_max", [int(player.max_health), int(player.max_health)]))
 		return false
 		
 	var found_index := -1
@@ -260,7 +298,7 @@ func consume_item(id: String) -> bool:
 		
 	var heal_amount: float = float(item_data.get("heal", 3.0))
 	player.heal(heal_amount)
-	ui.notify("+ %d PV  (Consommé : %s)" % [int(heal_amount), item_data.name])
+	ui.notify(Localization.tf("inv.consumed", [int(heal_amount), get_item_name(id)]))
 	changed.emit()
 	return true
 

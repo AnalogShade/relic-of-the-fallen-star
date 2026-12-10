@@ -184,12 +184,19 @@ func _build_return_marker() -> void:
 		mesh.position = p
 		add_child(mesh)
 	var label := Label3D.new()
-	label.text = "SALLE D’ENTRÉE"
+	label.text = Localization.t("loc.entrance_hall")
 	label.position = Vector3(27,11.8,-40)
 	label.font_size = 40
 	label.pixel_size = .007
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	add_child(label)
+	var update_label := func(_lang: String):
+		if is_instance_valid(label): label.text = Localization.t("loc.entrance_hall")
+	Localization.language_changed.connect(update_label)
+	label.tree_exiting.connect(func():
+		if is_instance_valid(Localization) and Localization.language_changed.is_connected(update_label):
+			Localization.language_changed.disconnect(update_label)
+	)
 
 func _build_golems() -> void:
 	var golem_scene: PackedScene = preload("res://scenes/golem.tscn")

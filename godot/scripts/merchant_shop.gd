@@ -3,6 +3,9 @@ const WARES := {"bread": 12, "chicken": 10, "trout": 7, "mushroom": 3, "blueberr
 var bag: Node
 var balance: Label
 var message: Label
+var title_label: Label
+var greeting_label: Label
+var close_button: Button
 var buttons: Array[Button] = []
 
 func _ready() -> void:
@@ -22,30 +25,49 @@ func _ready() -> void:
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 12)
 	panel.add_child(layout)
-	layout.add_child(bag.ui.label("MERRICK · MARCHÉ DU CHÂTEAU", 25, bag.ui.gold))
+	title_label = bag.ui.label(Localization.t("shop.title"), 25, bag.ui.gold)
+	layout.add_child(title_label)
 	balance = bag.ui.label("", 21, bag.ui.gold)
 	layout.add_child(balance)
-	layout.add_child(bag.ui.label("Bienvenue ! Voici mes provisions du jour.", 17, Color("e8e1cc")))
+	greeting_label = bag.ui.label(Localization.t("shop.greeting"), 17, Color("e8e1cc"))
+	layout.add_child(greeting_label)
 	for id in WARES:
 		var button := Button.new()
-		button.text = "%s · +%d PV · %d pièces d’or" % [bag.ITEMS[id].name, int(bag.ITEMS[id].get("heal", 0)), WARES[id]]
+		button.text = Localization.tf("shop.ware_btn", [bag.get_item_name(str(id)), int(bag.ITEMS[id].get("heal", 0)), WARES[id]])
 		button.custom_minimum_size.y = 42
 		button.pressed.connect(_buy.bind(str(id)))
 		layout.add_child(button)
 		buttons.append(button)
 	message = bag.ui.label("", 16, Color("e8e1cc"))
 	layout.add_child(message)
-	var close := Button.new()
-	close.text = "Au revoir [ F / I ]"
-	close.pressed.connect(close_shop)
-	layout.add_child(close)
+	close_button = Button.new()
+	close_button.text = Localization.t("shop.close")
+	close_button.pressed.connect(close_shop)
+	layout.add_child(close_button)
 	bag.changed.connect(refresh)
+	Localization.language_changed.connect(_on_language_changed)
 	hide()
+
+func _exit_tree() -> void:
+	if is_instance_valid(Localization) and Localization.language_changed.is_connected(_on_language_changed):
+		Localization.language_changed.disconnect(_on_language_changed)
+
+func _on_language_changed(_lang: String) -> void:
+	title_label.text = Localization.t("shop.title")
+	greeting_label.text = Localization.t("shop.greeting")
+	close_button.text = Localization.t("shop.close")
+	var idx := 0
+	for id in WARES:
+		buttons[idx].text = Localization.tf("shop.ware_btn", [bag.get_item_name(str(id)), int(bag.ITEMS[id].get("heal", 0)), WARES[id]])
+		idx += 1
+	if visible:
+		message.text = Localization.t("shop.hint")
+		refresh()
 
 func open_shop() -> void:
 	bag.set_open(true)
 	bag.ui.set_open(false)
-	message.text = "Ramassez l’or des bandits avec F pour acheter des provisions."
+	message.text = Localization.t("shop.hint")
 	show()
 	refresh()
 
@@ -63,7 +85,7 @@ func _input(event: InputEvent) -> void:
 
 func refresh() -> void:
 	if not visible: return
-	balance.text = "Votre bourse : %d pièces d’or" % bag.gold
+	balance.text = Localization.tf("shop.purse", [bag.gold])
 	var index := 0
 	for id in WARES:
 		buttons[index].disabled = bag.gold < WARES[id]
@@ -72,7 +94,7 @@ func refresh() -> void:
 func _buy(id: String) -> void:
 	if not visible: return
 	if bag.buy_item(id, WARES[id]):
-		message.text = "%s ajouté au sac. Merci !" % bag.ITEMS[id].name
+		message.text = Localization.tf("shop.bought", [bag.get_item_name(id)])
 	else:
-		message.text = "Achat impossible : or insuffisant ou sac plein."
+		message.text = Localization.t("shop.cannot_buy")
 	refresh()

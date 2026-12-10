@@ -24,7 +24,7 @@ func can_interact() -> bool:
 	return player.global_position.distance_to(global_position) <= reach
 
 func interaction_text() -> String:
-	return "Chaudron · Voir les recettes"
+	return Localization.t("world.cauldron_prompt")
 
 func interact() -> void:
 	if not can_interact():
@@ -34,8 +34,8 @@ func interact() -> void:
 		var access := preload("res://scripts/cave_access.gd")
 		if not access.has_fact(self, access.RECIPE):
 			access.remember(self, access.RECIPE)
-			var pages: Array[String] = ["Un feuillet taché est coincé sous un bol, à côté de quelques tiges creuses.\n\n« Fléchette soporifique : faire macérer deux tiges de Fougère des songes avec un champignon des lueurs pour lier le suc. Enduire la pointe. Provoque un sommeil profond, sans poison mortel. »"]
-			get_node("/root/DialogueManager").show_dialogue("Naël", "Un feuillet près du chaudron", pages, func():
+			var pages: Array[String] = [Localization.t("world.cauldron_note_text")]
+			get_node("/root/DialogueManager").show_dialogue(Localization.t("world.cauldron_note_speaker"), Localization.t("world.cauldron_note_title"), pages, func():
 				if is_instance_valid(self) and can_interact(): inventory.open_cooking(self)
 			)
 		else:

@@ -71,6 +71,10 @@ var journal_meta_lbl: Label
 var journal_desc_lbl: RichTextLabel
 var journal_objectives_box: VBoxContainer
 var quest_picker: OptionButton
+var app_title_lbl: Label
+var app_sub_lbl: Label
+var journal_close_btn: Button
+var obj_title_lbl: Label
 
 const GOLD := Color("d9ba7c")
 const INK := Color("171e1d")
@@ -81,8 +85,39 @@ const BORDER_COLOR := Color("45514a")
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_sync_quest_texts()
 	_build_ui()
+	Localization.language_changed.connect(_on_language_changed)
 	_update_hud_button()
+
+func _sync_quest_texts() -> void:
+	for q_id in quests.keys():
+		var q: Dictionary = quests[q_id]
+		var prefix := "quest." + str(q_id)
+		q.title = Localization.t(prefix + ".title")
+		q.chapter = Localization.t(prefix + ".chapter")
+		q.giver = Localization.t(prefix + ".giver")
+		q.location = Localization.t(prefix + ".location")
+		var skipped := bool(q.get("skipped_intro", false))
+		if skipped and q_id == "echo_depths":
+			q.description = Localization.t(prefix + ".desc_skipped")
+		else:
+			q.description = Localization.t(prefix + ".desc")
+		for obj in q.objectives:
+			var obj_id := str(obj.id)
+			if skipped and q_id == "echo_depths" and obj_id == "talk_maelor":
+				obj.text = Localization.t(prefix + ".obj.talk_maelor_skipped")
+			else:
+				obj.text = Localization.t(prefix + ".obj." + obj_id)
+
+func _on_language_changed(_lang: String) -> void:
+	_sync_quest_texts()
+	if app_title_lbl: app_title_lbl.text = Localization.t("quest.journal_title")
+	if app_sub_lbl: app_sub_lbl.text = Localization.t("quest.journal_sub")
+	if journal_close_btn: journal_close_btn.text = Localization.t("quest.close")
+	if obj_title_lbl: obj_title_lbl.text = Localization.t("quest.objectives_header")
+	_update_hud_button()
+	refresh_journal_ui()
 
 func _style(bg: Color, border: Color, width := 1, radius := 6) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
@@ -105,7 +140,7 @@ func _build_ui() -> void:
 	# Bouton HUD [ J ] Journal (discret en bas à droite)
 	hud_btn = Button.new()
 	hud_btn.name = "HUDJournalButton"
-	hud_btn.text = "J   Journal"
+	hud_btn.text = Localization.t("quest.hud_journal")
 	hud_btn.focus_mode = Control.FOCUS_NONE
 	hud_btn.custom_minimum_size = Vector2(110, 32)
 	hud_btn.add_theme_font_size_override("font_size", 14)
@@ -212,33 +247,33 @@ func _build_ui() -> void:
 	header_titles.add_theme_constant_override("separation", 2)
 	header.add_child(header_titles)
 	
-	var app_title := Label.new()
-	app_title.text = "JOURNAL DE QUÊTES"
-	app_title.add_theme_font_size_override("font_size", 24)
-	app_title.add_theme_color_override("font_color", GOLD)
-	app_title.add_theme_color_override("font_shadow_color", Color.BLACK)
-	app_title.add_theme_constant_override("shadow_offset_x", 1)
-	app_title.add_theme_constant_override("shadow_offset_y", 1)
-	header_titles.add_child(app_title)
+	app_title_lbl = Label.new()
+	app_title_lbl.text = Localization.t("quest.journal_title")
+	app_title_lbl.add_theme_font_size_override("font_size", 24)
+	app_title_lbl.add_theme_color_override("font_color", GOLD)
+	app_title_lbl.add_theme_color_override("font_shadow_color", Color.BLACK)
+	app_title_lbl.add_theme_constant_override("shadow_offset_x", 1)
+	app_title_lbl.add_theme_constant_override("shadow_offset_y", 1)
+	header_titles.add_child(app_title_lbl)
 	
-	var app_sub := Label.new()
-	app_sub.text = "NAËL   /   FORÊT DES LUEURS"
-	app_sub.add_theme_font_size_override("font_size", 12)
-	app_sub.add_theme_color_override("font_color", SUB_GOLD)
-	header_titles.add_child(app_sub)
+	app_sub_lbl = Label.new()
+	app_sub_lbl.text = Localization.t("quest.journal_sub")
+	app_sub_lbl.add_theme_font_size_override("font_size", 12)
+	app_sub_lbl.add_theme_color_override("font_color", SUB_GOLD)
+	header_titles.add_child(app_sub_lbl)
 	
-	var close_btn := Button.new()
-	close_btn.text = "Fermer  [ J ]"
-	close_btn.focus_mode = Control.FOCUS_NONE
-	close_btn.custom_minimum_size = Vector2(100, 34)
-	close_btn.add_theme_font_size_override("font_size", 13)
-	close_btn.add_theme_color_override("font_color", PARCHMENT)
-	close_btn.add_theme_color_override("font_hover_color", GOLD)
-	close_btn.add_theme_stylebox_override("normal", _style(Color("1e2926"), BORDER_COLOR, 1, 4))
-	close_btn.add_theme_stylebox_override("hover", _style(Color("2a3a35"), GOLD, 1, 4))
-	close_btn.add_theme_stylebox_override("pressed", _style(Color("3b4e46"), GOLD, 2, 4))
-	close_btn.pressed.connect(func(): set_journal_open(false))
-	header.add_child(close_btn)
+	journal_close_btn = Button.new()
+	journal_close_btn.text = Localization.t("quest.close")
+	journal_close_btn.focus_mode = Control.FOCUS_NONE
+	journal_close_btn.custom_minimum_size = Vector2(100, 34)
+	journal_close_btn.add_theme_font_size_override("font_size", 13)
+	journal_close_btn.add_theme_color_override("font_color", PARCHMENT)
+	journal_close_btn.add_theme_color_override("font_hover_color", GOLD)
+	journal_close_btn.add_theme_stylebox_override("normal", _style(Color("1e2926"), BORDER_COLOR, 1, 4))
+	journal_close_btn.add_theme_stylebox_override("hover", _style(Color("2a3a35"), GOLD, 1, 4))
+	journal_close_btn.add_theme_stylebox_override("pressed", _style(Color("3b4e46"), GOLD, 2, 4))
+	journal_close_btn.pressed.connect(func(): set_journal_open(false))
+	header.add_child(journal_close_btn)
 	
 	main_vbox.add_child(HSeparator.new())
 	quest_picker = OptionButton.new()
@@ -266,7 +301,7 @@ func _build_ui() -> void:
 	content_vbox.add_child(q_header)
 	
 	journal_title_lbl = Label.new()
-	journal_title_lbl.text = "Aucune quête active"
+	journal_title_lbl.text = Localization.t("quest.none_active")
 	journal_title_lbl.add_theme_font_size_override("font_size", 19)
 	journal_title_lbl.add_theme_color_override("font_color", GOLD)
 	journal_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -296,11 +331,11 @@ func _build_ui() -> void:
 	
 	content_vbox.add_child(HSeparator.new())
 	
-	var obj_title := Label.new()
-	obj_title.text = "OBJECTIFS :"
-	obj_title.add_theme_font_size_override("font_size", 15)
-	obj_title.add_theme_color_override("font_color", GOLD)
-	content_vbox.add_child(obj_title)
+	obj_title_lbl = Label.new()
+	obj_title_lbl.text = Localization.t("quest.objectives_header")
+	obj_title_lbl.add_theme_font_size_override("font_size", 15)
+	obj_title_lbl.add_theme_color_override("font_color", GOLD)
+	content_vbox.add_child(obj_title_lbl)
 	
 	journal_objectives_box = VBoxContainer.new()
 	journal_objectives_box.add_theme_constant_override("separation", 6)
@@ -347,16 +382,16 @@ func _update_hud_button() -> void:
 	if not is_instance_valid(hud_btn): return
 	var has_quest: bool = not active_quest_id.is_empty() and quests.has(active_quest_id)
 	if has_quest_alert:
-		hud_btn.text = "✦ J   Quête ✦"
+		hud_btn.text = Localization.t("quest.hud_alert")
 		hud_btn.add_theme_color_override("font_color", Color("fff3a8"))
 	elif has_quest and quests[active_quest_id].state == QuestState.IN_PROGRESS:
-		hud_btn.text = "J   Quête  ●"
+		hud_btn.text = Localization.t("quest.hud_active")
 		hud_btn.add_theme_color_override("font_color", GOLD)
 	elif has_quest and quests[active_quest_id].state == QuestState.COMPLETED:
-		hud_btn.text = "J   Journal  ✓"
+		hud_btn.text = Localization.t("quest.hud_done")
 		hud_btn.add_theme_color_override("font_color", SUCCESS_GREEN)
 	else:
-		hud_btn.text = "J   Journal"
+		hud_btn.text = Localization.t("quest.hud_journal")
 		hud_btn.add_theme_color_override("font_color", SUB_GOLD)
 
 func start_guardian_search() -> void:
@@ -384,7 +419,7 @@ func start_quest(quest_id: String) -> void:
 	
 	var inv = get_node_or_null("/root/Inventory")
 	if inv:
-		inv.ui.notify("Nouvelle quête : %s  [ J ]" % q.title)
+		inv.ui.notify(Localization.tf("quest.notify_started", [q.title]))
 		inv.collected["quest/" + quest_id + "_state"] = QuestState.IN_PROGRESS
 		
 	_update_hud_button()
@@ -400,9 +435,7 @@ func start_quest_from_cave(quest_id: String = "echo_depths") -> void:
 		return
 	
 	q.skipped_intro = true
-	q.description = "Attiré par de sourds grondements sous la falaise septentrionale, j'ai découvert l'entrée d'une mystérieuse caverne. Une étrange résonance minérale vibre depuis les profondeurs, comme si un fragment d'étoile y sommeillait, gardé par d'anciennes sentinelles de pierre."
-	if q.objectives.size() > 0:
-		q.objectives[0].text = "Découvrir l'origine des secousses sous la falaise nord"
+	_sync_quest_texts()
 	
 	start_quest(quest_id)
 	complete_objective(quest_id, 0) # Découverte initiale de la caverne
@@ -436,7 +469,7 @@ func complete_objective(quest_id: String, objective_identifier) -> void:
 	objs[idx].completed = true
 	var inv = get_node_or_null("/root/Inventory")
 	if inv:
-		inv.ui.notify("Objectif accompli : %s" % objs[idx].text)
+		inv.ui.notify(Localization.tf("quest.notify_objective", [objs[idx].text]))
 		inv.collected["quest/" + quest_id + "_obj_" + str(idx)] = true
 		
 	_update_hud_button()
@@ -461,7 +494,7 @@ func complete_quest(quest_id: String) -> void:
 		
 	var inv = get_node_or_null("/root/Inventory")
 	if inv:
-		inv.ui.notify("Quête accomplie : %s !" % q.title)
+		inv.ui.notify(Localization.tf("quest.notify_completed", [q.title]))
 		inv.collected["quest/" + quest_id + "_state"] = QuestState.COMPLETED
 		
 	_update_hud_button()
@@ -498,30 +531,30 @@ func refresh_journal_ui() -> void:
 		
 	var q := get_active_quest()
 	if q.is_empty() or q.state == QuestState.NOT_STARTED:
-		journal_title_lbl.text = "Aucune quête en cours"
+		journal_title_lbl.text = Localization.t("quest.none_in_progress")
 		journal_status_badge.text = ""
 		journal_meta_lbl.text = ""
-		journal_desc_lbl.text = "[i]Explorez la forêt des lueurs et parlez aux habitants, tel que Maëlor l'herboriste près du ruisseau, pour trouver votre voie.[/i]"
+		journal_desc_lbl.text = Localization.t("quest.empty_desc")
 		var empty_lbl := Label.new()
-		empty_lbl.text = "— Aucun objectif pour le moment —"
+		empty_lbl.text = Localization.t("quest.empty_objectives")
 		empty_lbl.add_theme_font_size_override("font_size", 14)
 		empty_lbl.add_theme_color_override("font_color", SUB_GOLD)
 		journal_objectives_box.add_child(empty_lbl)
 		return
 		
 	journal_title_lbl.text = q.title.to_upper()
-	journal_meta_lbl.text = "%s   ·   Commanditaire : %s   ·   Lieu : %s" % [q.chapter, q.giver, q.location]
-	journal_desc_lbl.text = "[i]« %s »[/i]" % q.description
+	journal_meta_lbl.text = Localization.tf("quest.meta_format", [q.chapter, q.giver, q.location])
+	journal_desc_lbl.text = Localization.tf("quest.desc_format", [q.description])
 	if q.id == "echo_depths":
 		var note := preload("res://scripts/cave_access.gd").journal_note(self)
 		if not note.is_empty(): journal_desc_lbl.text += "\n\n" + note
 	
 	if q.state == QuestState.COMPLETED:
-		journal_status_badge.text = "  ACCOMPLIE ✓  "
+		journal_status_badge.text = Localization.t("quest.badge_completed")
 		journal_status_badge.add_theme_color_override("font_color", INK)
 		journal_status_badge.add_theme_stylebox_override("normal", _style(SUCCESS_GREEN, Color.TRANSPARENT, 0, 4))
 	elif q.state == QuestState.IN_PROGRESS:
-		journal_status_badge.text = "  EN COURS  "
+		journal_status_badge.text = Localization.t("quest.badge_in_progress")
 		journal_status_badge.add_theme_color_override("font_color", INK)
 		journal_status_badge.add_theme_stylebox_override("normal", _style(GOLD, Color.TRANSPARENT, 0, 4))
 	else:
@@ -642,10 +675,6 @@ func load_from_dict(data: Dictionary) -> void:
 		if inv and inv.collected.get("quest/" + q_id + "_skipped_intro", false):
 			was_skipped = true
 		quests[q_id]["skipped_intro"] = was_skipped
-		if was_skipped:
-			quests[q_id].description = "Attiré par de sourds grondements sous la falaise septentrionale, j'ai découvert l'entrée d'une mystérieuse caverne. Une étrange résonance minérale vibre depuis les profondeurs, comme si un fragment d'étoile y sommeillait, gardé par d'anciennes sentinelles de pierre."
-			if quests[q_id].objectives.size() > 0:
-				quests[q_id].objectives[0].text = "Découvrir l'origine des secousses sous la falaise nord"
 		var objs_save = q_data.get("objectives", {})
 		var q_objs: Array = quests[q_id].objectives
 		if typeof(objs_save) == TYPE_DICTIONARY:
@@ -669,5 +698,6 @@ func load_from_dict(data: Dictionary) -> void:
 		elif search.state == QuestState.NOT_STARTED:
 			search.state = QuestState.IN_PROGRESS
 			active_quest_id = "cave_way_in"
+	_sync_quest_texts()
 	_update_hud_button()
 	refresh_journal_ui()

@@ -36,18 +36,27 @@ func _ready() -> void:
 	box.add_child(notice)
 	Progression.changed.connect(refresh)
 	Progression.experience_gained.connect(_on_experience)
+	Localization.language_changed.connect(_on_language_changed)
+	refresh()
+
+func _exit_tree() -> void:
+	if is_instance_valid(Localization) and Localization.language_changed.is_connected(_on_language_changed):
+		Localization.language_changed.disconnect(_on_language_changed)
+
+func _on_language_changed(_lang: String) -> void:
 	refresh()
 
 func refresh() -> void:
 	bar.max_value = Progression.experience_required()
 	bar.value = Progression.experience
-	summary.text = "Niv. %d   ·   XP %d / %d   ·   %d%%" % [Progression.level, Progression.experience, Progression.experience_required(), int(100.0 * bar.value / bar.max_value)]
+	summary.text = Localization.tf("prog.hud_summary", [Progression.level, Progression.experience, Progression.experience_required(), int(100.0 * bar.value / bar.max_value)])
 	if Progression.points > 0:
-		summary.text += "   ·   %d %s (I · Personnage)" % [Progression.points, "point" if Progression.points == 1 else "points"]
+		var pt_word := Localization.t("prog.point_one") if Progression.points == 1 else Localization.t("prog.point_many")
+		summary.text += Localization.tf("prog.hud_points", [Progression.points, pt_word])
 
 func _on_experience(amount: int, levels: int) -> void:
-	notice.text = "+%d XP" % amount
-	if levels > 0: notice.text += "   ·   Niveau %d ! +%d points" % [Progression.level, levels * Progression.POINTS_PER_LEVEL]
+	notice.text = Localization.tf("prog.xp_gain", [amount])
+	if levels > 0: notice.text += Localization.tf("prog.level_up", [Progression.level, levels * Progression.POINTS_PER_LEVEL])
 	notice_time = 5.0
 
 func _process(delta: float) -> void:

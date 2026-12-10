@@ -42,7 +42,19 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 85
 	_build_ui()
+	Localization.language_changed.connect(_on_language_changed)
 	hide_dialogue()
+
+func _on_language_changed(_lang: String) -> void:
+	if prev_btn:
+		prev_btn.text = Localization.t("dlg.prev")
+	if is_open:
+		_update_page()
+	else:
+		if speaker_label: speaker_label.text = Localization.t("dlg.default_speaker")
+		if title_label: title_label.text = Localization.t("dlg.default_role")
+		if page_label: page_label.text = Localization.tf("dlg.page", [1, 1])
+		if next_btn: next_btn.text = Localization.t("dlg.next")
 
 func _style(bg: Color, border: Color, width := 1, radius := 6) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
@@ -96,7 +108,7 @@ func _build_ui() -> void:
 	header.add_child(titles_vbox)
 	
 	speaker_label = Label.new()
-	speaker_label.text = "PERSONNAGE"
+	speaker_label.text = Localization.t("dlg.default_speaker")
 	speaker_label.add_theme_font_size_override("font_size", 22)
 	speaker_label.add_theme_color_override("font_color", GOLD)
 	speaker_label.add_theme_color_override("font_shadow_color", Color.BLACK)
@@ -105,7 +117,7 @@ func _build_ui() -> void:
 	titles_vbox.add_child(speaker_label)
 	
 	title_label = Label.new()
-	title_label.text = "Lieu ou rôle"
+	title_label.text = Localization.t("dlg.default_role")
 	title_label.add_theme_font_size_override("font_size", 13)
 	title_label.add_theme_color_override("font_color", SUB_GOLD)
 	titles_vbox.add_child(title_label)
@@ -160,17 +172,17 @@ func _build_ui() -> void:
 	main_vbox.add_child(footer)
 	
 	page_label = Label.new()
-	page_label.text = "Page 1 / 1"
+	page_label.text = Localization.tf("dlg.page", [1, 1])
 	page_label.add_theme_font_size_override("font_size", 14)
 	page_label.add_theme_color_override("font_color", SUB_GOLD)
 	page_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(page_label)
 	
-	prev_btn = _make_btn("◀  Précédent", 110)
+	prev_btn = _make_btn(Localization.t("dlg.prev"), 110)
 	prev_btn.pressed.connect(_on_prev_pressed)
 	footer.add_child(prev_btn)
 	
-	next_btn = _make_btn("Suivant  ▶  [ Espace ]", 175)
+	next_btn = _make_btn(Localization.t("dlg.next"), 175)
 	next_btn.pressed.connect(_on_next_pressed)
 	footer.add_child(next_btn)
 
@@ -248,7 +260,7 @@ func _update_page() -> void:
 		return
 	
 	rich_text.text = current_pages[current_page_idx]
-	page_label.text = "Page %d / %d" % [current_page_idx + 1, current_pages.size()]
+	page_label.text = Localization.tf("dlg.page", [current_page_idx + 1, current_pages.size()])
 	
 	prev_btn.visible = current_page_idx > 0
 	var choosing := not current_choices.is_empty() and current_page_idx == current_pages.size() - 1
@@ -257,10 +269,10 @@ func _update_page() -> void:
 	next_btn.visible = not choosing
 	panel.offset_top = -370 if choosing else -320
 	if current_page_idx == current_pages.size() - 1:
-		next_btn.text = "Terminer  ✓  [ Espace ]"
+		next_btn.text = Localization.t("dlg.finish")
 		next_btn.custom_minimum_size.x = 180
 	else:
-		next_btn.text = "Suivant  ▶  [ Espace ]"
+		next_btn.text = Localization.t("dlg.next")
 		next_btn.custom_minimum_size.x = 175
 		
 	# Remettre l'ascenseur en haut de page

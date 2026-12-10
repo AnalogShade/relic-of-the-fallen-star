@@ -66,17 +66,17 @@ func can_interact() -> bool:
 	return true
 
 func interaction_text() -> String:
-	if state == "bite": return "Ça mord ! Ferrer !"
-	if state == "waiting": return "Patienter… / Annuler la pêche"
-	return "Pêcher dans l’oasis" if global_position.z < -168.0 else "Pêcher dans le ruisseau"
+	if state == "bite": return Localization.t("world.fish_bite_prompt")
+	if state == "waiting": return Localization.t("world.fish_wait_prompt")
+	return Localization.t("world.fish_oasis_prompt") if global_position.z < -168.0 else Localization.t("world.fish_stream_prompt")
 
 func interact() -> void:
 	if not can_interact(): return
 	if state == "bite":
 		if bag.add_item("trout"):
-			bag.ui.notify("+ 1  Truite du ruisseau")
+			bag.ui.notify(Localization.tf("world.fish_caught", [bag.get_item_name("trout")]))
 		else:
-			bag.ui.notify("Inventaire plein — le poisson est relâché")
+			bag.ui.notify(Localization.t("world.fish_full"))
 		cancel()
 	elif state == "waiting": cancel()
 	else:
@@ -113,7 +113,7 @@ func _physics_process(delta: float) -> void:
 		if state == "waiting":
 			state = "bite"
 			remaining = 2.0
-			bag.ui.notify("Ça mord ! Appuyez sur F")
+			bag.ui.notify(Localization.t("world.fish_bite_notify"))
 		else:
-			bag.ui.notify("Le poisson s’est échappé")
+			bag.ui.notify(Localization.t("world.fish_escaped"))
 			cancel()

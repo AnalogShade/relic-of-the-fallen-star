@@ -22,18 +22,18 @@ func _ensure_saves_dir() -> void:
 func get_current_location_name() -> String:
 	var current := get_tree().current_scene
 	if not current:
-		return "Aventure"
+		return Localization.t("loc.adventure")
 	var path := current.scene_file_path
 	if path.ends_with("cave_depths.tscn"):
-		return "Profondeurs de la grotte"
+		return Localization.t("loc.cave_depths")
 	elif path.ends_with("cave_room.tscn"):
-		return "Entrée de la grotte"
+		return Localization.t("loc.cave_entrance")
 	elif path.ends_with("cabin_room.tscn"):
-		return "Cabane du forestier"
+		return Localization.t("loc.forester_cabin")
 	elif path.ends_with("open_world.tscn") or path.ends_with("forest_test.tscn") or path.ends_with("playable_world.tscn"):
-		return "Forêt des lueurs"
+		return Localization.t("loc.glimmering_forest")
 	elif path.is_empty() or current.name.begins_with("@"):
-		return "Forêt des lueurs"
+		return Localization.t("loc.glimmering_forest")
 	else:
 		return path.get_file().get_basename().capitalize()
 
@@ -339,7 +339,7 @@ func apply_save_data(data: Dictionary, file_path := "") -> bool:
 	if not player:
 		return false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	game_loaded.emit(file_path, str(data.get("save_name", "Sauvegarde")))
+	game_loaded.emit(file_path, str(data.get("save_name", Localization.t("pause.default_save_name"))))
 	return true
 
 ## Supprime une sauvegarde

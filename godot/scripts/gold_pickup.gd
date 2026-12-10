@@ -4,6 +4,7 @@ extends Node3D
 var claimed := false
 var elapsed := 0.0
 var coins: Node3D
+var label: Label3D
 
 func _ready() -> void:
 	add_to_group("interactable")
@@ -29,14 +30,23 @@ func _ready() -> void:
 		mesh.rotation = Vector3(PI / 2.0, i * 0.8, 0)
 		mesh.position = Vector3((i - 1) * 0.22, 0.15 if i == 1 else 0.0, 0.04 * i)
 		coins.add_child(mesh)
-	var label := Label3D.new()
-	label.text = "%d pièces d’or" % amount
+	label = Label3D.new()
+	label.text = Localization.tf("world.gold_label", [amount])
 	label.position.y = 1.25
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.font_size = 24
 	label.outline_size = 5
 	label.modulate = Color("ffdc74")
 	add_child(label)
+	Localization.language_changed.connect(_on_language_changed)
+
+func _exit_tree() -> void:
+	if is_instance_valid(Localization) and Localization.language_changed.is_connected(_on_language_changed):
+		Localization.language_changed.disconnect(_on_language_changed)
+
+func _on_language_changed(_lang: String) -> void:
+	if is_instance_valid(label):
+		label.text = Localization.tf("world.gold_label", [amount])
 
 func _process(delta: float) -> void:
 	elapsed += delta
@@ -51,13 +61,13 @@ func can_interact() -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 func interaction_text() -> String:
-	return "Ramasser %d pièces d’or" % amount
+	return Localization.tf("world.gold_prompt", [amount])
 
 func interact() -> void:
 	if not can_interact(): return
 	claimed = true
 	var bag = get_node("/root/Inventory")
 	bag.add_gold(amount)
-	bag.ui.notify("+ %d pièces d’or · Bourse : %d" % [amount, bag.gold])
+	bag.ui.notify(Localization.tf("world.gold_notify", [amount, bag.gold]))
 	hide()
 	queue_free()

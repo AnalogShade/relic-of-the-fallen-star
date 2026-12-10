@@ -44,7 +44,8 @@ func can_interact() -> bool:
 	return player.global_position.distance_to(global_position) <= reach
 
 func interaction_text() -> String:
-	return "Prendre une %s (%d / 4)" % ["cuisse de poulet" if portions_taken() < 2 else "poitrine de poulet", portions_taken() + 1]
+	var part := Localization.t("world.chicken_leg") if portions_taken() < 2 else Localization.t("world.chicken_breast")
+	return Localization.tf("world.chicken_prompt", [part, portions_taken() + 1])
 
 func interact() -> void:
 	if not can_interact():
@@ -56,9 +57,10 @@ func interact() -> void:
 	var portion_id: String = PORTIONS[taken]
 	if not inventory.add_item(portion_id, 1):
 		if inventory.ui:
-			inventory.ui.notify("Inventaire plein")
+			inventory.ui.notify(Localization.t("inv.full"))
 		return
 	inventory.collected[pickup_id] = {"portions": taken + 1}
 	awaiting_departure = true
 	if inventory.ui:
-		inventory.ui.notify("+ 1 %s · %s" % [inventory.ITEMS[portion_id].name, "Poulet épuisé" if taken == 3 else "Éloignez-vous pour reprendre une portion"])
+		var suffix := Localization.t("world.chicken_empty") if taken == 3 else Localization.t("world.chicken_step_away")
+		inventory.ui.notify(Localization.tf("world.chicken_notify", [inventory.get_item_name(portion_id), suffix]))

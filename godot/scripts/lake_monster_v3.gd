@@ -404,4 +404,5 @@ func _water_height(point: Vector3) -> float:
 	return water_lookup.height_at(point)
 
 func _update_label() -> void:
-	health_label.text = "%s — %d / %d\n%s" % [enemy_name, ceili(health), ceili(max_health), "RETOUR AU LAC" if state == "returning" else "GUEULE VULNÉRABLE AU FEU" if is_vulnerable() else "CARAPACE"]
+	var state_text := Localization.t("enemy.lake_return") if state == "returning" else (Localization.t("enemy.lake_vulnerable") if is_vulnerable() else Localization.t("enemy.lake_shell"))
+	health_label.text = Localization.tf("enemy.lake_label", [Localization.enemy_name(enemy_name), ceili(health), ceili(max_health), state_text])

@@ -81,7 +81,13 @@ func can_interact() -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 func interaction_text() -> String:
-	return "Cueillir " + item_name
+	if item_id == "blueberry":
+		return Localization.t("world.pick_blueberries")
+	elif item_id == "raspberry":
+		return Localization.t("world.pick_raspberries")
+	elif item_id == "golden_berry":
+		return Localization.t("world.pick_golden_berries")
+	return Localization.t("world.pick_blueberries")
 
 func interact() -> void:
 	if not can_interact():
@@ -90,12 +96,12 @@ func interact() -> void:
 	if not inventory or is_harvested():
 		return
 	if not inventory.add_item(item_id, quantity):
-		inventory.ui.notify("Inventaire plein")
+		inventory.ui.notify(Localization.t("inv.full"))
 		return
 		
 	var respawn_at := Time.get_unix_time_from_system() + respawn_time
 	inventory.collected[pickup_id] = respawn_at
 	if berry_mesh:
 		berry_mesh.hide()
-	inventory.ui.notify("+ %d  %s" % [quantity, inventory.ITEMS[item_id].name])
+	inventory.ui.notify("+ %d  %s" % [quantity, inventory.get_item_name(item_id)])
 	_start_respawn_timer(respawn_time)

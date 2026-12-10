@@ -10,14 +10,14 @@ func _ready() -> void:
 	add_to_group("dream_fern")
 
 func interaction_text() -> String:
-	return "Cueillir · Fougère des songes"
+	return Localization.t("world.pick_dream_fern")
 
 func interact() -> void:
 	if not can_interact(): return
 	var bag := get_node("/root/Inventory")
 	if not bag.add_item(item_id, quantity):
-		bag.ui.notify("Inventaire plein")
+		bag.ui.notify(Localization.t("inv.full"))
 		return
 	bag.collected[pickup_id] = Time.get_unix_time_from_system() + respawn_time
-	bag.ui.notify("+ 2 tiges · Fougère des songes")
+	bag.ui.notify(Localization.t("world.got_dream_fern"))
 	# is_harvested() uses this timestamp; no timer can accidentally hide the plant.

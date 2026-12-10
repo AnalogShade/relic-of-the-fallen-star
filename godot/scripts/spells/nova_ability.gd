@@ -22,7 +22,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if not actor._is_ui_blocking(): cooldown = maxf(0, cooldown - delta)
 	hint.visible = get_node("/root/Inventory").equipment.has("primordial_wave")
-	hint.text = "Q · Onde primordiale  ·  %0.1f s" % cooldown if cooldown > 0 else "Q · Onde primordiale  ·  PRÊTE"
+	hint.text = Localization.tf("hud.nova_cd", [cooldown]) if cooldown > 0 else Localization.t("hud.nova_ready")
 
 func try_cast() -> bool:
 	var bag := get_node("/root/Inventory")

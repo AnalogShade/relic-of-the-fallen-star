@@ -42,7 +42,7 @@ func _ready() -> void:
 	glow.visible = relic.visible
 
 func interaction_text() -> String:
-	return "Prendre l’Éclat du Premier Écho" if opened else "Ouvrir le coffre"
+	return Localization.t("world.take_echo") if opened else Localization.t("world.open_chest")
 
 func can_interact() -> bool:
 	var inventory := get_node("/root/Inventory")
@@ -67,12 +67,12 @@ func interact() -> void:
 		animating = false
 		return
 	if not inventory.add_item("first_echo"):
-		inventory.ui.notify("Plus de place dans l’équipement")
+		inventory.ui.notify(Localization.t("inv.full_equipment"))
 		return
 	inventory.collected[LOOT_KEY] = true
 	relic.hide()
 	glow.hide()
-	inventory.ui.notify("Éclat du Premier Écho ajouté à l’équipement")
+	inventory.ui.notify(Localization.t("world.echo_added"))
 	var qm = get_node_or_null("/root/QuestManager")
 	if qm:
 		if not qm.is_quest_active("echo_depths") and not qm.is_quest_completed("echo_depths"):
