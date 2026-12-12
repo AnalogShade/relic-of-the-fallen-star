@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Art = preload("res://scripts/astral_ui.gd")
 ## Menu pause persistant avec Continuer, Sauvegarder (avec nom de partie personnalisé),
 ## Charger une partie et Quitter.
 
@@ -84,8 +85,8 @@ func _ready() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	
 	panel = PanelContainer.new()
-	panel.custom_minimum_size = Vector2(540, 0)
-	panel.add_theme_stylebox_override("panel", inventory_ui.style(inventory_ui.ink, gold, 2))
+	panel.custom_minimum_size = Vector2(580, 0)
+	Art.frame(panel, 38, 26)
 	center.add_child(panel)
 	
 	_build_main_view(inventory_ui, gold)
@@ -103,20 +104,7 @@ func _ready() -> void:
 	hide()
 
 func make_button(text: String, inventory_ui: CanvasLayer, font_sz := 19, min_h := 50) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.custom_minimum_size.y = min_h
-	button.add_theme_font_size_override("font_size", font_sz)
-	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		button.add_theme_color_override(state, Color("e8e1cc"))
-	button.add_theme_stylebox_override("normal", inventory_ui.style(Color("202a28"), Color("45514a")))
-	button.add_theme_stylebox_override("hover", inventory_ui.style(Color("35463d"), inventory_ui.gold))
-	button.add_theme_stylebox_override("pressed", inventory_ui.style(Color("40594b"), inventory_ui.gold, 2))
-	button.add_theme_stylebox_override("disabled", inventory_ui.style(Color("161d1b"), Color("2a3330")))
-	var focus: StyleBoxFlat = inventory_ui.style(Color.TRANSPARENT, inventory_ui.gold, 2)
-	focus.draw_center = false
-	button.add_theme_stylebox_override("focus", focus)
-	return button
+	return inventory_ui.make_button(text, font_sz, min_h)
 
 func make_line_edit(placeholder: String, inventory_ui: CanvasLayer) -> LineEdit:
 	var edit := LineEdit.new()
@@ -124,7 +112,7 @@ func make_line_edit(placeholder: String, inventory_ui: CanvasLayer) -> LineEdit:
 	edit.custom_minimum_size.y = 48
 	edit.add_theme_font_size_override("font_size", 18)
 	edit.add_theme_color_override("font_color", Color("e8e1cc"))
-	edit.add_theme_color_override("placeholder_color", Color("5c6b65"))
+	edit.add_theme_color_override("placeholder_color", Color("a3b0aa"))
 	edit.add_theme_stylebox_override("normal", inventory_ui.style(Color("101615"), Color("45514a"), 1))
 	edit.add_theme_stylebox_override("focus", inventory_ui.style(Color("16201e"), inventory_ui.gold, 2))
 	return edit
@@ -246,19 +234,19 @@ func _build_load_view(inventory_ui: CanvasLayer, gold: Color) -> void:
 	btns_row.add_theme_constant_override("separation", 10)
 	load_view.add_child(btns_row)
 	
-	load_confirm_btn = make_button(Localization.t("pause.load.confirm"), inventory_ui, 18, 46)
+	load_confirm_btn = make_button(Localization.t("pause.load.confirm"), inventory_ui, 15, 40)
 	load_confirm_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btns_row.add_child(load_confirm_btn)
 	load_confirm_btn.disabled = true
 	load_confirm_btn.pressed.connect(_on_load_confirmed)
 	
-	delete_btn = make_button(Localization.t("pause.load.delete"), inventory_ui, 16, 46)
+	delete_btn = make_button(Localization.t("pause.load.delete"), inventory_ui, 14, 40)
 	delete_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	delete_btn.disabled = true
 	btns_row.add_child(delete_btn)
 	delete_btn.pressed.connect(_on_delete_confirmed)
 	
-	load_back_btn = make_button(Localization.t("opt.back"), inventory_ui, 18, 46)
+	load_back_btn = make_button(Localization.t("opt.back"), inventory_ui, 15, 40)
 	load_back_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btns_row.add_child(load_back_btn)
 	load_back_btn.pressed.connect(show_main_view)
@@ -403,20 +391,20 @@ func _make_styled_slider() -> HSlider:
 	
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color("1a2422")
-	track.border_color = Color("384741")
+	track.border_color = Color("936d41")
 	track.set_border_width_all(1)
 	track.set_corner_radius_all(3)
 	track.content_margin_top = 4
 	track.content_margin_bottom = 4
 	
 	var grabber_area := StyleBoxFlat.new()
-	grabber_area.bg_color = Color("3d5446")
+	grabber_area.bg_color = Color("348b87")
 	grabber_area.set_corner_radius_all(3)
 	grabber_area.content_margin_top = 4
 	grabber_area.content_margin_bottom = 4
 	
 	var grabber_area_hl := StyleBoxFlat.new()
-	grabber_area_hl.bg_color = Color("50725e")
+	grabber_area_hl.bg_color = Color("60c8b1")
 	grabber_area_hl.set_corner_radius_all(3)
 	grabber_area_hl.content_margin_top = 4
 	grabber_area_hl.content_margin_bottom = 4
@@ -582,8 +570,8 @@ func _on_language_selected(lang: String) -> void:
 func _update_language_buttons() -> void:
 	var inventory_ui = get_node("/root/Inventory").ui
 	var current: String = Localization.get_language()
-	var active_style: StyleBoxFlat = inventory_ui.style(Color("2e473c"), inventory_ui.gold, 2)
-	var inactive_style: StyleBoxFlat = inventory_ui.style(Color("202a28"), Color("45514a"), 1)
+	var active_style := Art.plate(Art.LIT)
+	var inactive_style := Art.plate(Art.REST)
 	if lang_fr_btn:
 		var fr_active := current == "fr"
 		lang_fr_btn.text = "✓  Français" if fr_active else "Français"
@@ -727,7 +715,7 @@ func _refresh_saves_list_for_saving() -> void:
 	var inventory_ui = get_node("/root/Inventory").ui
 	
 	if saves.is_empty():
-		var empty_lbl = inventory_ui.label(Localization.t("pause.save.empty"), 13, Color("5c6b65"))
+		var empty_lbl = inventory_ui.label(Localization.t("pause.save.empty"), 13, Color("a3b0aa"))
 		empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		saves_list_container.add_child(empty_lbl)
 		return
@@ -736,6 +724,8 @@ func _refresh_saves_list_for_saving() -> void:
 		var btn := Button.new()
 		btn.text = "%s  ·  %s" % [save.get("save_name", Localization.t("pause.default_save_name")), save.get("datetime_string", "")]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.clip_text = true
+		btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		btn.custom_minimum_size.y = 36
 		btn.add_theme_font_size_override("font_size", 14)
 		btn.add_theme_color_override("font_color", Color("c5beab"))
@@ -757,7 +747,7 @@ func _refresh_saves_list_for_loading() -> void:
 	var inventory_ui = get_node("/root/Inventory").ui
 	
 	if saves.is_empty():
-		var empty_lbl = inventory_ui.label(Localization.t("pause.load.empty"), 14, Color("5c6b65"))
+		var empty_lbl = inventory_ui.label(Localization.t("pause.load.empty"), 14, Color("a3b0aa"))
 		empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		load_saves_list_container.add_child(empty_lbl)
 		return
@@ -784,6 +774,8 @@ func _refresh_saves_list_for_loading() -> void:
 		
 		var title := Label.new()
 		title.text = save.get("save_name", Localization.t("pause.default_save_name"))
+		title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		title.clip_text = true
 		title.add_theme_font_size_override("font_size", 16)
 		title.add_theme_color_override("font_color", inventory_ui.gold)
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL

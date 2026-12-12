@@ -1,4 +1,11 @@
 extends CanvasLayer
+const Art = preload("res://scripts/astral_ui.gd")
+var balance: Label
+var health_bar: ProgressBar
+var preview: TextureRect
+var item_title: Label
+var action: Button
+var current_slot: Button
 var panel: PanelContainer
 var shade: ColorRect
 var prompt: Label
@@ -8,7 +15,7 @@ var count: Label
 var resources: GridContainer
 var tools_grid: GridContainer
 var toast_time := 0.0
-var gold := Color("d9ba7c")
+var gold := Art.GOLD
 var ink := Color("171e1d")
 var bag: Node
 var health_display: Label
@@ -47,6 +54,7 @@ func label(text: String, size: int, color: Color) -> Label:
 	result.add_theme_font_size_override("font_size", size)
 	result.add_theme_color_override("font_color", color)
 	result.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if size >= 21 or color == gold: Art.heading(result)
 	return result
 
 func _ready() -> void:
@@ -58,75 +66,101 @@ func _ready() -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel = PanelContainer.new()
 	panel.name = "Panel"
-	panel.add_theme_stylebox_override("panel", style(ink, gold, 2))
+	Art.frame(panel, 46, 28)
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.offset_left = -435
-	panel.offset_right = 435
-	panel.offset_top = -292
-	panel.offset_bottom = 292
-	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 14)
-	panel.add_child(layout)
-	page_layout = layout
-	var header := HBoxContainer.new()
-	layout.add_child(header)
-	var title := label(Localization.t("inv.title"), 28, gold)
-	page_title = title
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title)
-	character_button = make_button(Localization.t("inv.character_btn"), 16, 40)
+	panel.offset_left = -520
+	panel.offset_right = 520
+	panel.offset_top = -315
+	panel.offset_bottom = 315
+	page_layout = _column(panel, 8)
+	var header := _row(page_layout)
+	var badge := Art.picture(Art.item("bag"))
+	badge.custom_minimum_size = Vector2(62, 62)
+	header.add_child(badge)
+	var titles := _column(header, 0)
+	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page_title = label(Localization.t("inv.title"), 28, gold)
+	titles.add_child(page_title)
+	sub_title_label = label(Localization.t("inv.subtitle"), 12, Color("b1cac4"))
+	titles.add_child(sub_title_label)
+	character_button = make_button(Localization.t("inv.character_btn"), 16, 42)
+	character_button.custom_minimum_size.x = 238
+	character_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	character_button.pressed.connect(show_character)
 	header.add_child(character_button)
-	close_button = Button.new()
-	close_button.text = Localization.t("inv.close_btn")
+	close_button = make_button(Localization.t("inv.close_btn"), 15, 42)
+	close_button.custom_minimum_size.x = 184
+	close_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	close_button.pressed.connect(func(): bag.set_open(false))
 	header.add_child(close_button)
-	inventory_view = VBoxContainer.new()
-	inventory_view.add_theme_constant_override("separation", 14)
-	layout.add_child(inventory_view)
-	layout = inventory_view
-	var subheader := HBoxContainer.new()
-	layout.add_child(subheader)
-	sub_title_label = label(Localization.t("inv.subtitle"), 13, Color("8da79c"))
-	sub_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	subheader.add_child(sub_title_label)
-	health_display = label(Localization.tf("inv.health", [100, 100]), 14, Color("68c287"))
-	subheader.add_child(health_display)
-	layout.add_child(HSeparator.new())
-	var columns := HBoxContainer.new()
-	columns.add_theme_constant_override("separation", 26)
-	layout.add_child(columns)
-	var left := VBoxContainer.new()
-	left.add_theme_constant_override("separation", 10)
-	columns.add_child(left)
-	count = label("", 16, gold)
-	left.add_child(count)
-	resources = GridContainer.new()
-	resources.columns = 6
-	resources.add_theme_constant_override("h_separation", 6)
-	resources.add_theme_constant_override("v_separation", 6)
-	left.add_child(resources)
-	var right := VBoxContainer.new()
-	right.custom_minimum_size.x = 290
-	right.add_theme_constant_override("separation", 10)
-	columns.add_child(right)
-	equip_title_label = label(Localization.t("inv.equipment"), 16, gold)
-	right.add_child(equip_title_label)
-	tools_grid = GridContainer.new()
-	tools_grid.columns = 3
-	tools_grid.add_theme_constant_override("h_separation", 6)
-	tools_grid.add_theme_constant_override("v_separation", 6)
-	right.add_child(tools_grid)
-	equip_hint_label = label(Localization.t("inv.equip_hint"), 14, Color("8da79c"))
-	right.add_child(equip_hint_label)
-	details = label("", 16, Color("e8e1cc"))
+	_rule(page_layout)
+	inventory_view = _column(page_layout, 9)
+	var columns := _row(inventory_view, 24)
+	var left := _column(columns, 7)
+	var equip_row := _row(left)
+	equip_title_label = label(Localization.t("inv.equipment"), 17, gold)
+	equip_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	equip_row.add_child(equip_title_label)
+	equip_hint_label = label(Localization.t("inv.equip_hint"), 13, Color("abc4c3"))
+	equip_row.add_child(equip_hint_label)
+	tools_grid = _grid(left, 6)
+	var resource_row := _row(left)
+	count = label("", 17, gold)
+	count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	resource_row.add_child(count)
+	var coins := Art.picture(Art.item("coins"))
+	coins.custom_minimum_size = Vector2(30, 26)
+	resource_row.add_child(coins)
+	balance = label("", 16, gold)
+	resource_row.add_child(balance)
+	resources = _grid(left, bag.CAPACITY)
+	_rule(columns)
+	var right := _column(columns, 6)
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var showcase := Control.new()
+	showcase.custom_minimum_size.y = 148
+	showcase.draw.connect(_draw_orbit.bind(showcase))
+	right.add_child(showcase)
+	preview = Art.picture(null)
+	showcase.add_child(preview)
+	preview.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	preview.offset_top = 14
+	preview.offset_bottom = -14
+	item_title = label("", 21, gold)
+	item_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	item_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	right.add_child(item_title)
+	_rule(right)
+	details = label("", 15, Color("e6e1d3"))
 	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	details.custom_minimum_size = Vector2(285, 125)
+	details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	details.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	details.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(details)
-	layout.add_child(HSeparator.new())
-	footer_hint_label = label(Localization.t("inv.footer_hint"), 14, Color("8da79c"))
-	layout.add_child(footer_hint_label)
+	action = make_button("", 16, 46)
+	action.custom_minimum_size.x = 340
+	action.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	action.pressed.connect(func():
+		if current_slot: current_slot.pressed.emit())
+	right.add_child(action)
+	_rule(inventory_view)
+	var footer := _row(inventory_view)
+	health_display = label("", 14, Art.MINT)
+	footer.add_child(health_display)
+	health_bar = ProgressBar.new()
+	health_bar.show_percentage = false
+	health_bar.custom_minimum_size = Vector2(118, 9)
+	health_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for part in ["background", "fill"]:
+		var bar := StyleBoxFlat.new()
+		bar.bg_color = Color("323636") if part == "background" else Color("52c6ae")
+		health_bar.add_theme_stylebox_override(part, bar)
+	footer.add_child(health_bar)
+	footer_hint_label = label(Localization.t("inv.footer_hint"), 12, Color("afc4c0"))
+	footer_hint_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	footer.add_child(footer_hint_label)
 	prompt = label("", 23, Color("fff0c9"))
 	prompt.add_theme_color_override("font_shadow_color", Color.BLACK)
 	prompt.add_theme_constant_override("shadow_offset_x", 2)
@@ -148,80 +182,152 @@ func _ready() -> void:
 	inv_btn = Button.new()
 	inv_btn.text = Localization.t("inv.hud_btn")
 	inv_btn.focus_mode = Control.FOCUS_NONE
-	inv_btn.custom_minimum_size = Vector2(110, 32)
-	inv_btn.add_theme_font_size_override("font_size", 14)
-	inv_btn.add_theme_color_override("font_color", gold)
-	inv_btn.add_theme_color_override("font_hover_color", Color.WHITE)
-	inv_btn.add_theme_stylebox_override("normal", style(Color("1a2422", 0.75), Color("45514a"), 1))
-	inv_btn.add_theme_stylebox_override("hover", style(Color("253531", 0.9), gold, 1))
-	inv_btn.add_theme_stylebox_override("pressed", style(Color("304840", 0.95), gold, 2))
+	Art.button(inv_btn, 14, 32, 120)
 	add_child(inv_btn)
 	inv_btn.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	inv_btn.offset_left = -155
+	inv_btn.offset_left = -185
 	inv_btn.offset_top = -105
 	inv_btn.offset_right = -35
 	inv_btn.offset_bottom = -73
 	inv_btn.pressed.connect(func():
 		if not get_node("/root/CabinTravel").busy:
 			bag.set_open(not bag.is_open))
-	bag.changed.connect(refresh)
+	bag.changed.connect(_bag_changed)
 	Localization.language_changed.connect(_on_language_changed)
-	refresh()
 	set_open(false)
 
-func slot(parent: GridContainer, id: String, quantity := 0, slot_index := -1) -> void:
-	var button := Button.new()
-	button.custom_minimum_size = Vector2(72, 72)
-	button.focus_mode = Control.FOCUS_NONE
-	var selected: bool = id != "" and bag.equipped == id
-	button.add_theme_stylebox_override("normal", style(Color("304c40") if selected else Color("202a28"), gold if selected else Color("45514a"), 2 if selected else 1))
-	button.add_theme_stylebox_override("hover", style(Color("35463d"), gold))
-	button.add_theme_stylebox_override("pressed", style(Color("40594b"), gold, 2))
-	parent.add_child(button)
-	if id.is_empty(): return
-	var icon := TextureRect.new()
-	icon.texture = load(bag.ITEMS[id].icon)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	button.add_child(icon)
-	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	icon.offset_left = 8
-	icon.offset_top = 5
-	icon.offset_right = -8
-	icon.offset_bottom = -12
-	var number := label(("✓ %d" % quantity if quantity > 0 else Localization.t("inv.equipped_badge")) if selected else (str(quantity) if quantity > 0 else ""), 12, gold)
-	button.add_child(number)
-	number.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	number.offset_left = -62
-	number.offset_top = -19
-	number.offset_right = -5
-	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	button.tooltip_text = bag.get_item_name(id) + "\n" + bag.get_item_description(id)
-	button.mouse_entered.connect(func(): show_details(id))
-	button.pressed.connect(func():
-		if bag.ITEMS[id].equipment or bag.ITEMS[id].get("equippable", false):
-			bag.toggle_equipment(id)
-		elif bag.ITEMS[id].get("usable", false):
-			bag.use_item(id)
-		elif bag.ITEMS[id].get("consumable", false):
-			if slot_index >= 0:
-				bag.consume_slot(slot_index)
-			else:
-				bag.consume_item(id)
-		show_details(id))
+func _row(parent: Control, gap := 12) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", gap)
+	parent.add_child(row)
+	return row
 
-func show_details(id: String) -> void:
-	if id.is_empty() or not bag.ITEMS.has(id):
+func _column(parent: Control, gap: int) -> VBoxContainer:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", gap)
+	parent.add_child(column)
+	return column
+
+func _rule(parent: Control) -> void:
+	var line := ColorRect.new()
+	line.color = Color("aa854980")
+	line.custom_minimum_size = Vector2.ONE
+	parent.add_child(line)
+
+func _draw_orbit(view: Control) -> void:
+	var center := view.size / 2
+	for radius in [65, 70]:
+		view.draw_arc(center, radius, 0, TAU, 96, Color("bf94596b"), 1.0, true)
+	for i in 12:
+		var pos := center + Vector2.from_angle(i * TAU / 12) * 70
+		view.draw_circle(pos, 2.5 if i % 3 == 0 else 1.5, gold)
+	for side in [-1, 1]:
+		view.draw_line(center + Vector2(75 * side,0), center + Vector2(145 * side,0), Color("be945764"))
+		view.draw_circle(center + Vector2(150 * side,0), 2, Art.MINT)
+
+func _grid(parent: Control, cells: int) -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = 6
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 6)
+	parent.add_child(grid)
+	for i in cells:
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(72, 72)
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.add_theme_stylebox_override("disabled", Art.plate(Art.SLOT, Color("766d62")))
+		btn.add_theme_stylebox_override("hover", Art.plate(Art.SLOT, Color(1.6,1.45,1.2)))
+		btn.add_theme_stylebox_override("pressed", Art.plate(Art.SLOT))
+		grid.add_child(btn)
+		# Draw the sheet in a single layer, then all stack counts above it.
+		var icon := Art.picture(null)
+		icon.z_index = 1
+		btn.add_child(icon)
+		icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		icon.offset_left = 7
+		icon.offset_top = 5
+		icon.offset_right = -7
+		icon.offset_bottom = -8
+		var number := label("", 14, Color.WHITE)
+		number.z_index = 2
+		number.add_theme_color_override("font_outline_color", Color.BLACK)
+		number.add_theme_constant_override("outline_size", 5)
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		btn.add_child(number)
+		number.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		number.offset_left = -65
+		number.offset_top = -24
+		number.offset_right = -7
+		number.offset_bottom = -4
+		var marker := ReferenceRect.new()
+		marker.z_index = 1
+		marker.editor_only = false
+		marker.border_color = Color("ffe1a8")
+		marker.border_width = 2.0
+		marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		btn.add_child(marker)
+		marker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		marker.hide()
+		btn.set_meta("id", "")
+		btn.mouse_entered.connect(_inspect.bind(btn))
+		btn.pressed.connect(_activate.bind(btn))
+	return grid
+
+func _update_slot(btn: Button, id: String, quantity := 0) -> void:
+	var equipped: bool = not id.is_empty() and id == bag.equipped
+	var state := [id, quantity, equipped, Localization.get_language()]
+	if btn.get_meta("binding", []) == state: return
+	btn.set_meta("binding", state)
+	btn.set_meta("id", id)
+	btn.disabled = id.is_empty()
+	btn.mouse_default_cursor_shape = Control.CURSOR_ARROW if btn.disabled else Control.CURSOR_POINTING_HAND
+	btn.get_child(0).texture = null if btn.disabled else Art.item(id)
+	var number := btn.get_child(1) as Label
+	number.text = (str(quantity) if quantity else "")
+	if equipped: number.text = "✓ " + number.text
+	number.visible = not number.text.is_empty()
+	number.add_theme_color_override("font_color", Art.MINT if equipped else Color.WHITE)
+	btn.add_theme_stylebox_override("normal", Art.plate(Art.SLOT, Color(0.6,1.6,2.2) if equipped else Color.WHITE))
+	btn.accessibility_name = "" if btn.disabled else bag.get_item_name(id)
+
+func _activate(btn: Button) -> void:
+	if btn.disabled: return
+	var id: String = btn.get_meta("id")
+	_inspect(btn)
+	var data: Dictionary = bag.ITEMS[id]
+	if data.equipment or data.get("equippable", false):
+		bag.toggle_equipment(id)
+	elif data.get("usable", false):
+		bag.use_item(id)
+	elif data.get("consumable", false):
+		bag.consume_slot(btn.get_index())
+
+func _inspect(btn: Button) -> void:
+	if btn and btn.disabled: return
+	if current_slot and current_slot != btn: current_slot.get_child(2).hide()
+	current_slot = btn
+	if btn: btn.get_child(2).show()
+	if not btn:
+		preview.texture = Art.sprite(Art.COMPASS)
+		item_title.text = Localization.t("inv.title")
 		details.text = Localization.t("inv.hover_hint")
+		action.hide()
 		return
-	details.text = bag.get_item_name(id) + "\n\n" + bag.get_item_description(id)
-	if bag.equipped == id:
-		details.text += Localization.t("inv.status_equipped") if id in ["first_echo", "primordial_wave"] else Localization.t("inv.status_in_hand")
-	elif bag.ITEMS[id].get("consumable", false):
-		details.text += Localization.tf("inv.action_consume", [int(bag.ITEMS[id].get("heal", 0))])
-	elif bag.ITEMS[id].get("equippable", false):
-		details.text += Localization.t("inv.action_equip")
+	var id: String = btn.get_meta("id")
+	var data: Dictionary = bag.ITEMS[id]
+	preview.texture = Art.item(id)
+	item_title.text = bag.get_item_name(id)
+	details.text = bag.get_item_description(id)
+	action.show()
+	action.disabled = false
+	if data.equipment or data.get("equippable", false):
+		action.text = Localization.t("inv.stow" if bag.equipped == id else "inv.equip")
+	elif data.get("consumable", false):
+		action.text = Localization.tf("inv.eat", [int(data.heal)])
+		action.disabled = health_bar.value >= health_bar.max_value
+	else:
+		action.text = Localization.t("inv.ingredient")
+		action.disabled = true
 
 func _on_language_changed(_lang: String) -> void:
 	character_button.text = Localization.t("inv.character_btn")
@@ -245,35 +351,38 @@ func _on_language_changed(_lang: String) -> void:
 		page_title.text = Localization.t("inv.title")
 	refresh()
 
+func _bag_changed() -> void:
+	if panel.visible and inventory_view.visible: refresh()
+
 func refresh() -> void:
-	for grid in [resources, tools_grid]:
-		for child in grid.get_children():
-			grid.remove_child(child)
-			child.queue_free()
-	for i in range(bag.CAPACITY):
+	# Slots are persistent. Rebind their contents without rebuilding the scene tree.
+	for i in bag.CAPACITY:
 		if i < bag.stacks.size():
-			slot(resources, bag.stacks[i].id, bag.stacks[i].quantity, i)
+			_update_slot(resources.get_child(i), bag.stacks[i].id, bag.stacks[i].quantity)
 		else:
-			slot(resources, "", 0, -1)
-	for i in range(6):
-		slot(tools_grid, bag.equipment[i] if i < bag.equipment.size() else "", 0, -1)
-	count.text = Localization.tf("inv.resources_count", [bag.stacks.size(), bag.CAPACITY, bag.gold])
-	details.text = Localization.t("inv.hover_hint")
-	
-	var player := bag.get_tree().get_first_node_in_group("player") as CharacterBody3D
-	if player and health_display:
-		var hp := int(player.health)
-		health_display.text = Localization.tf("inv.health", [hp, int(player.max_health)])
-		if hp < player.max_health * 0.3:
-			health_display.add_theme_color_override("font_color", Color("e06050"))
-		elif hp < player.max_health * 0.7:
-			health_display.add_theme_color_override("font_color", Color("e0b050"))
-		else:
-			health_display.add_theme_color_override("font_color", Color("68c287"))
-	elif health_display:
-		health_display.text = Localization.tf("inv.health", [100, 100])
+			_update_slot(resources.get_child(i), "")
+	for i in 6:
+		_update_slot(tools_grid.get_child(i), bag.equipment[i] if i < bag.equipment.size() else "")
+	count.text = "%s    %d / %d" % [Localization.t("inv.resources").to_upper(), bag.stacks.size(), bag.CAPACITY]
+	balance.text = str(bag.gold)
+	var player = get_tree().get_first_node_in_group("player")
+	var hp := int(player.health) if player else 100
+	var limit := int(player.max_health) if player else 100
+	health_bar.max_value = limit
+	health_bar.value = hp
+	health_display.text = Localization.tf("inv.health", [hp, limit])
+	health_display.add_theme_color_override("font_color", Color("fa8772") if hp < limit * 0.3 else Art.MINT)
+	if not current_slot or current_slot.disabled:
+		if current_slot: current_slot.get_child(2).hide()
+		current_slot = null
+		if not bag.equipment.is_empty():
+			current_slot = tools_grid.get_child(0)
+		elif not bag.stacks.is_empty():
+			current_slot = resources.get_child(0)
+	_inspect(current_slot)
 
 func set_open(value: bool) -> void:
+	inv_btn.visible = not value
 	panel.visible = value
 	shade.visible = value
 	show_inventory()
@@ -285,28 +394,23 @@ func set_prompt(text: String) -> void:
 func notify(text: String) -> void:
 	toast.text = text
 	toast_time = 3.0
+	set_process(true)
 
 func _process(delta: float) -> void:
 	toast_time = maxf(0.0, toast_time - delta)
 	toast.visible = toast_time > 0.0 and not bag.is_open
+	if toast_time <= 0.0: set_process(false)
 
 func make_button(text: String, font_size := 19, height := 50) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.custom_minimum_size.y = height
-	button.add_theme_font_size_override("font_size", font_size)
-	button.add_theme_color_override("font_color", Color("e8e1cc"))
-	button.add_theme_stylebox_override("normal", style(Color("202a28"), Color("45514a")))
-	button.add_theme_stylebox_override("hover", style(Color("35463d"), gold))
-	button.add_theme_stylebox_override("pressed", style(Color("40594b"), gold, 2))
-	button.add_theme_stylebox_override("disabled", style(Color("161d1b"), Color("2a3330")))
-	var focus := style(Color.TRANSPARENT, gold, 2)
-	focus.draw_center = false
-	button.add_theme_stylebox_override("focus", focus)
+	Art.button(button, font_size, height)
 	return button
 
 func show_inventory() -> void:
 	active_page = "inventory"
+	character_button.show()
+	if panel.visible: refresh()
 	inventory_view.show()
 	if character_view: character_view.hide()
 	if progression_view: progression_view.hide()
@@ -315,17 +419,26 @@ func show_inventory() -> void:
 func show_character() -> void:
 	if not bag.is_open: return
 	active_page = "character"
+	character_button.hide()
 	if not character_view:
 		character_view = VBoxContainer.new()
 		character_view.add_theme_constant_override("separation", 18)
 		page_layout.add_child(character_view)
 		character_summary = label("", 22, gold)
+		var crest := Art.picture(Art.sprite(Art.CREST))
+		crest.custom_minimum_size.y = 120
+		character_view.add_child(crest)
+		character_summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		character_view.add_child(character_summary)
 		attributes_button = make_button(Localization.t("inv.attributes_btn"))
 		attributes_button.name = "AttributesButton"
+		attributes_button.custom_minimum_size.x = 400
+		attributes_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		character_view.add_child(attributes_button)
 		attributes_button.pressed.connect(show_attributes)
 		back_to_bag_button = make_button(Localization.t("inv.back_to_bag"))
+		back_to_bag_button.custom_minimum_size.x = 400
+		back_to_bag_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		character_view.add_child(back_to_bag_button)
 		back_to_bag_button.pressed.connect(show_inventory)
 	inventory_view.hide()
@@ -338,6 +451,7 @@ func show_character() -> void:
 func show_attributes() -> void:
 	if not bag.is_open: return
 	active_page = "attributes"
+	character_button.hide()
 	if not progression_view:
 		progression_view = preload("res://scripts/progression_panel.gd").new()
 		page_layout.add_child(progression_view)

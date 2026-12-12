@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, depth_prepass_alpha;
+#include "res://shaders/water_ripples.gdshaderinc"
 
 uniform sampler2D banks : filter_linear, repeat_disable;
 uniform sampler2D terrain_heightmap : filter_linear, repeat_disable;
@@ -183,7 +184,7 @@ void vertex() {
 	float v_true_depth = max(0.0, 0.045 - texture(terrain_heightmap, vh_uv).r);
 	float base_dy = mix(river_dy, ocean_dy, smoothstep(-2.0, 0.5, dist_shore));
 	float overlap_lift = 0.022 * smoothstep(-0.4, 1.4, dist_shore) * smoothstep(0.04, 0.35, v_true_depth);
-	VERTEX.y += base_dy + chop_dy + overlap_lift;
+	VERTEX.y += base_dy + chop_dy + overlap_lift + sample_water_ripple_vertex(world_pos.xz, 0.08);
 }
 
 void fragment() {
@@ -222,7 +223,9 @@ void fragment() {
 	// Exact 0.13 ripple strength in upper estuary -> lively turbulent chop in mouth -> smooth ocean offshore.
 	float mouth_rip = mix(ripple_strength, 0.22 * detail + 0.04, mouth_zone * 0.85 + vortex_energy * 0.25);
 	float local_rip_strength = mix(mouth_rip, 0.045 * detail, smoothstep(14.0, 25.0, dist_shore));
-	NORMAL = normalize(world_to_view * vec3(-dx * local_rip_strength, 1.0, -dz * local_rip_strength));
+	vec4 swim_rip = sample_water_ripple_data(world_pos.xz);
+	float swim_foam = compute_water_ripple_foam(world_pos.xz, swim_rip, TIME);
+	NORMAL = normalize(world_to_view * vec3(-dx * local_rip_strength - swim_rip.x * 0.56, 1.0, -dz * local_rip_strength - swim_rip.y * 0.56));
 
 	// Depth: exact depth_texture in estuary (identical to stream_water.gdshader at z = 88),
 	// smoothly transitioning to baked terrain depth before crossing z = shore(x).
@@ -248,6 +251,7 @@ void fragment() {
 	vec3 boil_tint = vec3(0.10, 0.33, 0.32) * (0.92 + h * 0.16);
 	vec3 water_col = mix(river_albedo, ocean_albedo, sea_blend);
 	water_col = mix(water_col, boil_tint, mouth_zone * 0.42);
+	water_col = water_col * (1.0 + max(swim_rip.z, 0.0) * 0.22 - max(-swim_rip.z, 0.0) * 0.14) + vec3(0.05, 0.14, 0.14) * max(swim_rip.z, 0.0);
 
 	// --- LAYERED REALISTIC FOAM (rich whitewater + swirling eddies hiding the junction) ---
 	// 1) Exact stream_water.gdshader bank edge foam in upper/mid estuary.
@@ -290,7 +294,7 @@ void fragment() {
 	float beach_wash = beach_side * (1.0 - smoothstep(0.0, 2.8, max(0.0, dist_shore))) * smoothstep(0.45, 0.8, beach_wave) * smoothstep(-0.8, 0.1, dist_shore) * 0.42;
 
 	float total_foam = clamp(
-		max(max(river_bank_foam, corner_foam), max(max(bar_foam, vortex_foam), max(streak_foam, beach_wash))),
+		max(max(max(river_bank_foam, corner_foam), max(max(bar_foam, vortex_foam), max(streak_foam, beach_wash))), swim_foam * 0.52),
 		0.0,
 		0.92
 	);

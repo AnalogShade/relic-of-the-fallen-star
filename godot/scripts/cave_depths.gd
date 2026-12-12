@@ -21,6 +21,10 @@ func _ready() -> void:
 	var atmosphere := preload("res://scripts/cave_depths_atmosphere.gd").new()
 	add_child(atmosphere)
 	atmosphere.build(layout)
+	var puddles := preload("res://scripts/cave_puddles.gd").new()
+	add_child(puddles)
+	puddles.setup(self, $Player)
+	preload("res://scripts/cave_crystals.gd").apply(self)
 	var chest := preload("res://scripts/echo_chest.gd").new()
 	chest.name = "EchoChest"
 	chest.position = Vector3(11, -6.97, 35.5)

@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Art = preload("res://scripts/astral_ui.gd")
 const WARES := {"bread": 12, "chicken": 10, "trout": 7, "mushroom": 3, "blueberry": 4, "raspberry": 4, "golden_berry": 5}
 var bag: Node
 var balance: Label
@@ -19,8 +20,8 @@ func _ready() -> void:
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size.x = 560
-	panel.add_theme_stylebox_override("panel", bag.ui.style(bag.ui.ink, bag.ui.gold, 2))
+	panel.custom_minimum_size.x = 680
+	Art.frame(panel, 44, 32)
 	center.add_child(panel)
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 12)
@@ -32,7 +33,7 @@ func _ready() -> void:
 	greeting_label = bag.ui.label(Localization.t("shop.greeting"), 17, Color("e8e1cc"))
 	layout.add_child(greeting_label)
 	for id in WARES:
-		var button := Button.new()
+		var button: Button = bag.ui.make_button("",14,42)
 		button.text = Localization.tf("shop.ware_btn", [bag.get_item_name(str(id)), int(bag.ITEMS[id].get("heal", 0)), WARES[id]])
 		button.custom_minimum_size.y = 42
 		button.pressed.connect(_buy.bind(str(id)))
@@ -40,7 +41,7 @@ func _ready() -> void:
 		buttons.append(button)
 	message = bag.ui.label("", 16, Color("e8e1cc"))
 	layout.add_child(message)
-	close_button = Button.new()
+	close_button = bag.ui.make_button("",16,42)
 	close_button.text = Localization.t("shop.close")
 	close_button.pressed.connect(close_shop)
 	layout.add_child(close_button)

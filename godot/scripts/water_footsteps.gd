@@ -64,6 +64,12 @@ func step(foot: int = -1) -> bool:
 	return true
 
 func emit_at(position: Vector3, intensity: float) -> void:
+	if player != null and player.get("water_ripple_sim") != null:
+		player.water_ripple_sim.add_impulse(
+			position,
+			clampf(0.32 + intensity * 0.16, 0.30, 0.85),
+			-clampf(0.16 + intensity * 0.12, 0.16, 0.48)
+		)
 	var world := get_tree().current_scene
 	if world == null or get_tree().get_nodes_in_group("water_splashes").size() >= 24:
 		return

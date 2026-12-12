@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://shaders/water_ripples.gdshaderinc"
 varying vec3 world_pos;
 float shore_sample(float x){return 151.0+6.0*sin(x*.035)+3.0*sin(x*.079+.8);}
 float shore(float x){
@@ -26,6 +27,7 @@ void vertex(){
     world_pos=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
     float offshore=smoothstep(0.0,22.0,world_pos.z-shore(world_pos.x));
     VERTEX.y+=(sin(world_pos.z*.18+world_pos.x*.045-TIME*.8)*.13+sin(world_pos.x*.31+TIME*.6)*.045)*offshore;
+    VERTEX.y+=sample_water_ripple_vertex(world_pos.xz, 0.09);
 }
 void fragment(){
     float distance_to_shore=world_pos.z-shore(world_pos.x);
@@ -59,8 +61,16 @@ void fragment(){
     // Let outer parallel crests softly meet the river plume rather than cutting off abruptly.
     float mouth_row_damp = 1.0 - mouth * (1.0 - smoothstep(8.0, 18.0, distance_to_shore));
     foam=max(foam,rows*row_envelope*row_variation*mouth_row_damp*.72);
-    ALBEDO=mix(color,vec3(.76,.87,.80),foam*.40);
+    vec4 swim_rip = sample_water_ripple_data(world_pos.xz);
+    float swim_foam = compute_water_ripple_foam(world_pos.xz, swim_rip, TIME);
+    float rip_crest = max(swim_rip.z, 0.0);
+    float rip_trough = max(-swim_rip.z, 0.0);
+    color = color * (1.0 + rip_crest * 0.24 - rip_trough * 0.16) + vec3(0.06, 0.18, 0.18) * rip_crest;
+    float combined_foam = clamp(max(foam * 0.40, swim_foam * 0.52), 0.0, 0.85);
+    ALBEDO=mix(color,vec3(.78,.89,.86),combined_foam);
     float plume_chop = sin(world_pos.x * 1.9 + world_pos.z * 1.4 - TIME * 1.8) * cos(world_pos.z * 2.1 + TIME * 1.3);
-    NORMAL=normalize(NORMAL+vec3((ripple*.016 + plume_chop * mouth_plume * .045),0.0,(cos(world_pos.z*.6+TIME)*.012 + plume_chop * mouth_plume * .035))*detail);
-    METALLIC=.12; ROUGHNESS=.26; SPECULAR=.5;
+    vec3 swim_n_view = mat3(VIEW_MATRIX) * vec3(-swim_rip.x * 0.62, 0.0, -swim_rip.y * 0.62);
+    NORMAL=normalize(NORMAL+vec3((ripple*.016 + plume_chop * mouth_plume * .045),0.0,(cos(world_pos.z*.6+TIME)*.012 + plume_chop * mouth_plume * .035))*detail + swim_n_view);
+    float rip_gloss = clamp(length(swim_rip.xy) * 0.55, 0.0, 0.14);
+    METALLIC=.12; ROUGHNESS=clamp(mix(.26 - rip_gloss, .36, swim_foam * 0.5), .08, .42); SPECULAR=.62;
 }

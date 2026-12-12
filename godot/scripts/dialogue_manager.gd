@@ -8,6 +8,9 @@ signal dialogue_page_changed(page_idx: int, total_pages: int)
 signal dialogue_finished(speaker: String)
 
 var is_open := false
+const Notice = preload("res://scripts/astral_notice.gd")
+var notice: Notice
+var notice_prefix := ""
 var previous_mouse := Input.MOUSE_MODE_CAPTURED
 
 var current_speaker := ""
@@ -48,7 +51,9 @@ func _ready() -> void:
 func _on_language_changed(_lang: String) -> void:
 	if prev_btn:
 		prev_btn.text = Localization.t("dlg.prev")
-	if is_open:
+	if not notice_prefix.is_empty():
+		_refresh_notice()
+	elif is_open:
 		_update_page()
 	else:
 		if speaker_label: speaker_label.text = Localization.t("dlg.default_speaker")
@@ -204,9 +209,32 @@ func _make_btn(btn_text: String, min_w := 120) -> Button:
 		box.content_margin_bottom = 7
 	return btn
 
+func show_notice(prefix: String) -> void:
+	if not notice:
+		notice = Notice.new(true)
+		notice.primary.pressed.connect(hide_dialogue)
+		add_child(notice)
+	_clear_choices()
+	notice_prefix = prefix
+	current_page_idx = 0
+	current_callback = Callable()
+	_refresh_notice()
+	_open_dialogue()
+
+func _refresh_notice() -> void:
+	current_speaker = Localization.t(notice_prefix + "_speaker")
+	current_title = Localization.t(notice_prefix + "_title")
+	current_pages = [Localization.t(notice_prefix + "_text")]
+	notice.caption.text = current_speaker.to_upper()
+	notice.heading.text = current_title
+	notice.narration.text = Localization.t(notice_prefix + "_intro")
+	notice.message.text = current_pages[0]
+	notice.primary.text = Localization.t(notice_prefix + "_close")
+
 func show_dialogue(speaker: String, title: String, pages: Array[String], on_finished: Callable = Callable()) -> void:
 	if pages.is_empty():
 		return
+	notice_prefix = ""
 	_clear_choices()
 	current_speaker = speaker
 	current_title = title
@@ -216,16 +244,22 @@ func show_dialogue(speaker: String, title: String, pages: Array[String], on_fini
 	
 	speaker_label.text = speaker.to_upper()
 	title_label.text = title
-	
+	_open_dialogue()
+
+func _open_dialogue() -> void:
 	if not is_open:
 		previous_mouse = Input.mouse_mode
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	is_open = true
 	
 	shade.visible = true
-	panel.visible = true
-	_update_page()
-	dialogue_started.emit(speaker)
+	panel.visible = notice_prefix.is_empty()
+	if notice: notice.visible = not panel.visible
+	if panel.visible:
+		_update_page()
+	else:
+		dialogue_page_changed.emit(0, 1)
+	dialogue_started.emit(current_speaker)
 
 func _clear_choices() -> void:
 	current_choices.clear()
@@ -293,6 +327,8 @@ func _on_next_pressed() -> void:
 		hide_dialogue()
 
 func hide_dialogue() -> void:
+	notice_prefix = ""
+	if notice: notice.hide()
 	if not is_open:
 		shade.visible = false
 		panel.visible = false

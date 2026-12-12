@@ -17,7 +17,7 @@ const MOUTH_REST := Vector3(0, 6.5, 10.15)
 @export var walk_speed := 0.45 * MODEL_SCALE
 @export var maximum_excursion := 20.0
 var health := 320.0
-var enemy_name := "Dévoreur du lac"
+var enemy_name := "DÃ©voreur du lac"
 var combat: Node # Player fireballs use this property to pass the damage type.
 var state := "dormant"
 var state_time := 0.0
@@ -36,6 +36,16 @@ var shot_target := Vector3.ZERO
 var shot_locked := false
 var shot_released := false
 var splash_phase := 0
+const BREACH_TIME := 1.25
+var breach_sound := AudioStreamPlayer.new()
+var breach_material: ShaderMaterial
+var breach_wave := Vector4.ZERO # Fixed world XZ, radius, strength.
+# Lake_Walk: each hand dips just before the opposite foot plants.
+const WALK_CONTACTS := [&"hand.L", &"foot.R", &"hand.R", &"foot.L"]
+var walk_waves := PackedVector4Array()
+var waist_waves := PackedVector4Array([Vector4.ZERO, Vector4.ZERO])
+var pelvis_index := -1
+var walk_contact := 0
 var ripple_timer := 0.0
 var contact_timer := 0.0
 var clips := {}
@@ -50,6 +60,12 @@ var carapace: AnimatableBody3D
 var water_lookup: RefCounted
 
 func _ready() -> void:
+	walk_waves.resize(WALK_CONTACTS.size())
+	breach_sound.name = "LakeBreach"
+	breach_sound.stream = preload("res://assets/audio/sfx/environment/lake_breach.wav")
+	breach_sound.bus = "SFX"
+	breach_sound.volume_db = -3.0
+	add_child(breach_sound)
 	add_to_group("enemies")
 	add_to_group("lake_monster")
 	collision_layer = 0
@@ -71,7 +87,7 @@ func _ready() -> void:
 	body_collision.shape = body_shape
 	body_collision.position = Vector3(0, 3, 0)
 	add_child(body_collision)
-	# Keep the original broad blocking volume for Naël and his projectiles.
+	# Keep the original broad blocking volume for NaÃ«l and his projectiles.
 	# It never sweeps against terrain; only the support capsule performs that work.
 	carapace = AnimatableBody3D.new()
 	carapace.name = "Carapace"
@@ -133,6 +149,7 @@ func _attach_model(scene: PackedScene) -> void:
 	for key in ["Emerge", "Spit"]:
 		animator.get_animation(clips[key]).loop_mode = Animation.LOOP_NONE
 	head_index = skeleton.find_bone("head")
+	pelvis_index = skeleton.find_bone("pelvis")
 	assert(head_index >= 0)
 	rest_head = skeleton.get_bone_global_rest(head_index)
 
@@ -161,6 +178,7 @@ func _exit_tree() -> void:
 		_take_model_request()
 
 func _play(key: String, blend := 0.12) -> void:
+	if key == "Walk": walk_contact = 0
 	animator.play(clips[key], blend)
 	animator.advance(0)
 
@@ -180,6 +198,10 @@ func _physics_process(delta: float) -> void:
 		player = get_tree().get_first_node_in_group("player") as CharacterBody3D
 	if not is_instance_valid(player): return
 	var bag := get_node_or_null("/root/Inventory")
+	if breach_sound.playing:
+		breach_sound.stream_paused = bag != null and bag.is_open
+	if breach_material and not (bag and bag.is_open):
+		_update_lake_waves(delta)
 	if state == "dormant":
 		var distance := _flat_distance(player.global_position, home_position)
 		if stream_model:
@@ -210,7 +232,10 @@ func _physics_process(delta: float) -> void:
 	else:
 		if state != "attack" or state_time < 1.65: _face(player.global_position, delta)
 		if state == "emerging":
-			if state_time > 1.25 and splash_phase == 0:
+			if state_time > BREACH_TIME and splash_phase == 0:
+				if _has_lake_material():
+					breach_wave = Vector4(global_position.x, global_position.z, 2.8, 1.0)
+					breach_material.set_shader_parameter("breach_wave", breach_wave)
 				_splash(global_position, true)
 				splash_phase = 1
 			if state_time > 2.5 and splash_phase == 1:
@@ -236,7 +261,7 @@ func _physics_process(delta: float) -> void:
 				else: _enter_idle()
 	_sync_mouth()
 	ripple_timer -= delta
-	if ripple_timer <= 0.0 and state != "emerging":
+	if ripple_timer <= 0.0 and state not in ["emerging", "walking", "returning"]:
 		ripple_timer = 1.4
 		_splash(global_position + pivot.basis * Vector3(3, 0, 2), false)
 		_splash(global_position + pivot.basis * Vector3(-3, 0, 2), false)
@@ -245,6 +270,68 @@ func _physics_process(delta: float) -> void:
 		contact_timer = 1.5
 		player.take_damage(projectile_damage, global_position)
 	_update_label()
+
+func _has_lake_material() -> bool:
+	if not breach_material:
+		var lake := get_node_or_null("../Sectors/OasisDuNord/Water_Oasis_Reservoir") as MeshInstance3D
+		if lake:
+			breach_material = lake.material_override as ShaderMaterial
+	return breach_material != null
+
+func _update_lake_waves(delta: float) -> void:
+	var waist_changed := false
+	for i in waist_waves.size():
+		var swell := waist_waves[i]
+		if swell.w <= 0.0: continue
+		swell.z += delta * 2.75
+		swell.w = 0.67 * (1.0 - smoothstep(4.5, 12.0, swell.z))
+		waist_waves[i] = swell
+		waist_changed = true
+	if waist_changed:
+		breach_material.set_shader_parameter("waist_waves", waist_waves)
+	if breach_wave.w > 0.0:
+		breach_wave.z += delta * 5.8
+		breach_wave.w = 1.0 - smoothstep(6.0, 30.0, breach_wave.z)
+		breach_material.set_shader_parameter("breach_wave", breach_wave)
+	var changed := false
+	for i in walk_waves.size():
+		var wave := walk_waves[i]
+		if wave.w <= 0.0: continue
+		wave.z += delta * 2.25
+		wave.w = 0.53 * (1.0 - smoothstep(1.1, 7.0, wave.z))
+		walk_waves[i] = wave
+		changed = true
+	if changed:
+		breach_material.set_shader_parameter("walk_waves", walk_waves)
+
+func _waist_swell() -> void:
+	# Release a new ring as the previous one clears the shell.
+	if pelvis_index < 0 or (waist_waves[0].w > 0.0 and waist_waves[0].z < 8.0): return
+	var center := skeleton.to_global(skeleton.get_bone_global_pose(pelvis_index).origin)
+	if not is_finite(_water_height(center)) or not _has_lake_material(): return
+	waist_waves[1] = waist_waves[0]
+	waist_waves[0] = Vector4(center.x, center.z, 3.2, 0.67)
+	breach_material.set_shader_parameter("waist_waves", waist_waves)
+
+func _walk_splash() -> void:
+	if animator.current_animation != clips.Walk: return
+	# Four contacts per loop, starting just before the first quarter.
+	var phase := animator.current_animation_position / animator.current_animation_length
+	var beat := floori(phase * WALK_CONTACTS.size() + 0.16) % WALK_CONTACTS.size()
+	if beat == walk_contact: return
+	walk_contact = beat
+	var slot := posmod(beat - 1, WALK_CONTACTS.size())
+	var bone := skeleton.find_bone(WALK_CONTACTS[slot])
+	if bone < 0: return
+	var point := skeleton.to_global(skeleton.get_bone_global_pose(bone).origin)
+	# The submerged feet push water out past the edge of the shell.
+	if slot == 1 or slot == 3:
+		point += pivot.global_basis.x * (-1.45 if slot == 1 else 1.45)
+	if not is_finite(_water_height(point)): return
+	if _has_lake_material():
+		walk_waves[slot] = Vector4(point.x, point.z, 0.45, 0.53)
+		breach_material.set_shader_parameter("walk_waves", walk_waves)
+	_splash(point, false, true)
 
 func _walk_towards(point: Vector3, delta: float) -> void:
 	var direction := point - global_position
@@ -256,6 +343,10 @@ func _walk_towards(point: Vector3, delta: float) -> void:
 	velocity.z = forward.z * walk_speed * aligned
 	velocity.y = -0.5 if is_on_floor() else velocity.y - 20.0 * delta
 	move_and_slide()
+	var travel := get_position_delta()
+	if Vector2(travel.x, travel.z).length() > delta * 0.02:
+		_waist_swell()
+	_walk_splash()
 	var surface := _water_height(global_position)
 	var offset := surface - 3.0 - global_position.y if is_finite(surface) else 0.0
 	immersion = move_toward(immersion, offset, delta * 0.65)
@@ -289,6 +380,7 @@ func _begin_emerge() -> void:
 	if not ground.is_empty(): global_position.y = ground.position.y + 0.04
 	home_position = global_position
 	state = "emerging"
+	breach_sound.play()
 	state_time = 0
 	splash_phase = 0
 	immersion = water_y - 3.0 - global_position.y
@@ -340,6 +432,8 @@ func _clear_shots() -> void:
 	for projectile in get_tree().get_nodes_in_group("lake_monster_projectiles"): projectile.queue_free()
 
 func _begin_return() -> void:
+	if state == "emerging" and splash_phase == 0:
+		breach_sound.stop()
 	state = "returning"
 	state_time = 0
 	_clear_shots()
@@ -382,12 +476,13 @@ func reset_encounter() -> void:
 	var bag := get_node_or_null("/root/Inventory")
 	if bag: bag.collected.erase(DEFEATED_FLAG)
 
-func _splash(point: Vector3, large: bool) -> void:
+func _splash(point: Vector3, large: bool, walking := false) -> void:
 	if get_tree().get_nodes_in_group("water_splashes").size() >= 24 or player.water_surface == null: return
 	var surface := _water_height(point)
 	if not is_finite(surface): return
 	var effect := Splash.new()
 	effect.large = large
+	if walking: effect.spray_scale = 1.85
 	effect.add_to_group("water_splashes")
 	effect.position = get_parent().to_local(Vector3(point.x, surface + 0.04, point.z))
 	get_parent().add_child(effect)

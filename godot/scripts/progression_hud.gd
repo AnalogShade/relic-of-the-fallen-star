@@ -4,6 +4,7 @@ var summary: Label
 var bar: ProgressBar
 var notice: Label
 var notice_time := 0.0
+var banner: Control
 
 func _ready() -> void:
 	layer = 15
@@ -55,8 +56,15 @@ func refresh() -> void:
 		summary.text += Localization.tf("prog.hud_points", [Progression.points, pt_word])
 
 func _on_experience(amount: int, levels: int) -> void:
+	# CabinTravel keeps the outdoor player alive while an interior is active.
+	if not is_inside_tree(): return
 	notice.text = Localization.tf("prog.xp_gain", [amount])
-	if levels > 0: notice.text += Localization.tf("prog.level_up", [Progression.level, levels * Progression.POINTS_PER_LEVEL])
+	if levels > 0:
+		notice.text += Localization.tf("prog.level_up", [Progression.level, levels * Progression.POINTS_PER_LEVEL])
+		if not is_instance_valid(banner):
+			banner = preload("res://scripts/level_up_banner.gd").new()
+			add_child(banner)
+		banner.announce(levels)
 	notice_time = 5.0
 
 func _process(delta: float) -> void:

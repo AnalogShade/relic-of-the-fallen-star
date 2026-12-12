@@ -22,12 +22,14 @@ func _ready() -> void:
 		row.add_child(label)
 		rows[key] = label
 		var button: Button = ui.make_button("+1", 18, 48)
-		button.custom_minimum_size.x = 64
+		button.custom_minimum_size.x = 156
 		button.accessibility_name = Localization.tf("prog.increase_attr", [Localization.t("prog.attr." + key)])
 		button.pressed.connect(func(): Progression.spend_point(key))
 		row.add_child(button)
 		buttons[key] = button
 	back_button = ui.make_button(Localization.t("prog.back_character"))
+	back_button.custom_minimum_size.x = 450
+	back_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	add_child(back_button)
 	back_button.pressed.connect(func(): back_requested.emit())
 	Progression.changed.connect(refresh)

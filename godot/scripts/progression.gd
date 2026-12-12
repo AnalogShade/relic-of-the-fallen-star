@@ -5,6 +5,10 @@ signal experience_gained(amount: int, levels: int)
 
 const POINTS_PER_LEVEL := 2
 const ATTRIBUTES := ["strength", "vitality", "speed", "magic"]
+const BASE_EXPERIENCE := 200.0
+const EXPERIENCE_GROWTH := 1.55
+const EXPERIENCE_STEP := 50.0
+const MAX_EXPERIENCE_REQUIRED := 1000000000
 var level := 1
 var experience := 0
 var points := 0
@@ -12,7 +16,10 @@ var attributes := {"strength": 0, "vitality": 0, "speed": 0, "magic": 0}
 
 func experience_required(at_level: int = -1) -> int:
 	if at_level < 1: at_level = level
-	return 100 + 50 * (at_level - 1)
+	var raw := BASE_EXPERIENCE * pow(EXPERIENCE_GROWTH, mini(at_level - 1, 40))
+	if raw >= float(MAX_EXPERIENCE_REQUIRED):
+		return MAX_EXPERIENCE_REQUIRED
+	return int(round(raw / EXPERIENCE_STEP)) * int(EXPERIENCE_STEP)
 
 func add_experience(amount: int) -> void:
 	if amount <= 0: return

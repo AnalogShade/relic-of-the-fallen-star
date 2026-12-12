@@ -3,44 +3,42 @@ extends Node3D
 @export var returning := false
 @export var reach := 2.5
 var was_near := false
-var dialog: ConfirmationDialog
+const Notice = preload("res://scripts/astral_notice.gd")
+var dialog: Notice
 var actor: CharacterBody3D
 var previous_mode: Node.ProcessMode
 var previous_mouse: Input.MouseMode
 
 func _ready() -> void:
 	add_to_group("interactable")
-	dialog = ConfirmationDialog.new()
+	var overlay := CanvasLayer.new()
+	overlay.layer = 86
+	add_child(overlay)
+	dialog = Notice.new()
+	dialog.hide()
+	overlay.add_child(dialog)
+	dialog.draw.connect(func(): dialog.draw_rect(Rect2(Vector2.ZERO, dialog.size), Color("06080c99")))
+	dialog.primary.pressed.connect(_confirm)
+	dialog.cancel.pressed.connect(_cancel)
 	_refresh_dialog_texts()
-	dialog.min_size = Vector2i(460, 160)
-	var ui: CanvasLayer = get_node("/root/Inventory").ui
-	dialog.add_theme_stylebox_override("panel", ui.style(Color("172321"), ui.gold, 2))
-	dialog.add_theme_color_override("title_color", ui.gold)
-	dialog.get_label().add_theme_color_override("font_color", Color("e8e1cc"))
-	for button in [dialog.get_ok_button(), dialog.get_cancel_button()]:
-		button.custom_minimum_size = Vector2(150, 42)
-		button.add_theme_stylebox_override("normal", ui.style(Color("202e29"), Color("536052")))
-		button.add_theme_stylebox_override("hover", ui.style(Color("35463d"), ui.gold))
-		button.add_theme_stylebox_override("focus", ui.style(Color("35463d"), ui.gold, 2))
-		button.add_theme_color_override("font_color", Color("e8e1cc"))
-	dialog.confirmed.connect(_confirm)
-	dialog.canceled.connect(_cancel)
-	add_child(dialog)
+	# CabinTravel parks and restores the same room. Keep the connection until
+	# Godot frees the portal, since _ready won't run again on return.
 	Localization.language_changed.connect(_on_language_changed)
-
-func _exit_tree() -> void:
-	if is_instance_valid(Localization) and Localization.language_changed.is_connected(_on_language_changed):
-		Localization.language_changed.disconnect(_on_language_changed)
 
 func _on_language_changed(_lang: String) -> void:
 	_refresh_dialog_texts()
 
 func _refresh_dialog_texts() -> void:
 	if not is_instance_valid(dialog): return
-	dialog.title = Localization.t("world.depths_dialog_title")
-	dialog.dialog_text = Localization.t("world.depths_dialog_return") if returning else Localization.t("world.depths_dialog_enter")
-	dialog.ok_button_text = Localization.t("world.depths_ok_return") if returning else Localization.t("world.depths_ok_enter")
-	dialog.cancel_button_text = Localization.t("world.depths_cancel")
+	dialog.heading.text = Localization.t("world.depths_dialog_title")
+	dialog.message.text = Localization.t("world.depths_dialog_return" if returning else "world.depths_dialog_enter")
+	dialog.primary.text = Localization.t("world.depths_ok_return" if returning else "world.depths_ok_enter")
+	dialog.cancel.text = Localization.t("world.depths_cancel")
+
+func _unhandled_input(event: InputEvent) -> void:
+	if dialog.visible and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_cancel()
 
 func _near() -> bool:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
@@ -60,6 +58,8 @@ func can_interact() -> bool:
 
 func interact() -> void:
 	if not can_interact(): return
+	# A manual interaction may arrive before the first proximity check.
+	was_near = true
 	actor = get_tree().get_first_node_in_group("player") as CharacterBody3D
 	previous_mode = actor.process_mode
 	previous_mouse = Input.mouse_mode
@@ -69,8 +69,8 @@ func interact() -> void:
 	travel.busy = true
 	travel.confirmation_open = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	dialog.popup_centered()
-	dialog.get_ok_button().grab_focus()
+	dialog.show()
+	dialog.primary.grab_focus()
 
 func _release() -> void:
 	dialog.hide()

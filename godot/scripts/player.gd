@@ -27,6 +27,7 @@ var water_jump_active := false
 var water_height := -INF
 var water_surface: Node
 var water_footsteps: Node
+var water_ripple_sim: Node
 var jumped_this_air := false
 var air_jump_used := false
 var health := 100.0
@@ -157,6 +158,7 @@ func _prepare_fireball() -> void:
 func _ready() -> void:
 	add_child(preload("res://scripts/progression_hud.gd").new())
 	Progression.changed.connect(_on_progression_changed)
+	Progression.experience_gained.connect(_on_experience_gained)
 	add_child(stuck_recovery)
 	dodge = preload("res://scripts/nael_dodge.gd").new()
 	dodge.name = "Dodge"
@@ -217,6 +219,9 @@ func _ready() -> void:
 	water_footsteps = preload("res://scripts/water_footsteps.gd").new()
 	water_footsteps.name = "WaterFootsteps"
 	add_child(water_footsteps)
+	water_ripple_sim = preload("res://scripts/water_ripple_sim.gd").new()
+	water_ripple_sim.name = "WaterRippleSim"
+	add_child(water_ripple_sim)
 	arm.add_excluded_object(get_rid())
 	Localization.language_changed.connect(_on_language_changed)
 	if DisplayServer.get_name() != "headless":
@@ -558,6 +563,8 @@ func respawn() -> void:
 		dive_kick.cooldown = 0.0
 	if water_footsteps:
 		water_footsteps.reset()
+	if water_ripple_sim:
+		water_ripple_sim.reset()
 	rest_controller.cancel()
 	cancel_claw()
 	health = max_health
@@ -1246,6 +1253,20 @@ func axe_aim_point(camera: Camera3D, release: Vector3, direction: Vector3) -> Ve
 		aim = center
 	return aim
 
+
+func _on_experience_gained(_amount: int, levels: int) -> void:
+	if levels <= 0 or health <= 0.0 or not is_inside_tree(): return
+	if health < max_health:
+		heal(max_health * 0.5 * levels)
+	# A kill from the wave can itself grant a level. Keep the healing and
+	# notification, but don't stack damage, camera motion or sounds.
+	var burst := get_node_or_null("LevelUpBurst")
+	if burst:
+		burst.replay()
+	else:
+		burst = preload("res://scripts/level_up_burst.gd").new()
+		burst.name = "LevelUpBurst"
+		add_child(burst)
 
 func _on_progression_changed() -> void:
 	health = minf(health, max_health)

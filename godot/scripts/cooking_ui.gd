@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Art = preload("res://scripts/astral_ui.gd")
 var bag: Node
 var cauldron: Node3D
 var recipes: VBoxContainer
@@ -18,7 +19,7 @@ func _ready() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size.x = 640
-	panel.add_theme_stylebox_override("panel", bag.ui.style(bag.ui.ink, bag.ui.gold, 2))
+	Art.frame(panel, 44, 32)
 	center.add_child(panel)
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 16)
@@ -35,7 +36,7 @@ func _ready() -> void:
 	scroll.add_child(recipes)
 	status = bag.ui.label("", 16, Color("e8e1cc"))
 	layout.add_child(status)
-	close_btn = Button.new()
+	close_btn = bag.ui.make_button("",16,42)
 	close_btn.text = Localization.t("cook.close")
 	close_btn.custom_minimum_size.y = 42
 	close_btn.pressed.connect(func(): bag.set_open(false))
@@ -75,7 +76,7 @@ func refresh() -> void:
 			var color := Color("90c79a") if have >= needed else Color("eea08a")
 			var missing_tag := Localization.t("cook.missing_tag") if have < needed else ""
 			recipes.add_child(bag.ui.label(Localization.tf("cook.ingredient_line", [bag.get_ingredient_label(str(recipe_id), idx), needed, have, missing_tag]), 17, color))
-		var cook := Button.new()
+		var cook: Button = bag.ui.make_button("",16,46)
 		cook.text = bag.get_recipe_verb(str(recipe_id)) if bag.can_craft(recipe_id) else Localization.t("cook.missing_btn")
 		cook.disabled = not bag.can_craft(recipe_id)
 		cook.custom_minimum_size.y = 46

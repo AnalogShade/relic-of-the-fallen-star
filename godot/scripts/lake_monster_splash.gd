@@ -5,6 +5,7 @@ const CARD_SHADER = preload("res://shaders/lake_splash_billboard.gdshader")
 const RING_SHADER = preload("res://shaders/water_step_ring.gdshader")
 static var card_mesh: QuadMesh
 var large := true
+var spray_scale := 1.0
 var elapsed := 0.0
 var duration := 2.3
 var sheets: MultiMeshInstance3D
@@ -26,10 +27,10 @@ func _ready() -> void:
 	instances.instance_count = 12 if large else 4
 	for i in range(instances.instance_count):
 		var angle := i * TAU / instances.instance_count + randf_range(-0.15, 0.15)
-		var radius := randf_range(5.8, 7.0) if large else randf_range(0.05, 0.65)
+		var radius := randf_range(5.8, 7.0) if large else randf_range(0.05, 0.65) * spray_scale
 		var width := randf_range(3.5, 5.0) if large else randf_range(0.65, 1.15)
 		var height := randf_range(3.5, 5.5) if large else randf_range(0.65, 1.1)
-		var transform := Transform3D(Basis.IDENTITY.scaled(Vector3(width, height, 1)), Vector3(cos(angle) * radius, 0, sin(angle) * radius))
+		var transform := Transform3D(Basis.IDENTITY.scaled(Vector3(width * spray_scale, height * spray_scale, 1)), Vector3(cos(angle) * radius, 0, sin(angle) * radius))
 		instances.set_instance_transform(i, transform)
 		instances.set_instance_custom_data(i, Color(randf(), randf(), randf_range(0.65, 0.95), 1))
 	sheets.multimesh = instances

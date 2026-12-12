@@ -1,4 +1,5 @@
 extends Node
+const Art = preload("res://scripts/astral_ui.gd")
 ## Système central de gestion des quêtes et Journal de bord [ J ] pour Relic of the Fallen Star.
 ## Gère l'état narratif, la progression des objectifs, les notifications HUD et la persistance.
 
@@ -142,17 +143,13 @@ func _build_ui() -> void:
 	hud_btn.name = "HUDJournalButton"
 	hud_btn.text = Localization.t("quest.hud_journal")
 	hud_btn.focus_mode = Control.FOCUS_NONE
-	hud_btn.custom_minimum_size = Vector2(110, 32)
-	hud_btn.add_theme_font_size_override("font_size", 14)
-	hud_btn.add_theme_color_override("font_color", SUB_GOLD)
-	hud_btn.add_theme_color_override("font_hover_color", Color.WHITE)
-	hud_btn.add_theme_stylebox_override("normal", _style(Color("1a2422", 0.75), BORDER_COLOR, 1, 4))
-	hud_btn.add_theme_stylebox_override("hover", _style(Color("253531", 0.9), GOLD, 1, 4))
-	hud_btn.add_theme_stylebox_override("pressed", _style(Color("304840", 0.95), GOLD, 2, 4))
+	Art.button(hud_btn, 13, 32, 150)
+	var bag_panel: Control = get_node("/root/Inventory").ui.panel
+	bag_panel.visibility_changed.connect(func(): hud_btn.visible = not bag_panel.visible)
 	ui_layer.add_child(hud_btn)
 	
 	hud_btn.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	hud_btn.offset_left = -155
+	hud_btn.offset_left = -185
 	hud_btn.offset_top = -65
 	hud_btn.offset_right = -35
 	hud_btn.offset_bottom = -33
@@ -174,7 +171,7 @@ func _build_ui() -> void:
 	# Particules d'étincelles dorées
 	sparkle_particles = CPUParticles2D.new()
 	sparkle_particles.name = "SparkleParticles"
-	sparkle_particles.position = Vector2(55, 16)
+	sparkle_particles.position = Vector2(75, 16)
 	sparkle_particles.emitting = false
 	sparkle_particles.amount = 14
 	sparkle_particles.lifetime = 0.85
@@ -207,7 +204,7 @@ func _build_ui() -> void:
 	sparkle_icon_right.text = "✦"
 	sparkle_icon_right.add_theme_font_size_override("font_size", 13)
 	sparkle_icon_right.add_theme_color_override("font_color", Color("ffd700"))
-	sparkle_icon_right.position = Vector2(108, -6)
+	sparkle_icon_right.position = Vector2(142, -6)
 	sparkle_icon_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sparkle_icon_right.visible = false
 	hud_btn.add_child(sparkle_icon_right)
@@ -223,13 +220,13 @@ func _build_ui() -> void:
 	# Panneau Modal du Journal (GARANTI INVISIBLE AU DÉMARRAGE)
 	journal_panel = PanelContainer.new()
 	journal_panel.name = "JournalPanel"
-	journal_panel.add_theme_stylebox_override("panel", _style(INK, GOLD, 2, 8))
+	Art.frame(journal_panel, 46, 32)
 	journal_panel.visible = false
 	ui_layer.add_child(journal_panel)
 	
 	journal_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	journal_panel.offset_left = -380
-	journal_panel.offset_right = 380
+	journal_panel.offset_left = -440
+	journal_panel.offset_right = 440
 	journal_panel.offset_top = -260
 	journal_panel.offset_bottom = 260
 	
@@ -254,6 +251,7 @@ func _build_ui() -> void:
 	app_title_lbl.add_theme_color_override("font_shadow_color", Color.BLACK)
 	app_title_lbl.add_theme_constant_override("shadow_offset_x", 1)
 	app_title_lbl.add_theme_constant_override("shadow_offset_y", 1)
+	Art.heading(app_title_lbl)
 	header_titles.add_child(app_title_lbl)
 	
 	app_sub_lbl = Label.new()
@@ -265,19 +263,19 @@ func _build_ui() -> void:
 	journal_close_btn = Button.new()
 	journal_close_btn.text = Localization.t("quest.close")
 	journal_close_btn.focus_mode = Control.FOCUS_NONE
-	journal_close_btn.custom_minimum_size = Vector2(100, 34)
-	journal_close_btn.add_theme_font_size_override("font_size", 13)
-	journal_close_btn.add_theme_color_override("font_color", PARCHMENT)
-	journal_close_btn.add_theme_color_override("font_hover_color", GOLD)
-	journal_close_btn.add_theme_stylebox_override("normal", _style(Color("1e2926"), BORDER_COLOR, 1, 4))
-	journal_close_btn.add_theme_stylebox_override("hover", _style(Color("2a3a35"), GOLD, 1, 4))
-	journal_close_btn.add_theme_stylebox_override("pressed", _style(Color("3b4e46"), GOLD, 2, 4))
+	Art.button(journal_close_btn, 14, 36, 196)
+	journal_close_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	journal_close_btn.pressed.connect(func(): set_journal_open(false))
 	header.add_child(journal_close_btn)
 	
 	main_vbox.add_child(HSeparator.new())
 	quest_picker = OptionButton.new()
 	quest_picker.focus_mode = Control.FOCUS_NONE
+	Art.button(quest_picker, 15, 40)
+	quest_picker.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	quest_picker.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	quest_picker.custom_minimum_size.x = 568
+	quest_picker.add_theme_constant_override("arrow_margin", 65)
 	main_vbox.add_child(quest_picker)
 	quest_picker.item_selected.connect(func(index: int):
 		active_quest_id = str(quest_picker.get_item_metadata(index))
@@ -305,17 +303,25 @@ func _build_ui() -> void:
 	journal_title_lbl.add_theme_font_size_override("font_size", 19)
 	journal_title_lbl.add_theme_color_override("font_color", GOLD)
 	journal_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Art.heading(journal_title_lbl)
+	journal_title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	q_header.add_child(journal_title_lbl)
 	
 	journal_status_badge = Label.new()
 	journal_status_badge.text = ""
 	journal_status_badge.add_theme_font_size_override("font_size", 12)
+	journal_status_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	journal_status_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	journal_status_badge.add_theme_font_override("font", Art.FONT)
+	journal_status_badge.custom_minimum_size = Vector2(184, 32)
+	journal_status_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	q_header.add_child(journal_status_badge)
 	
 	journal_meta_lbl = Label.new()
 	journal_meta_lbl.text = ""
 	journal_meta_lbl.add_theme_font_size_override("font_size", 13)
 	journal_meta_lbl.add_theme_color_override("font_color", SUB_GOLD)
+	journal_meta_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content_vbox.add_child(journal_meta_lbl)
 	
 	# Récit de la quête
@@ -335,6 +341,7 @@ func _build_ui() -> void:
 	obj_title_lbl.text = Localization.t("quest.objectives_header")
 	obj_title_lbl.add_theme_font_size_override("font_size", 15)
 	obj_title_lbl.add_theme_color_override("font_color", GOLD)
+	Art.heading(obj_title_lbl)
 	content_vbox.add_child(obj_title_lbl)
 	
 	journal_objectives_box = VBoxContainer.new()
@@ -530,6 +537,7 @@ func refresh_journal_ui() -> void:
 		child.queue_free()
 		
 	var q := get_active_quest()
+	journal_status_badge.visible = not q.is_empty() and q.state != QuestState.NOT_STARTED
 	if q.is_empty() or q.state == QuestState.NOT_STARTED:
 		journal_title_lbl.text = Localization.t("quest.none_in_progress")
 		journal_status_badge.text = ""
@@ -551,12 +559,12 @@ func refresh_journal_ui() -> void:
 	
 	if q.state == QuestState.COMPLETED:
 		journal_status_badge.text = Localization.t("quest.badge_completed")
-		journal_status_badge.add_theme_color_override("font_color", INK)
-		journal_status_badge.add_theme_stylebox_override("normal", _style(SUCCESS_GREEN, Color.TRANSPARENT, 0, 4))
+		journal_status_badge.add_theme_color_override("font_color", Art.GOLD)
+		journal_status_badge.add_theme_stylebox_override("normal", Art.plate(Art.LIT))
 	elif q.state == QuestState.IN_PROGRESS:
 		journal_status_badge.text = Localization.t("quest.badge_in_progress")
-		journal_status_badge.add_theme_color_override("font_color", INK)
-		journal_status_badge.add_theme_stylebox_override("normal", _style(GOLD, Color.TRANSPARENT, 0, 4))
+		journal_status_badge.add_theme_color_override("font_color", Art.GOLD)
+		journal_status_badge.add_theme_stylebox_override("normal", Art.plate(Art.REST))
 	else:
 		journal_status_badge.text = ""
 		
@@ -569,6 +577,7 @@ func refresh_journal_ui() -> void:
 		icon.add_theme_font_size_override("font_size", 15)
 		var text := Label.new()
 		text.text = obj.text
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		text.add_theme_font_size_override("font_size", 14)
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		

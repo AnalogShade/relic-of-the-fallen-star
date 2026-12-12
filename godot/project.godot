@@ -126,3 +126,14 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 anti_aliasing/quality/msaa_3d=3
 environment/defaults/default_clear_color=Color(0.18, 0.27, 0.3, 1)
+
+[shader_globals]
+
+water_ripple_map={
+"type": "sampler2D",
+"value": ""
+}
+water_ripple_bounds={
+"type": "vec4",
+"value": Vector4(0, 0, 22, 0)
+}
