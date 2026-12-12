@@ -1,0 +1,44 @@
+# Sauvegardes automatiques Blender et fichiers temporaires
+*.blend1
+*.blend2
+*.tmp
+*.bak
+desktop.ini
+__pycache__/
+*.pyc
+
+# Logs et captures temporaires à la racine
+/*.log
+
+# Sources 3D, environnements, audio brut et dossiers de travail locaux (hors dépôt Git)
+3D MODELS/
+environments/
+diagnostics/
+builds/Windows/
+builds/Linux/
+builds/Mac/
+builds/tooling/
+builds/logs/
+sound FX/
+musiques/
+session nova/
+session cubase/
+concepts/
+screenshots/
+histoire/
+Music Sound Effects/
+audio_review/
+audio_preview_pack/
+Pack_Bruits_de_Pas_Medium_Backup/
+graphify-out/
+.agents/
+GEMINI.md
+Lancer Nova video.cmd
+Nova - tournage.md
+generate_audio_samples.py
+generate_sfx_pack.py
+deploy_world_sfx_to_godot.py
+
+# Cache et backups locaux Godot
+godot/.godot/
+godot/backups/
