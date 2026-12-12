@@ -50,9 +50,13 @@ func run() -> void:
 	var save_mgr := root.get_node_or_null("SaveManager")
 	check(save_mgr != null, "SaveManager autoload available")
 
+	var loc := root.get_node_or_null("Localization")
+	check(loc != null, "Localization autoload available")
+
 	# 5. Verify interior scenes exist and instantiate cleanly
 	for path in [
 		"res://scenes/interiors/cabin_room.tscn",
+		"res://scenes/interiors/farmhouse_room.tscn",
 		"res://scenes/interiors/cave_room.tscn",
 		"res://scenes/interiors/cave_depths.tscn",
 	]:

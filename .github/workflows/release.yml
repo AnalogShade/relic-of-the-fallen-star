@@ -447,15 +447,15 @@ jobs:
 
           ---
 
-          ## Commandes principales
-          - **WASD / ZQSD** : se déplacer
-          - **Souris / molette** : caméra et zoom
-          - **Espace** : sauter / double saut / planer (maintenir)
-          - **Maj** : courir
-          - **Clic gauche** : attaquer (et coup de pied plongeant en l'air après un double saut)
-          - **F** : interagir / ramasser / cueillir
-          - **I / J** : inventaire / journal de quêtes
-          - **Échap** : menu pause, options et sauvegarde
+          ## Commandes principales / Main Controls
+          - **WASD / ZQSD** : se déplacer / move
+          - **Souris / molette** : caméra et zoom / camera & zoom
+          - **Espace / Space** : sauter, double saut, planer (maintenir) / jump, double-jump, glide (hold)
+          - **Maj / Shift** : courir / sprint
+          - **Clic gauche / Left click** : attaquer (et coup de pied plongeant en l'air après un double saut) / attack
+          - **F** : interagir, ramasser, cueillir / interact, pick up, harvest
+          - **I / J** : inventaire / journal de quêtes (inventory / quest journal)
+          - **Échap / Esc** : menu pause, langue (FR/EN), options et sauvegarde / pause menu, language (FR/EN), options & save
           EOF
 
       - name: Publish GitHub Release
