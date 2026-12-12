@@ -46,6 +46,21 @@ var quests: Dictionary = {
 			{"id": "retrieve_echo", "text": "Récupérer l'Éclat du Premier Écho dans le sanctuaire souterrain", "completed": false},
 			{"id": "report_maelor", "text": "Rapporter la nouvelle à Maëlor", "completed": false}
 		]
+	},
+	"wheat_harvest": {
+		"id": "wheat_harvest",
+		"title": "La Moisson de la Fermette",
+		"chapter": "Quête secondaire",
+		"giver": "Éline la Fermière",
+		"location": "Plaine du château — Fermette",
+		"state": QuestState.NOT_STARTED,
+		"skipped_intro": false,
+		"description": "Éline a énormément d'ouvrage avec la moisson près du château. Elle m'a proposé de l'aider à récolter son blé : en échange, elle m'en donnera une belle part et m'ouvrira l'accès à sa fermette et à sa meule pour moudre le blé en farine.",
+		"objectives": [
+			{"id": "talk_farmer", "text": "Parler à Éline devant sa fermette près du château", "completed": false},
+			{"id": "harvest_wheat", "text": "Aider Éline à récolter 6 gerbes de blé dans le champ", "completed": false},
+			{"id": "report_farmer", "text": "Revenir voir Éline pour partager la moisson et recevoir l'accès à la fermette", "completed": false}
+		]
 	}
 }
 
@@ -613,6 +628,10 @@ func set_journal_open(value: bool) -> void:
 		var dlg = get_node_or_null("/root/DialogueManager")
 		if dlg and dlg.is_open:
 			dlg.hide_dialogue()
+			
+		var reader = get_tree().get_first_node_in_group("cabin_reader")
+		if reader and reader.is_open:
+			reader.close()
 			
 		previous_mouse = Input.mouse_mode
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

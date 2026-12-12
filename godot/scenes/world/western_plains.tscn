@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" uid="uid://c68kujefehlij" path="res://assets/environment/world/tile_47_collines_occidentales_3.glb" id="tile_17"]
 
 [ext_resource type="PackedScene" path="res://scenes/world/maison_colombages_01.tscn" id="townhouse_01"]
+[ext_resource type="PackedScene" path="res://scenes/world/fermette_chateau.tscn" id="fermette_chateau"]
 
 [node name="WesternPlains" type="Node3D" unique_id=1649142048]
 
@@ -84,3 +85,5 @@ scale = Vector3(0.92, 0.92, 0.92)
 position = Vector3(-218.273605, 11.93, -18.760777)
 rotation = Vector3(0, -0.4755198, 0)
 scale = Vector3(0.82, 0.82, 0.82)
+
+[node name="FermetteChateau" parent="." instance=ExtResource("fermette_chateau")]

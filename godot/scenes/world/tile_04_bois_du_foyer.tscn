@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://assets/environment/maison_maelor/maison_maelor_porte.glb" id="3_f5ydh"]
 [ext_resource type="Script" path="res://scripts/cabin_portal.gd" id="4_4w5jh"]
 [ext_resource type="Script" path="res://scripts/castle_chimney_smoke.gd" id="chimney_smoke"]
+[ext_resource type="Script" path="res://scripts/courtyard_garden.gd" id="courtyard_garden"]
 
 [sub_resource type="BoxShape3D" id="PorteShape"]
 size = Vector3(2.1581, 4.637, 0.3144)
@@ -56,3 +57,6 @@ script = ExtResource("4_4w5jh")
 [node name="ChimneySmoke" type="Node3D" parent="."]
 script = ExtResource("chimney_smoke")
 layout_path = "res://assets/environment/maison_maelor/chimney_smoke.json"
+
+[node name="PotagerCour" type="Node3D" parent="."]
+script = ExtResource("courtyard_garden")

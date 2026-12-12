@@ -2,6 +2,12 @@ extends RefCounted
 ## Shared UI art. Coordinates are pixels in the original 1254 × 1254 sheets.
 const METAL = preload("res://assets/ui/astral/forge.png")
 const ITEMS = preload("res://assets/ui/astral/butin.png")
+const EXTRA_ICON_PATHS := {
+	"potato": "res://assets/ui/astral/potato.png",
+	"tomato": "res://assets/ui/astral/tomato.png",
+	"wheat": "res://assets/ui/items/wheat.svg",
+	"flour": "res://assets/ui/items/flour.svg",
+}
 const FONT = preload("res://assets/ui/title/Cinzel.ttf")
 const DISPLAY = preload("res://assets/ui/title/CinzelDecorative-Bold.ttf")
 const CREST := Rect2(30, 0, 1194, 357)
@@ -32,7 +38,11 @@ static func item(id: String) -> Texture2D:
 	if id == "chicken_breast": id = "chicken"
 	if not icons.has(id):
 		var i := IDS.find(id)
-		if i < 0: return null
+		if i < 0:
+			if EXTRA_ICON_PATHS.has(id):
+				icons[id] = load(EXTRA_ICON_PATHS[id]) as Texture2D
+				return icons[id]
+			return null
 		var x := [0, 315, 626, 945, 1254]
 		var y := [0, 312, 625, 939, 1254]
 		var col := i % 4

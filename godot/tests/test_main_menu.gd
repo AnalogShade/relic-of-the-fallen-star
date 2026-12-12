@@ -20,16 +20,14 @@ func run() -> void:
 	for i in range(600):
 		await process_frame
 		if title.menu_ready: break
-	assert(title.camera != null, "3D landscape must finish loading")
-	assert(title.menu_ready and title.stage.visible and not title.loading_label.visible, "Menu must replace the loading message after the first 3D frame")
+	assert(title.backdrop.texture == title.VALLEY, "Title background must be the illustrated valley")
+	assert(title.menu_ready and title.stage.visible and not title.loading_label.visible, "Menu must replace the loading message after warm-up")
 	var music_manager = root.get_node("MusicManager")
 	var title_music: AudioStreamPlayer = title.menu_music
 	assert(title_music.playing, "Title music must play on the title screen")
 	assert(not music_manager.player.playing and not music_manager.cave_player.playing, "Gameplay music must be stopped during title")
-	var vigie = title.landscape.get_node("Vigie")
-	assert(not vigie.get_node("Art").is_visible_in_tree(), "Old tower must stay hidden in the title backdrop")
-	assert(vigie.get_node("RuineSommet").is_visible_in_tree(), "New summit ruin must be visible")
-	assert(vigie.get_node("MarchesNaturelles").is_visible_in_tree(), "New ascent must be visible")
+	assert(title.paper.texture == title.PAPER and title.paper.visible)
+	assert(title.find_children("*", "Camera3D").is_empty(), "The title must not render the 3D world")
 	await create_timer(1.3).timeout
 	assert(get_nodes_in_group("player").is_empty(), "Title backdrop must not spawn gameplay")
 	assert(not root.get_node("QuestManager").ui_layer.visible)
@@ -62,17 +60,18 @@ func run() -> void:
 	assert(not paused and not pause_menu.is_open and not pause_menu.from_title)
 	assert(title.menu.get_child(2).has_focus())
 	title._show_load()
-	assert(title.load_panel.visible and not title.menu.visible)
+	assert(title.load_panel.visible and not title.menu.visible and not title.paper.visible)
 	await capture("title_load_preview.png")
 	title._close_load()
-	assert(title.menu.visible and not title.load_panel.visible)
+	assert(title.menu.visible and not title.load_panel.visible and title.paper.visible)
 	root.size = Vector2i(960, 540)
 	await process_frame
 	assert(title.stage.scale.x > 0)
 	root.get_node("Inventory").gold = 123
 	root.get_node("Inventory").collected["story/test_title"] = true
 	title._new_game()
-	for i in range(600):
+	var deadline := Time.get_ticks_msec() + 90000
+	while Time.get_ticks_msec() < deadline:
 		await process_frame
 		if current_scene and current_scene != title: break
 	assert(current_scene and current_scene.scene_file_path == "res://scenes/world/open_world.tscn")
@@ -112,7 +111,7 @@ func run() -> void:
 	assert(root.get_node("Inventory").gold == 42)
 	assert(is_equal_approx(get_first_node_in_group("player").health, 67.0))
 	DirAccess.remove_absolute(test_path)
-	print("TITLE_MENU_TEST_OK: landscape, keyboard, options, controls, return, save round-trip, new game, HUD and pause")
+	print("TITLE_MENU_TEST_OK: artwork, keyboard, options, controls, return, save round-trip, new game, HUD and pause")
 	quit()
 
 func capture(file: String) -> void:

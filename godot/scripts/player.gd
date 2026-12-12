@@ -238,6 +238,8 @@ func _is_ui_blocking() -> bool:
 	if dlg and dlg.is_open: return true
 	var qm = get_node_or_null("/root/QuestManager")
 	if qm and qm.is_journal_open: return true
+	var reader = get_tree().get_first_node_in_group("cabin_reader")
+	if reader and reader.is_open: return true
 	return false
 
 func _unhandled_input(event: InputEvent) -> void:

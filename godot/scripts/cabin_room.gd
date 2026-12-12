@@ -7,8 +7,11 @@ func _ready() -> void:
 	pickup.name = "FishingRodPickup"
 	pickup.item_id = "fishing_rod"
 	pickup.pickup_id = "cabin/fishing_rod"
-	pickup.position = Vector3(-1.4, 1.7, -2.6)
+	# Interaction anchor centered above the front of the table so picking up the rod works effortlessly anywhere facing it.
+	pickup.position = Vector3(-0.60, 1.15, -2.25)
+	pickup.reach = 2.6
 	var rod: Node3D = load("res://assets/items/fishing_rod.glb").instantiate()
+	rod.position = Vector3(-0.80, 0.55, -0.35)
 	rod.rotation.z = -PI / 2.0
 	pickup.add_child(rod)
 	add_child(pickup)
@@ -50,3 +53,8 @@ func _ready() -> void:
 	player.arm.rotation.x = -0.20
 	player.get_node("CameraPivot/SpringArm3D/Camera3D").fov = 76.0
 	player.get_node("CameraPivot/SpringArm3D/Camera3D").far = 40.0
+	# Antique leather-bound volumes on the side table + cozy armchair reader UI.
+	add_child(preload("res://scripts/cabin_table_books.gd").new())
+	add_child(preload("res://scripts/cabin_book_reader.gd").new())
+	# Apply seamless PBR textures to cushion, windows, door, and fireplace.
+	preload("res://scripts/cabin_materials.gd").apply(self)

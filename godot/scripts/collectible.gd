@@ -64,7 +64,7 @@ func can_interact() -> bool:
 	if not is_visible_in_tree() or is_queued_for_deletion(): return false
 	if is_harvested(): return false
 	var player := get_tree().get_first_node_in_group("player") as CharacterBody3D
-	if not player or player.global_position.distance_to(global_position) > reach: return false
+	if not player or player.rest_state != "" or player.global_position.distance_to(global_position) > reach: return false
 	var ray := PhysicsRayQueryParameters3D.create(player.global_position + Vector3.UP * 0.65, global_position, 1)
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 

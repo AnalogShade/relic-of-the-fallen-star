@@ -30,6 +30,8 @@ func get_current_location_name() -> String:
 		return Localization.t("loc.cave_entrance")
 	elif path.ends_with("cabin_room.tscn"):
 		return Localization.t("loc.forester_cabin")
+	elif path.ends_with("farmhouse_room.tscn"):
+		return Localization.t("loc.farmhouse")
 	elif path.ends_with("open_world.tscn") or path.ends_with("forest_test.tscn") or path.ends_with("playable_world.tscn"):
 		return Localization.t("loc.glimmering_forest")
 	elif path.is_empty() or current.name.begins_with("@"):

@@ -194,7 +194,7 @@ detection_radius = 7.0
 leash_radius = 11.0
 
 [node name="Bandit_Renfort_12" parent="Sectors/BanditsForestiers" instance=ExtResource("bandit_guard")]
-position = Vector3(-151.0000, 10.2317, -14.0000)
+position = Vector3(-145.0000, 9.0000, -32.0000)
 temperament = "prudent"
 behavior_seed = 261037
 use_navigation = false
@@ -202,7 +202,7 @@ detection_radius = 7.0
 leash_radius = 11.0
 
 [node name="Bandit_Renfort_13" parent="Sectors/BanditsForestiers" instance=ExtResource("bandit_guard")]
-position = Vector3(-164.0000, 10.8670, -10.0000)
+position = Vector3(-155.0000, 8.6000, -40.0000)
 temperament = "agressif"
 behavior_seed = 261038
 use_navigation = false
@@ -242,7 +242,7 @@ detection_radius = 7.0
 leash_radius = 11.0
 
 [node name="Bandit_Renfort_18" parent="Sectors/BanditsForestiers" instance=ExtResource("bandit_guard")]
-position = Vector3(-139.0000, 10.7611, 5.0000)
+position = Vector3(-135.0000, 8.0000, -40.0000)
 temperament = "agressif"
 behavior_seed = 261043
 use_navigation = false

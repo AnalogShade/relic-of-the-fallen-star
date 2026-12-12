@@ -137,6 +137,18 @@ void fragment(){
     float camp_wear=(1.0-smoothstep(.60,1.05,camp_radius+(noise(world_pos.xz*1.8)-.5)*.16));
     float camp_access=1.0-smoothstep(.45,1.05,segment_distance(world_pos.xz,vec2(16.8,-56.0),vec2(21.0,-58.0)));
     ALBEDO=mix(ALBEDO,dirt,max(camp_wear*.70,camp_access*.62));
+    // Castle plains farmhouse yard & plowed wheat field soil (world-space, seamless on terrain).
+    float farm_yard_r=length((world_pos.xz-vec2(-160.8,5.6))/vec2(7.6,6.0));
+    float farm_yard=1.0-smoothstep(.58,1.05,farm_yard_r+(noise(world_pos.xz*1.4)-.5)*.20);
+    vec2 field_d=abs(world_pos.xz-vec2(-147.2,16.0))-vec2(8.8,7.3);
+    float field_edge=max(field_d.x,field_d.y)+(noise(world_pos.xz*0.9)-.5)*0.55;
+    float wheat_field=1.0-smoothstep(-0.35,0.65,field_edge);
+    float furrow_wave=sin(world_pos.z*5.4+noise(world_pos.xz*0.45)*0.65)*0.5+0.5;
+    vec3 plowed_trough=vec3(0.115,0.082,0.048);
+    vec3 plowed_ridge=vec3(0.245,0.185,0.105);
+    vec3 plowed_soil=mix(plowed_trough,plowed_ridge,furrow_wave*0.72+n*0.28);
+    ALBEDO=mix(ALBEDO,dirt,farm_yard*0.74);
+    ALBEDO=mix(ALBEDO,plowed_soil,wheat_field*0.92);
     // Southern littoral: world-space grass flecks, dry sand, then wet sand.
     float coast=smoothstep(92.0,135.0,world_pos.z+(noise(world_pos.xz*.19)-.5)*5.0);
     float grain=noise(world_pos.xz*34.0);
@@ -175,12 +187,16 @@ void fragment(){
     // retain their texture throughout the mountains, dunes and corrupted forest.
     ALBEDO=mix(ALBEDO,dirt,worn*.88);
 
-    // Conceal the grassy back wall of the spring beneath its existing rock arch.
-    float spring_width = 1.0-smoothstep(3.7,4.6,abs(world_pos.x-6.4));
-    float spring_depth = smoothstep(103.5,105.0,-world_pos.z)*(1.0-smoothstep(111.0,112.0,-world_pos.z));
-    float spring_height = 1.0-smoothstep(2.6,3.5,world_pos.y);
-    float spring_shadow = spring_width*spring_depth*spring_height;
-    ALBEDO = mix(ALBEDO,vec3(0.003,0.004,0.004),spring_shadow);
+    // Conceal the back walls inside both the south mountain spring arch and north desert exutoire arch.
+    float spring_n = (noise(world_pos.xz * 1.4) - 0.5) * 0.65;
+    float spring_width = 1.0 - smoothstep(2.4, 3.6, abs(world_pos.x - 6.45) + spring_n * 0.45);
+    float spring_depth = smoothstep(105.6, 107.4, -world_pos.z + spring_n * 0.35) * (1.0 - smoothstep(110.2, 111.5, -world_pos.z));
+    float spring_height = 1.0 - smoothstep(1.35, 2.35, world_pos.y + spring_n * 0.25);
+    float exutoire_width = 1.0 - smoothstep(1.9, 3.0, abs(world_pos.x - 7.35) + spring_n * 0.40);
+    float exutoire_depth = smoothstep(180.5, 182.0, -world_pos.z) * (1.0 - smoothstep(184.8, 186.2, -world_pos.z + spring_n * 0.35));
+    float exutoire_height = 1.0 - smoothstep(5.9, 6.8, world_pos.y + spring_n * 0.20);
+    float spring_shadow = max(spring_width * spring_depth * spring_height, exutoire_width * exutoire_depth * exutoire_height * 0.92);
+    ALBEDO = mix(ALBEDO, vec3(0.008, 0.011, 0.012), spring_shadow);
 
     // Fine grain follows the ground; paths have no separate geometry.
     ROUGHNESS=mix(.95,.88,desert)+noise(world_pos.xz*21.0)*.035;
@@ -200,9 +216,11 @@ void fragment(){
     // Add subtle procedural micro-relief for beach ripples & corrupted forest floor.
     float beach_height=(beach_ripple*0.014+grain*0.003)*coast*(1.0-wet*0.65)*near_relief_fade;
     float corrupt_height=(n*0.014+noise(world_pos.xz*18.0)*0.005)*corrupt_mask*(1.0-worn*0.88)*near_relief_fade;
-    float soil_height=path_height*worn+beach_height+corrupt_height;
+    float furrow_height=(furrow_wave*0.022+n*0.004)*wheat_field*near_relief_fade;
+    float soil_height=path_height*worn+beach_height+corrupt_height+furrow_height;
     NORMAL=normalize(NORMAL-sign(determinant)*(dFdx(soil_height)*r1+dFdy(soil_height)*r2)/max(abs(determinant),.00001));
     ROUGHNESS=mix(ROUGHNESS,.94,worn);
+    ROUGHNESS=mix(ROUGHNESS,mix(0.82,0.96,furrow_wave),wheat_field*0.85);
 
     float ground_ao=1.0;
     vec3 relief_world_grad=vec3(0.0);
@@ -211,7 +229,7 @@ void fragment(){
     // (eliminates binary sawtooth/pixellated bald patches on grassy hills).
     float grass_clearance=1.0-smoothstep(.65,1.0,worn);
     float grass_biome_weight=(1.0-rocky)*(1.0-mountain)*(1.0-desert)*(1.0-coast)*(1.0-corrupt_mask)*(1.0-spring_shadow);
-    grass_biome_weight*=(1.0-smoothstep(0.0,0.85,max(camp_wear,camp_access)))*(1.0-damp)*(1.0-fringe);
+    grass_biome_weight*=(1.0-smoothstep(0.0,0.85,max(camp_wear,camp_access)))*(1.0-damp)*(1.0-fringe)*(1.0-wheat_field*0.95)*(1.0-farm_yard*0.75);
     float protected_ground=step(0.995,max(max(worn,max(mountain,desert)),max(max(coast,corrupt_mask),max(rocky,spring_shadow))));
     if (hybrid_grass_enabled && protected_ground <= 0.0 && grass_biome_weight > 0.001) {
         float grass_mask=grass_biome_weight*grass_clearance*(1.0-worn*.88)*hybrid_grass_stream_clearance(world_pos);

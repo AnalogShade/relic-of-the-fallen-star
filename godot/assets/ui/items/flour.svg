@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <ellipse cx="48" cy="80" rx="32" ry="8" fill="#21180e" fill-opacity="0.30"/>
+  <!-- Rustic burlap flour sack -->
+  <path d="M24 38 C20 52 18 68 25 77 C32 83 64 83 71 77 C78 68 76 52 72 38 C68 30 62 28 48 28 C34 28 28 30 24 38Z" fill="#c2a173" stroke="#5b4328" stroke-width="3"/>
+  <!-- Folded collar -->
+  <path d="M26 36 C32 42 64 42 70 36 C73 30 69 25 63 24 C56 26 40 26 33 24 C27 25 23 30 26 36Z" fill="#a88454" stroke="#5b4328" stroke-width="2.5"/>
+  <!-- Mound of fine white flour -->
+  <path d="M30 31 C34 17 44 13 48 13 C54 13 62 18 66 31 C58 36 38 36 30 31Z" fill="#f7f3e6" stroke="#c8beaa" stroke-width="2"/>
+  <path d="M36 27 C41 19 46 18 52 19 C56 20 60 24 61 28" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <!-- Twine tie around sack -->
+  <path d="M26 42 Q48 48 70 42" fill="none" stroke="#7c4521" stroke-width="4" stroke-linecap="round"/>
+  <!-- Subtle wheat emblem stamped on sack -->
+  <path d="M48 54 L48 71 M48 57 L43 53 M48 57 L53 53 M48 63 L43 59 M48 63 L53 59" stroke="#7e5b34" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Soft flour dusting at bottom -->
+  <ellipse cx="36" cy="76" rx="9" ry="3" fill="#f3eee0" fill-opacity="0.65"/>
+</svg>

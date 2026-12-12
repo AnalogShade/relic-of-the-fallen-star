@@ -8,6 +8,7 @@ signal dialogue_page_changed(page_idx: int, total_pages: int)
 signal dialogue_finished(speaker: String)
 
 var is_open := false
+const Art = preload("res://scripts/astral_ui.gd")
 const Notice = preload("res://scripts/astral_notice.gd")
 var notice: Notice
 var notice_prefix := ""
@@ -18,6 +19,7 @@ var current_title := ""
 var current_pages: Array[String] = []
 var current_page_idx := 0
 var current_callback: Callable = Callable()
+var current_locale_provider: Callable = Callable()
 
 var shade: ColorRect
 var panel: PanelContainer
@@ -54,6 +56,18 @@ func _on_language_changed(_lang: String) -> void:
 	if not notice_prefix.is_empty():
 		_refresh_notice()
 	elif is_open:
+		if current_locale_provider.is_valid():
+			var refreshed: Dictionary = current_locale_provider.call()
+			if refreshed.has("speaker"):
+				current_speaker = str(refreshed.speaker)
+				speaker_label.text = current_speaker.to_upper()
+			if refreshed.has("title"):
+				current_title = str(refreshed.title)
+				title_label.text = current_title
+			if refreshed.has("pages") and refreshed.pages is Array and not refreshed.pages.is_empty():
+				current_pages.clear()
+				for p in refreshed.pages:
+					current_pages.append(str(p))
 		_update_page()
 	else:
 		if speaker_label: speaker_label.text = Localization.t("dlg.default_speaker")
@@ -73,19 +87,25 @@ func _style(bg: Color, border: Color, width := 1, radius := 6) -> StyleBoxFlat:
 	box.content_margin_bottom = 16
 	return box
 
+func _rule(parent: Control) -> void:
+	var line := ColorRect.new()
+	line.custom_minimum_size.y = 1
+	line.color = Color("aa854980")
+	parent.add_child(line)
+
 func _build_ui() -> void:
 	# Ombrage léger en arrière-plan
 	shade = ColorRect.new()
-	shade.color = Color(0.02, 0.03, 0.03, 0.45)
+	shade.color = Color(0.015, 0.02, 0.025, 0.48)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_PASS
 	shade.gui_input.connect(_on_shade_gui_input)
 	add_child(shade)
 	
-	# Panneau principal ancré en bas de l'écran (style RPG / Cinématique)
+	# Panneau principal Astral UI ancré en bas de l'écran (cadre forgé + coins dorés/turquoise)
 	panel = PanelContainer.new()
 	panel.name = "DialoguePanel"
-	panel.add_theme_stylebox_override("panel", _style(INK, GOLD, 2, 8))
+	Art.frame(panel, 48, 30)
 	add_child(panel)
 	
 	panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -93,19 +113,24 @@ func _build_ui() -> void:
 	panel.anchor_right = 0.5
 	panel.anchor_top = 1.0
 	panel.anchor_bottom = 1.0
-	panel.offset_left = -440
-	panel.offset_right = 440
-	panel.offset_top = -320
-	panel.offset_bottom = -25
+	panel.offset_left = -465
+	panel.offset_right = 465
+	panel.offset_top = -345
+	panel.offset_bottom = -26
 	
 	var main_vbox := VBoxContainer.new()
-	main_vbox.add_theme_constant_override("separation", 10)
+	main_vbox.add_theme_constant_override("separation", 11)
 	panel.add_child(main_vbox)
 	
-	# En-tête : Nom du personnage + Titre + Bouton fermer
+	# En-tête : Médaillon astral + Nom du personnage + Titre + Bouton fermer
 	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 12)
+	header.add_theme_constant_override("separation", 14)
+	header.alignment = BoxContainer.ALIGNMENT_CENTER
 	main_vbox.add_child(header)
+	
+	var emblem := Art.picture(Art.sprite(Art.COMPASS))
+	emblem.custom_minimum_size = Vector2(40, 40)
+	header.add_child(emblem)
 	
 	var titles_vbox := VBoxContainer.new()
 	titles_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -114,99 +139,86 @@ func _build_ui() -> void:
 	
 	speaker_label = Label.new()
 	speaker_label.text = Localization.t("dlg.default_speaker")
-	speaker_label.add_theme_font_size_override("font_size", 22)
-	speaker_label.add_theme_color_override("font_color", GOLD)
-	speaker_label.add_theme_color_override("font_shadow_color", Color.BLACK)
-	speaker_label.add_theme_constant_override("shadow_offset_x", 1)
-	speaker_label.add_theme_constant_override("shadow_offset_y", 1)
+	speaker_label.add_theme_font_size_override("font_size", 23)
+	Art.heading(speaker_label)
 	titles_vbox.add_child(speaker_label)
 	
 	title_label = Label.new()
 	title_label.text = Localization.t("dlg.default_role")
+	title_label.add_theme_font_override("font", Art.FONT)
 	title_label.add_theme_font_size_override("font_size", 13)
-	title_label.add_theme_color_override("font_color", SUB_GOLD)
+	title_label.add_theme_color_override("font_color", Color("b2c8bc"))
 	titles_vbox.add_child(title_label)
 	
 	close_btn = Button.new()
 	close_btn.text = "✕"
-	close_btn.custom_minimum_size = Vector2(36, 32)
 	close_btn.focus_mode = Control.FOCUS_NONE
+	close_btn.custom_minimum_size = Vector2(38, 38)
+	close_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	close_btn.add_theme_font_override("font", Art.FONT)
 	close_btn.add_theme_font_size_override("font_size", 16)
-	close_btn.add_theme_color_override("font_color", SUB_GOLD)
-	close_btn.add_theme_color_override("font_hover_color", GOLD)
-	close_btn.add_theme_stylebox_override("normal", _style(Color.TRANSPARENT, Color.TRANSPARENT))
-	close_btn.add_theme_stylebox_override("hover", _style(Color("2a3832"), GOLD, 1, 4))
-	close_btn.add_theme_stylebox_override("pressed", _style(Color("3b4e46"), GOLD, 2, 4))
+	close_btn.add_theme_color_override("font_color", Color("e8d2a2"))
+	close_btn.add_theme_color_override("font_hover_color", Color("fffdec"))
+	close_btn.add_theme_stylebox_override("normal", Art.plate(Art.SLOT))
+	close_btn.add_theme_stylebox_override("hover", Art.plate(Art.SLOT, Color("d8f3eb")))
+	close_btn.add_theme_stylebox_override("pressed", Art.plate(Art.SLOT, Color("a5c7be")))
 	close_btn.pressed.connect(hide_dialogue)
 	header.add_child(close_btn)
 	
-	# Séparateur doré fin
-	var sep := HSeparator.new()
-	var separator_style := StyleBoxFlat.new()
-	separator_style.bg_color = Color("2d3d38")
-	separator_style.content_margin_top = 1
-	sep.add_theme_stylebox_override("separator", separator_style)
-	main_vbox.add_child(sep)
+	# Filet doré astral
+	_rule(main_vbox)
 	
 	# Conteneur de défilement (ScrollContainer) avec le texte
 	scroll_container = ScrollContainer.new()
 	scroll_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll_container.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll_container.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	scroll_container.custom_minimum_size = Vector2(0, 80)
+	scroll_container.custom_minimum_size = Vector2(0, 90)
 	main_vbox.add_child(scroll_container)
 	
 	rich_text = RichTextLabel.new()
 	rich_text.bbcode_enabled = true
 	rich_text.fit_content = true
 	rich_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rich_text.add_theme_font_size_override("normal_font_size", 17)
-	rich_text.add_theme_font_size_override("italics_font_size", 17)
-	rich_text.add_theme_font_size_override("bold_font_size", 17)
-	rich_text.add_theme_color_override("default_color", PARCHMENT)
+	rich_text.add_theme_font_size_override("normal_font_size", 18)
+	rich_text.add_theme_font_size_override("italics_font_size", 18)
+	rich_text.add_theme_font_size_override("bold_font_size", 18)
+	rich_text.add_theme_color_override("default_color", Color("fff0d5"))
 	rich_text.add_theme_constant_override("line_separation", 6)
 	rich_text.mouse_filter = Control.MOUSE_FILTER_PASS
 	scroll_container.add_child(rich_text)
 	
 	# Barre inférieure de navigation
 	choices_box = VBoxContainer.new()
-	choices_box.add_theme_constant_override("separation", 6)
+	choices_box.add_theme_constant_override("separation", 8)
 	main_vbox.add_child(choices_box)
+	_rule(main_vbox)
 	footer = HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 14)
+	footer.alignment = BoxContainer.ALIGNMENT_CENTER
 	main_vbox.add_child(footer)
 	
 	page_label = Label.new()
 	page_label.text = Localization.tf("dlg.page", [1, 1])
+	page_label.add_theme_font_override("font", Art.FONT)
 	page_label.add_theme_font_size_override("font_size", 14)
-	page_label.add_theme_color_override("font_color", SUB_GOLD)
+	page_label.add_theme_color_override("font_color", Color("b8c4b4"))
 	page_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(page_label)
 	
-	prev_btn = _make_btn(Localization.t("dlg.prev"), 110)
+	prev_btn = _make_btn(Localization.t("dlg.prev"), 170)
 	prev_btn.pressed.connect(_on_prev_pressed)
 	footer.add_child(prev_btn)
 	
-	next_btn = _make_btn(Localization.t("dlg.next"), 175)
+	next_btn = _make_btn(Localization.t("dlg.next"), 255)
 	next_btn.pressed.connect(_on_next_pressed)
 	footer.add_child(next_btn)
 
-func _make_btn(btn_text: String, min_w := 120) -> Button:
+func _make_btn(btn_text: String, min_w := 170) -> Button:
 	var btn := Button.new()
 	btn.text = btn_text
-	btn.custom_minimum_size = Vector2(min_w, 36)
 	btn.focus_mode = Control.FOCUS_NONE
-	btn.add_theme_font_size_override("font_size", 14)
-	btn.add_theme_color_override("font_color", PARCHMENT)
-	btn.add_theme_color_override("font_hover_color", GOLD)
-	btn.add_theme_color_override("font_pressed_color", Color.WHITE)
-	btn.add_theme_stylebox_override("normal", _style(Color("1e2926"), BORDER_COLOR, 1, 4))
-	btn.add_theme_stylebox_override("hover", _style(Color("2a3a35"), GOLD, 1, 4))
-	btn.add_theme_stylebox_override("pressed", _style(Color("3b4e46"), GOLD, 2, 4))
-	for state_name in ["normal", "hover", "pressed"]:
-		var box := btn.get_theme_stylebox(state_name) as StyleBoxFlat
-		box.content_margin_top = 7
-		box.content_margin_bottom = 7
+	Art.button(btn, 14, 40, min_w)
 	return btn
 
 func show_notice(prefix: String) -> void:
@@ -231,7 +243,7 @@ func _refresh_notice() -> void:
 	notice.message.text = current_pages[0]
 	notice.primary.text = Localization.t(notice_prefix + "_close")
 
-func show_dialogue(speaker: String, title: String, pages: Array[String], on_finished: Callable = Callable()) -> void:
+func show_dialogue(speaker: String, title: String, pages: Array[String], on_finished: Callable = Callable(), locale_provider: Callable = Callable()) -> void:
 	if pages.is_empty():
 		return
 	notice_prefix = ""
@@ -241,6 +253,7 @@ func show_dialogue(speaker: String, title: String, pages: Array[String], on_fini
 	current_pages = pages
 	current_page_idx = 0
 	current_callback = on_finished
+	current_locale_provider = locale_provider
 	
 	speaker_label.text = speaker.to_upper()
 	title_label.text = title
@@ -268,7 +281,7 @@ func _clear_choices() -> void:
 		choices_box.remove_child(child)
 		child.queue_free()
 	choices_box.hide()
-	panel.offset_top = -320
+	panel.offset_top = -345
 	footer.show()
 
 func show_choices(speaker: String, title: String, pages: Array[String], options: Array[String], on_choice: Callable) -> void:
@@ -301,13 +314,13 @@ func _update_page() -> void:
 	choices_box.visible = choosing
 	footer.visible = not choosing
 	next_btn.visible = not choosing
-	panel.offset_top = -370 if choosing else -320
+	panel.offset_top = -405 if choosing else -345
 	if current_page_idx == current_pages.size() - 1:
 		next_btn.text = Localization.t("dlg.finish")
-		next_btn.custom_minimum_size.x = 180
+		next_btn.custom_minimum_size.x = 265
 	else:
 		next_btn.text = Localization.t("dlg.next")
-		next_btn.custom_minimum_size.x = 175
+		next_btn.custom_minimum_size.x = 255
 		
 	# Remettre l'ascenseur en haut de page
 	scroll_container.scroll_vertical = 0
@@ -351,6 +364,7 @@ func hide_dialogue() -> void:
 		
 	var cb := current_callback
 	current_callback = Callable()
+	current_locale_provider = Callable()
 	_clear_choices()
 	var spk := current_speaker
 	

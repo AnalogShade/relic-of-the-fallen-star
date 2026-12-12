@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <ellipse cx="48" cy="80" rx="28" ry="7" fill="#21180e" fill-opacity="0.28"/>
+  <!-- Stalks -->
+  <path d="M46 82 C44 64 38 48 26 24" fill="none" stroke="#9e7a2b" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M48 82 C48 60 48 44 48 16" fill="none" stroke="#b38c34" stroke-width="4" stroke-linecap="round"/>
+  <path d="M50 82 C52 64 58 48 70 24" fill="none" stroke="#9e7a2b" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Center wheat ear -->
+  <g fill="#e5b84b" stroke="#6e4b16" stroke-width="2">
+    <ellipse cx="44" cy="42" rx="4.5" ry="7" transform="rotate(-24 44 42)"/>
+    <ellipse cx="52" cy="42" rx="4.5" ry="7" transform="rotate(24 52 42)"/>
+    <ellipse cx="44" cy="32" rx="4.5" ry="7" transform="rotate(-24 44 32)"/>
+    <ellipse cx="52" cy="32" rx="4.5" ry="7" transform="rotate(24 52 32)"/>
+    <ellipse cx="44" cy="22" rx="4.2" ry="6.5" transform="rotate(-20 44 22)"/>
+    <ellipse cx="52" cy="22" rx="4.2" ry="6.5" transform="rotate(20 52 22)"/>
+    <ellipse cx="48" cy="14" rx="3.8" ry="6"/>
+  </g>
+  <!-- Left wheat ear -->
+  <g fill="#d8a53b" stroke="#6e4b16" stroke-width="1.8">
+    <ellipse cx="31" cy="44" rx="4" ry="6.2" transform="rotate(-48 31 44)"/>
+    <ellipse cx="37" cy="40" rx="4" ry="6.2" transform="rotate(-6 37 40)"/>
+    <ellipse cx="26" cy="35" rx="3.8" ry="6" transform="rotate(-46 26 35)"/>
+    <ellipse cx="32" cy="31" rx="3.8" ry="6" transform="rotate(-6 32 31)"/>
+    <ellipse cx="24" cy="24" rx="3.5" ry="5.5" transform="rotate(-28 24 24)"/>
+  </g>
+  <!-- Right wheat ear -->
+  <g fill="#d8a53b" stroke="#6e4b16" stroke-width="1.8">
+    <ellipse cx="65" cy="44" rx="4" ry="6.2" transform="rotate(48 65 44)"/>
+    <ellipse cx="59" cy="40" rx="4" ry="6.2" transform="rotate(6 59 40)"/>
+    <ellipse cx="70" cy="35" rx="3.8" ry="6" transform="rotate(46 70 35)"/>
+    <ellipse cx="64" cy="31" rx="3.8" ry="6" transform="rotate(6 64 31)"/>
+    <ellipse cx="72" cy="24" rx="3.5" ry="5.5" transform="rotate(28 72 24)"/>
+  </g>
+  <!-- Golden highlights -->
+  <path d="M48 9 L48 5 M22 19 L19 14 M74 19 L77 14" stroke="#f7dc84" stroke-width="2" stroke-linecap="round"/>
+  <!-- Twine binding -->
+  <rect x="37" y="61" width="22" height="7" rx="3" fill="#8b4d25" stroke="#4d2810" stroke-width="2"/>
+  <path d="M39 64.5 L57 64.5" stroke="#c67b42" stroke-width="1.5"/>
+</svg>

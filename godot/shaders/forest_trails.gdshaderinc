@@ -121,5 +121,10 @@ float trail_distance(vec2 p) {
     d=min(d,segment_distance(p,vec2(-6.000,16.000),vec2(-7.000,23.000)));
     d=min(d,segment_distance(p,vec2(-23.000,82.000),vec2(-25.000,94.000)));
     d=min(d,segment_distance(p,vec2(-25.000,94.000),vec2(-25.000,106.000)));
+    // Spur path to the castle plains farmhouse, millstone awning, and wheat field entrance.
+    d=min(d,segment_distance(p,vec2(-156.000,-13.000),vec2(-158.500,-4.500)));
+    d=min(d,segment_distance(p,vec2(-158.500,-4.500),vec2(-160.000,2.800)));
+    d=min(d,segment_distance(p,vec2(-160.000,2.800),vec2(-157.500,8.200)));
+    d=min(d,segment_distance(p,vec2(-157.500,8.200),vec2(-155.200,11.500)));
     return d;
 }

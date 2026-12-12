@@ -14,7 +14,7 @@ func can_interact() -> bool:
 
 func interaction_text() -> String:
 	var player := get_tree().get_first_node_in_group("player")
-	return Localization.t("world.stand_up") if player and player.rest_state == "seated" else Localization.t("world.sit_chair")
+	return Localization.t("world.stand_or_read") if player and player.rest_state == "seated" else Localization.t("world.sit_chair")
 
 func interact() -> void:
 	if not can_interact(): return

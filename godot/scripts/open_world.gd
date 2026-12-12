@@ -101,6 +101,7 @@ func _configure_world() -> void:
 	preload("res://scripts/natural_surface_materials.gd").apply(self)
 	preload("res://scripts/rock_replacements.gd").apply(self)
 	preload("res://scripts/scene_grounding_cleanup.gd").apply(self)
+	preload("res://scripts/stream_source_rocks.gd").apply(self)
 	# Existing grass on the restored cave path is redistributed along its verges.
 	var verge_grass := get_node_or_null("Original/EnvironmentArt/OriginalGeometry/Undergrowth") as MeshInstance3D
 	if verge_grass != null:
@@ -112,6 +113,7 @@ func _configure_world() -> void:
 		preload("res://scripts/natural_surface_materials.gd").apply(sapins)
 	preload("res://scripts/fern_replacements.gd").apply(self)
 	preload("res://scripts/grass_replacements.gd").apply(self)
+	preload("res://scripts/farm_clearance.gd").apply(self)
 	preload("res://scripts/stream_grass_trial.gd").apply(self)
 	if not Engine.is_editor_hint() and get_node_or_null("EnemyActivity") == null:
 		var activity := preload("res://scripts/enemy_activity.gd").new()

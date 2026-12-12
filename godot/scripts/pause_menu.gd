@@ -870,6 +870,8 @@ func _input(event: InputEvent) -> void:
 	if not is_open and get_tree().current_scene and get_tree().current_scene.is_in_group("title_screen"):
 		return
 	if get_node("/root/CabinTravel").confirmation_open: return
+	var reader := get_tree().get_first_node_in_group("cabin_reader")
+	if reader and reader.is_open: return
 	if event.is_action_pressed("release_mouse"):
 		get_viewport().set_input_as_handled()
 		if event.is_echo(): return

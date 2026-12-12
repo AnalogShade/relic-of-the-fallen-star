@@ -15,9 +15,13 @@ const ITEMS := {
 	"blueberry": {"name": "Bleuets sauvages", "description": "De petites baies sucrées cueillies sur un bleuetier.\nComestibles, redonnent 4 PV.", "icon": "res://assets/ui/items/blueberry.svg", "equipment": false, "consumable": true, "heal": 4.0},
 	"raspberry": {"name": "Framboises des bois", "description": "Des baies parfumées cueillies sur une ronce sauvage.\nComestibles, redonnent 4 PV.", "icon": "res://assets/ui/items/raspberry.svg", "equipment": false, "consumable": true, "heal": 4.0},
 	"golden_berry": {"name": "Baies dorées", "description": "Des baies lumineuses et tonifiantes.\nComestibles, redonnent 5 PV.", "icon": "res://assets/ui/items/golden_berry.svg", "equipment": false, "consumable": true, "heal": 5.0},
+	"potato": {"name": "Pomme de terre", "description": "Une pomme de terre fraîchement déterrée du potager.\nComestible, redonne 5 PV.\nUn ingrédient nourrissant pour les futures recettes.", "icon": "res://assets/ui/astral/potato.png", "equipment": false, "consumable": true, "heal": 5.0},
+	"tomato": {"name": "Tomate du potager", "description": "Une tomate bien mûre cueillie sur son plant.\nRafraîchissante, redonne 5 PV.\nUn ingrédient savoureux pour les futures recettes.", "icon": "res://assets/ui/astral/tomato.png", "equipment": false, "consumable": true, "heal": 5.0},
 	"chicken": {"name": "Cuisse de poulet rôti", "description": "Une cuisse de poulet dorée à la broche sur le feu de camp.\nSavoureuse, redonne 12 PV.\nUn ingrédient de choix pour cuisiner au chaudron.", "icon": "res://assets/ui/items/chicken.svg", "equipment": false, "consumable": true, "heal": 12.0},
 	"chicken_breast": {"name": "Poitrine de poulet rôti", "description": "Une poitrine dorée à la broche.\nRedonne 12 PV et peut servir au ragoût forestier.", "icon": "res://assets/ui/items/chicken.svg", "equipment": false, "consumable": true, "heal": 12.0},
 	"hunter_stew": {"name": "Ragoût forestier au poulet", "description": "Un savoureux ragoût mijoté au chaudron avec du poulet rôti, des champignons des lueurs et des fruits sauvages.\nPlat réconfortant, redonne 35 PV.", "icon": "res://assets/ui/items/hunter_stew.svg", "equipment": false, "consumable": true, "heal": 35.0},
+	"wheat": {"name": "Blé doré", "description": "Des épis de blé mûr récoltés dans le champ près du château.\nPeut être moulu en farine à la meule de la fermette.", "icon": "res://assets/ui/items/wheat.svg", "equipment": false},
+	"flour": {"name": "Farine de blé", "description": "Une farine fine moulue à la pierre à partir de blé doré.\nUn ingrédient précieux pour les futures recettes.", "icon": "res://assets/ui/items/flour.svg", "equipment": false},
 	"fishing_rod": {"name": "Canne à pêche", "description": "Une canne en noisetier et son moulinet.\nCliquez pour équiper ou ranger cet outil.", "icon": "res://assets/ui/items/fishing_rod.svg", "equipment": true}
 }
 const FRUIT_IDS := ["blueberry", "raspberry", "golden_berry"]
@@ -316,6 +320,8 @@ func set_open(value: bool) -> void:
 		if qm and qm.is_journal_open: qm.set_journal_open(false)
 		var dlg = get_node_or_null("/root/DialogueManager")
 		if dlg and dlg.is_open: dlg.hide_dialogue()
+		var reader = get_tree().get_first_node_in_group("cabin_reader")
+		if reader and reader.is_open: reader.close()
 		previous_mouse = Input.mouse_mode
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	else:
@@ -342,7 +348,9 @@ func _physics_process(_delta: float) -> void:
 	var is_dlg: bool = dlg != null and dlg.is_open
 	var qm = get_node_or_null("/root/QuestManager")
 	var is_jrn: bool = qm != null and qm.is_journal_open
-	if is_open or get_node("/root/CabinTravel").busy or is_dlg or is_jrn:
+	var reader = get_tree().get_first_node_in_group("cabin_reader")
+	var is_reading: bool = reader != null and reader.is_open
+	if is_open or get_node("/root/CabinTravel").busy or is_dlg or is_jrn or is_reading:
 		ui.set_prompt("")
 		return
 	var player := get_tree().get_first_node_in_group("player") as CharacterBody3D

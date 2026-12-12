@@ -1,0 +1,43 @@
+RELIC OF THE FALLEN STAR — VERSION À ESSAYER
+
+Aucune installation de Godot n'est nécessaire.
+
+WINDOWS
+Envoyer Windows/RelicOfTheFallenStar.exe (ou l'archive RelicOfTheFallenStar-Windows.zip).
+Ce fichier contient le jeu complet et toutes les ressources intégrées.
+Double-cliquer simplement pour jouer. Version pour PC Windows 64 bits (Intel/AMD).
+
+LINUX
+Envoyer Linux/RelicOfTheFallenStar.x86_64 (ou l'archive RelicOfTheFallenStar-Linux.zip).
+Ce binaire autonome contient l'intégralité du jeu.
+Double-cliquer pour jouer (ou via terminal : `chmod +x RelicOfTheFallenStar.x86_64 && ./RelicOfTheFallenStar.x86_64`).
+Compatible avec toutes les distributions Linux 64 bits et SteamOS.
+
+MAC
+Envoyer Mac/RelicOfTheFallenStar-macOS.zip et ce mode d'emploi.
+Décompresser le ZIP sur le Mac, puis déplacer l'application dans Applications.
+L'application contient les versions Intel et Apple Silicon (M1, M2, etc.).
+Elle possède une signature locale ad hoc, sans notarisation Apple.
+Si macOS refuse l'ouverture du jeu téléchargé depuis une source de confiance :
+1. Ouvrir Terminal.
+2. Taper : xattr -dr com.apple.quarantine
+3. Ajouter un espace, puis glisser l'application du jeu dans Terminal.
+4. Appuyer sur Entrée, puis relancer le jeu.
+Cette commande vise uniquement l'application glissée dans Terminal.
+Ne pas décompresser puis recompresser l'application avec Windows.
+Le lancement n'a pas été testé sur un Mac physique.
+Documentation : https://docs.godotengine.org/en/4.6/tutorials/export/running_on_macos.html
+
+COMMANDES
+W A S D : se déplacer (positions physiques des touches; ZQSD sur AZERTY).
+Souris : orienter la caméra. Molette : rapprocher/éloigner la caméra.
+Espace : sauter; réappuyer et maintenir en l'air pour planer.
+Maj : courir. F : interagir. I : ouvrir/fermer l'inventaire.
+Clic sur un équipement dans l'inventaire : équiper/ranger.
+Échap : libérer la souris. Clic gauche : reprendre la caméra.
+R : revenir au point de départ.
+Pour quitter : libérer la souris et fermer la fenêtre; Alt+F4 sous Windows.
+L'inventaire est conservé pendant la session seulement, sans sauvegarde sur disque.
+
+MOTEUR
+Créé avec Godot 4.6.1. Licence du moteur : https://godotengine.org/license/
