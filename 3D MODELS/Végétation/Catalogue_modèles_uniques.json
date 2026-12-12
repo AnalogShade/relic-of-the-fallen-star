@@ -1,0 +1,1187 @@
+{
+  "models_shown": 89,
+  "families": {
+    "01 · Grands arbres du jeu": 8,
+    "03 · Plantes, fougères et arbustes": 20,
+    "02 · Conifères": 4,
+    "04 · Végétation maléfique": 12,
+    "08 · Champignons": 3,
+    "11 · Roseaux, bois mort et mousses": 7,
+    "07 · Palmiers": 3,
+    "05 · Arbres MTree": 6,
+    "10 · Feuilles et accessoires végétaux": 8,
+    "09 · Plantes du camp": 11,
+    "06 · Arbres géants": 7
+  },
+  "placements_removed_from_catalogue": 2915,
+  "duplicates_by_geometry": [
+    {
+      "omitted": "2400 · Maelor_Backpack_Leaf_1",
+      "same_as": "2399 · Maelor_Backpack_Leaf_0"
+    },
+    {
+      "omitted": "2401 · Maelor_Backpack_Leaf_2",
+      "same_as": "2399 · Maelor_Backpack_Leaf_0"
+    }
+  ],
+  "models": [
+    {
+      "source": "JEU · Grand arbre principal 01 · feuillage actuel",
+      "family": "01 · Grands arbres du jeu",
+      "label": "Grand arbre principal 01",
+      "size": [
+        16.825550079345703,
+        16.53033447265625,
+        15.455976486206055
+      ],
+      "key": "('01 · Grands arbres du jeu', 'Grand arbre principal 01')",
+      "display_object": "Grand arbre principal 01",
+      "display_family": "Catalogue · 01 · Grands arbres du jeu"
+    },
+    {
+      "source": "JEU · Grand arbre principal 02 · feuillage actuel",
+      "family": "01 · Grands arbres du jeu",
+      "label": "Grand arbre principal 02",
+      "size": [
+        15.546483993530273,
+        14.718029975891113,
+        19.692543029785156
+      ],
+      "key": "('01 · Grands arbres du jeu', 'Grand arbre principal 02')",
+      "display_object": "Grand arbre principal 02",
+      "display_family": "Catalogue · 01 · Grands arbres du jeu"
+    },
+    {
+      "source": "JEU · Grand arbre principal 03 · feuillage actuel",
+      "family": "01 · Grands arbres du jeu",
+      "label": "Grand arbre principal 03",
+      "size": [
+        19.63914680480957,
+        20.761566162109375,
+        32.82484436035156
+      ],
+      "key": "('01 · Grands arbres du jeu', 'Grand arbre principal 03')",
+      "display_object": "Grand arbre principal 03",
+      "display_family": "Catalogue · 01 · Grands arbres du jeu"
+    },
+    {
+      "source": "JEU · Grand arbre principal 04 · feuillage actuel",
+      "family": "01 · Grands arbres du jeu",
+      "label": "Grand arbre principal 04",
+      "size": [
+        15.759271621704102,
+        17.509075164794922,
+        19.34194564819336
+      ],
+      "key": "('01 · Grands arbres du jeu', 'Grand arbre principal 04')",
+      "display_object": "Grand arbre principal 04",
+      "display_family": "Catalogue · 01 · Grands arbres du jeu"
+    },
+    {
+      "source": "JEU · HerbesCourtes_herbe_courte_dense",
+      "family": "03 · Plantes, fougères et arbustes",
+      "label": "herbe courte dense",
+      "size": [
+        1.273003101348877,
+        1.0912322998046875,
+        0.4825955033302307
+      ],
+      "key": "('03 · Plantes, fougères et arbustes', 'herbe courte dense')",
+      "display_object": "herbe courte dense",
+      "display_family": "Catalogue · 03 · Plantes, fougères et arbustes"
+    },
+    {
+      "source": "JEU · HerbesCourtes_herbe_courte_fine",
+      "family": "03 · Plantes, fougères et arbustes",
+      "label": "herbe courte fine",
+      "size": [
+        1.0890765190124512,
+        0.9355201721191406,
+        0.36673063039779663
+      ],
+      "key": "('03 · Plantes, fougères et arbustes', 'herbe courte fine')",
+      "display_object": "herbe courte fine",
+      "display_family": "Catalogue · 03 · Plantes, fougères et arbustes"
+    },
+    {
+      "source": "JEU · HerbesCourtes_herbe_courte_rampante",
+      "family": "03 · Plantes, fougères et arbustes",
+      "label": "herbe courte rampante",
+      "size": [
+        1.240614414215088,
+        1.2417335510253906,
+        0.3138341009616852
+      ],
+      "key": "('03 · Plantes, fougères et arbustes', 'herbe courte rampante')",
+      "display_object": "herbe courte rampante",
+      "display_family": "Catalogue · 03 · Plantes, fougères et arbustes"
+    },
+    {
+      "source": "JEU · HerbesHautes_herbe_haute_prairie",
+      "family": "03 · Plantes, fougères et arbustes",
+      "label": "herbe haute prairie",
+      "size": [
+        1.420461654663086,
+        1.3574414253234863,
+        1.0488172769546509
+      ],
+      "key": "('03 · Plantes, fougères et arbustes', 'herbe haute prairie')",
+      "display_object": "herbe haute prairie",
+      "display_family": "Catalogue · 03 · Plantes, fougères et arbustes"
+    },
+    {
+      "source": "JEU · HerbesHautes_herbe_haute_epis",
+      "family": "03 · Plantes, fougères et arbustes",
+      "label": "herbe haute epis",
+      "size": [
+        1.4369962215423584,
+        1.3626132011413574,
+        1.8146458864212036
+      ],
+      "key": "('03 · Plantes, fougères et arbustes', 'herbe haute epis')",
+      "display_object": "herbe haute epis",
+      "display_family": "Catalogue · 03 · Plantes, fougères et arbustes"
+    },
+    {
+      "source": "JEU · HerbesHautes_herbe_haute_balayee",
+      "family": "03 · Plantes, fougères et arbustes",
+      "label": "herbe haute balayee",
+      "size": [
+        1.2554986476898193,
+        1.2906064987182617,
+        0.9805253744125366
+      ],
+      "key": "('03 · Plantes, fougères et arbustes', 'herbe haute balayee')",
+      "display_object": "herbe haute balayee",
+      "display_family": "Catalogue · 03 · Plantes, fougères et arbustes"
+    },
+    {
+      "source": "JEU · Fougeres_fougere_compacte",
+      "family": "03 · Plantes, fougères et arbustes",
+      "label": "fougere compacte",
+      "size": [
+        1.6037187576293945,
+        1.4096145629882812,
+        0.5509905219078064
+      ],
+      "key": "('03 · Plantes, fougères et arbustes', 'fougere compacte')",
+      "display_object": "fougere compacte",
+      "display_family": "Catalogue · 03 · Plantes, fougères et arbustes"
+    },
+    {
+      "source": "JEU · Fougeres_fougere_arquee",
+      "family": "03 · Plantes, fougères et arbustes",
+      "label": "fougere arquee",
+      "size": [
+        2.391160488128662,
+        2.5047788619995117,
+        1.0324034690856934
+      ],
+      "key": "('03 · Plantes, fougères et arbustes', 'fougere arquee')",
+      "display_object": "fougere arquee",
+      "display_family": "Catalogue · 03 · Plantes, fougères et arbustes"
+    },
+    {
+      "source": "JEU · Fougeres_fougere_rosette",
+      "family": "03 · Plantes, fougères et arbustes",
+      "label": "fougere rosette",
+      "size": [
+        1.615065574645996,
+        1.6720099449157715,
+        0.7768236994743347
+      ],
+      "key": "('03 · Plantes, fougères et arbustes', 'fougere rosette')",
+      "display_object": "fougere rosette",
+      "display_family": "Catalogue · 03 · Plantes, fougères et arbustes"
+    },
+    {
+      "source": "JEU · FeuillesLarges_feuilles_lanceolees",
+      "family": "03 · Plantes, fougères et arbustes",
+      "label": "feuilles lanceolees",
+      "size": [
+        1.5932631492614746,
+        1.3802552223205566,
+        0.5844789743423462
+      ],
+      "key": "('03 · Plantes, fougères et arbustes', 'feuilles lanceolees')",
+      "display_object": "feuilles lanceolees",
+      "display_family": "Catalogue · 03 · Plantes, fougères et arbustes"
+    },
+    {
+      "source": "JEU · FeuillesLarges_rosette_ronde",
+      "family": "03 · Plantes, fougères et arbustes",
+      "label": "rosette ronde",
+      "size": [
+        1.2516765594482422,
+        1.1352548599243164,
+        0.48437467217445374
+      ],
+      "key": "('03 · Plantes, fougères et arbustes', 'rosette ronde')",
+      "display_object": "rosette ronde",
+      "display_family": "Catalogue · 03 · Plantes, fougères et arbustes"
+    },
+    {
+      "source": "JEU · FeuillesLarges_laiche_large",
+      "family": "03 · Plantes, fougères et arbustes",
+      "label": "laiche large",
+      "size": [
+        1.5297431945800781,
+        1.6914949417114258,
+        0.6673787832260132
+      ],
+      "key": "('03 · Plantes, fougères et arbustes', 'laiche large')",
+      "display_object": "laiche large",
+      "display_family": "Catalogue · 03 · Plantes, fougères et arbustes"
+    },
+    {
+      "source": "JEU · pin_balaye",
+      "family": "02 · Conifères",
+      "label": "Pin balayé",
+      "size": [
+        6.69873046875,
+        5.91200065612793,
+        8.499999046325684
+      ],
+      "key": "('02 · Conifères', 'Pin balayé')",
+      "display_object": "Pin balayé",
+      "display_family": "Catalogue · 02 · Conifères"
+    },
+    {
+      "source": "JEU · Sapin château · modèle validé avec pousses de cime",
+      "family": "02 · Conifères",
+      "label": "Sapin du château — validé",
+      "size": [
+        5.36529541015625,
+        5.6088361740112305,
+        6.141561508178711
+      ],
+      "key": "('02 · Conifères', 'Sapin du château — validé')",
+      "display_object": "Sapin du château — validé",
+      "display_family": "Catalogue · 02 · Conifères"
+    },
+    {
+      "source": "JEU · touffe_rocheuse",
+      "family": "03 · Plantes, fougères et arbustes",
+      "label": "touffe rocheuse",
+      "size": [
+        1.6306648254394531,
+        1.6258316040039062,
+        0.9019222259521484
+      ],
+      "key": "('03 · Plantes, fougères et arbustes', 'touffe rocheuse')",
+      "display_object": "touffe rocheuse",
+      "display_family": "Catalogue · 03 · Plantes, fougères et arbustes"
+    },
+    {
+      "source": "JEU · Framboisier · baies incluses",
+      "family": "03 · Plantes, fougères et arbustes",
+      "label": "Framboisier · baies incluses",
+      "size": [
+        5.03657865524292,
+        4.123770713806152,
+        3.9089348316192627
+      ],
+      "key": "('03 · Plantes, fougères et arbustes', 'Framboisier · baies incluses')",
+      "display_object": "Framboisier · baies incluses",
+      "display_family": "Catalogue · 03 · Plantes, fougères et arbustes"
+    },
+    {
+      "source": "JEU · BuissonDore · baies incluses",
+      "family": "03 · Plantes, fougères et arbustes",
+      "label": "BuissonDore · baies incluses",
+      "size": [
+        4.393435955047607,
+        4.1674652099609375,
+        3.679737091064453
+      ],
+      "key": "('03 · Plantes, fougères et arbustes', 'BuissonDore · baies incluses')",
+      "display_object": "BuissonDore · baies incluses",
+      "display_family": "Catalogue · 03 · Plantes, fougères et arbustes"
+    },
+    {
+      "source": "JEU · Bleuetier · baies incluses",
+      "family": "03 · Plantes, fougères et arbustes",
+      "label": "Bleuetier · baies incluses",
+      "size": [
+        2.3605363368988037,
+        2.388580322265625,
+        3.613481283187866
+      ],
+      "key": "('03 · Plantes, fougères et arbustes', 'Bleuetier · baies incluses')",
+      "display_object": "Bleuetier · baies incluses",
+      "display_family": "Catalogue · 03 · Plantes, fougères et arbustes"
+    },
+    {
+      "source": "JEU · arbre_macabre_grand",
+      "family": "04 · Végétation maléfique",
+      "label": "arbre macabre grand",
+      "size": [
+        7.162022590637207,
+        5.835034370422363,
+        13.452323913574219
+      ],
+      "key": "('04 · Végétation maléfique', 'arbre macabre grand')",
+      "display_object": "arbre macabre grand",
+      "display_family": "Catalogue · 04 · Végétation maléfique"
+    },
+    {
+      "source": "JEU · arbre_mort_penche",
+      "family": "04 · Végétation maléfique",
+      "label": "arbre mort penche",
+      "size": [
+        4.733894348144531,
+        5.584140300750732,
+        11.699524879455566
+      ],
+      "key": "('04 · Végétation maléfique', 'arbre mort penche')",
+      "display_object": "arbre mort penche",
+      "display_family": "Catalogue · 04 · Végétation maléfique"
+    },
+    {
+      "source": "JEU · arbre_macabre_moyen",
+      "family": "04 · Végétation maléfique",
+      "label": "arbre macabre moyen",
+      "size": [
+        6.136051654815674,
+        5.268146514892578,
+        11.031571388244629
+      ],
+      "key": "('04 · Végétation maléfique', 'arbre macabre moyen')",
+      "display_object": "arbre macabre moyen",
+      "display_family": "Catalogue · 04 · Végétation maléfique"
+    },
+    {
+      "source": "JEU · sapin_corrompu_grand",
+      "family": "04 · Végétation maléfique",
+      "label": "sapin corrompu grand",
+      "size": [
+        6.803528785705566,
+        5.855230331420898,
+        11.899998664855957
+      ],
+      "key": "('04 · Végétation maléfique', 'sapin corrompu grand')",
+      "display_object": "sapin corrompu grand",
+      "display_family": "Catalogue · 04 · Végétation maléfique"
+    },
+    {
+      "source": "JEU · sapin_squelettique_tordu",
+      "family": "04 · Végétation maléfique",
+      "label": "sapin squelettique tordu",
+      "size": [
+        3.6467642784118652,
+        2.8436145782470703,
+        8.60000228881836
+      ],
+      "key": "('04 · Végétation maléfique', 'sapin squelettique tordu')",
+      "display_object": "sapin squelettique tordu",
+      "display_family": "Catalogue · 04 · Végétation maléfique"
+    },
+    {
+      "source": "JEU · souche_evidee_dechiquetee",
+      "family": "04 · Végétation maléfique",
+      "label": "souche evidee dechiquetee",
+      "size": [
+        4.327436447143555,
+        3.273576259613037,
+        2.450000047683716
+      ],
+      "key": "('04 · Végétation maléfique', 'souche evidee dechiquetee')",
+      "display_object": "souche evidee dechiquetee",
+      "display_family": "Catalogue · 04 · Végétation maléfique"
+    },
+    {
+      "source": "JEU · souche_basse_noueuse",
+      "family": "04 · Végétation maléfique",
+      "label": "souche basse noueuse",
+      "size": [
+        5.161539077758789,
+        3.7672109603881836,
+        1.2712435722351074
+      ],
+      "key": "('04 · Végétation maléfique', 'souche basse noueuse')",
+      "display_object": "souche basse noueuse",
+      "display_family": "Catalogue · 04 · Végétation maléfique"
+    },
+    {
+      "source": "JEU · tronc_couche_eclate",
+      "family": "04 · Végétation maléfique",
+      "label": "tronc couche eclate",
+      "size": [
+        5.899998664855957,
+        1.4994949102401733,
+        1.9383459091186523
+      ],
+      "key": "('04 · Végétation maléfique', 'tronc couche eclate')",
+      "display_object": "tronc couche eclate",
+      "display_family": "Catalogue · 04 · Végétation maléfique"
+    },
+    {
+      "source": "JEU · Ronces",
+      "family": "04 · Végétation maléfique",
+      "label": "Ronces",
+      "size": [
+        2.7746434211730957,
+        2.3791277408599854,
+        1.6999998092651367
+      ],
+      "key": "('04 · Végétation maléfique', 'Ronces')",
+      "display_object": "Ronces",
+      "display_family": "Catalogue · 04 · Végétation maléfique"
+    },
+    {
+      "source": "JEU · feuilles_mortes_brindilles",
+      "family": "04 · Végétation maléfique",
+      "label": "feuilles mortes brindilles",
+      "size": [
+        2.375930070877075,
+        2.390230655670166,
+        1.6441683769226074
+      ],
+      "key": "('04 · Végétation maléfique', 'feuilles mortes brindilles')",
+      "display_object": "feuilles mortes brindilles",
+      "display_family": "Catalogue · 04 · Végétation maléfique"
+    },
+    {
+      "source": "JEU · nappe_feuilles_dispersees",
+      "family": "04 · Végétation maléfique",
+      "label": "nappe feuilles dispersees",
+      "size": [
+        4.307746887207031,
+        3.076230049133301,
+        0.1306733936071396
+      ],
+      "key": "('04 · Végétation maléfique', 'nappe feuilles dispersees')",
+      "display_object": "nappe feuilles dispersees",
+      "display_family": "Catalogue · 04 · Végétation maléfique"
+    },
+    {
+      "source": "JEU · tas_feuilles_mortes_01",
+      "family": "04 · Végétation maléfique",
+      "label": "tas feuilles mortes 01",
+      "size": [
+        3.3897273540496826,
+        3.720721960067749,
+        0.5846021771430969
+      ],
+      "key": "('04 · Végétation maléfique', 'tas feuilles mortes 01')",
+      "display_object": "tas feuilles mortes 01",
+      "display_family": "Catalogue · 04 · Végétation maléfique"
+    },
+    {
+      "source": "JEU · CaveMushroom · récolte",
+      "family": "08 · Champignons",
+      "label": "Champignon de grotte",
+      "size": [
+        0.2830047607421875,
+        0.29096221923828125,
+        0.347095251083374
+      ],
+      "key": "('08 · Champignons', 'Champignon de grotte')",
+      "display_object": "Champignon de grotte",
+      "display_family": "Catalogue · 08 · Champignons"
+    },
+    {
+      "source": "JEU · Tile_01_cretes_des_brumes · arbre 001",
+      "family": "01 · Grands arbres du jeu",
+      "label": "Arbre de forêt — essence 3",
+      "size": [
+        12.467262268066406,
+        9.837692260742188,
+        18.25722312927246
+      ],
+      "key": "('forest-species', 2)",
+      "display_object": "Arbre de forêt — essence 3",
+      "display_family": "Catalogue · 01 · Grands arbres du jeu"
+    },
+    {
+      "source": "JEU · Tile_01_cretes_des_brumes · arbre 002",
+      "family": "01 · Grands arbres du jeu",
+      "label": "Arbre de forêt — essence 1",
+      "size": [
+        6.4225006103515625,
+        7.80816650390625,
+        11.044112205505371
+      ],
+      "key": "('forest-species', 0)",
+      "display_object": "Arbre de forêt — essence 1",
+      "display_family": "Catalogue · 01 · Grands arbres du jeu"
+    },
+    {
+      "source": "JEU · Tile_01_cretes_des_brumes · arbre 003",
+      "family": "01 · Grands arbres du jeu",
+      "label": "Arbre de forêt — essence 2",
+      "size": [
+        8.607376098632812,
+        9.91292953491211,
+        14.544755935668945
+      ],
+      "key": "('forest-species', 1)",
+      "display_object": "Arbre de forêt — essence 2",
+      "display_family": "Catalogue · 01 · Grands arbres du jeu"
+    },
+    {
+      "source": "JEU · Tile_01_cretes_des_brumes · arbre 010",
+      "family": "01 · Grands arbres du jeu",
+      "label": "Arbre de forêt — essence 4",
+      "size": [
+        11.127899169921875,
+        8.32373046875,
+        15.70443344116211
+      ],
+      "key": "('forest-species', 3)",
+      "display_object": "Arbre de forêt — essence 4",
+      "display_family": "Catalogue · 01 · Grands arbres du jeu"
+    },
+    {
+      "source": "0001 · Arbre_1",
+      "family": "02 · Conifères",
+      "label": "Sapin géométrique — ancien modèle",
+      "size": [
+        3.8607139587402344,
+        3.763917922973633,
+        5.5
+      ],
+      "key": "('geometric-fir',)",
+      "display_object": "Sapin géométrique — ancien modèle",
+      "display_family": "Catalogue · 02 · Conifères"
+    },
+    {
+      "source": "0010 · Berge • Roseau",
+      "family": "11 · Roseaux, bois mort et mousses",
+      "label": "Roseau",
+      "size": [
+        0.14483261108398438,
+        0.0449981689453125,
+        1.1621719598770142
+      ],
+      "key": "('reed',)",
+      "display_object": "Roseau",
+      "display_family": "Catalogue · 11 · Roseaux, bois mort et mousses"
+    },
+    {
+      "source": "0510 · Date_Palm_East",
+      "family": "07 · Palmiers",
+      "label": "Palmier East",
+      "size": [
+        5.509102821350098,
+        5.618831634521484,
+        7.2336273193359375
+      ],
+      "key": "('07 · Palmiers', 'Palmier East')",
+      "display_object": "Palmier East",
+      "display_family": "Catalogue · 07 · Palmiers"
+    },
+    {
+      "source": "0511 · Date_Palm_West",
+      "family": "07 · Palmiers",
+      "label": "Palmier West",
+      "size": [
+        5.588871955871582,
+        5.620319843292236,
+        6.039615631103516
+      ],
+      "key": "('07 · Palmiers', 'Palmier West')",
+      "display_object": "Palmier West",
+      "display_family": "Catalogue · 07 · Palmiers"
+    },
+    {
+      "source": "0512 · Ascension_Mousse_008",
+      "family": "11 · Roseaux, bois mort et mousses",
+      "label": "Mousse d’escalier",
+      "size": [
+        0.4720611572265625,
+        0.5317802429199219,
+        0.09000015258789062
+      ],
+      "key": "('stair-moss',)",
+      "display_object": "Mousse d’escalier",
+      "display_family": "Catalogue · 11 · Roseaux, bois mort et mousses"
+    },
+    {
+      "source": "0559 · Vigie_Mousse_Fondation",
+      "family": "11 · Roseaux, bois mort et mousses",
+      "label": "Vigie Mousse Fondation",
+      "size": [
+        0.41774749755859375,
+        0.3873291015625,
+        0.09000015258789062
+      ],
+      "key": "('environment-detail', 'Vigie_Mousse_Fondation')",
+      "display_object": "Vigie Mousse Fondation",
+      "display_family": "Catalogue · 11 · Roseaux, bois mort et mousses"
+    },
+    {
+      "source": "0587 · Vigie_Mousse_Mur",
+      "family": "11 · Roseaux, bois mort et mousses",
+      "label": "Vigie Mousse Mur",
+      "size": [
+        0.47251129150390625,
+        0.7140274047851562,
+        0.09000015258789062
+      ],
+      "key": "('environment-detail', 'Vigie_Mousse_Mur')",
+      "display_object": "Vigie Mousse Mur",
+      "display_family": "Catalogue · 11 · Roseaux, bois mort et mousses"
+    },
+    {
+      "source": "0744 · Bois mort • branche brisée",
+      "family": "11 · Roseaux, bois mort et mousses",
+      "label": "Bois mort — branche brisée",
+      "size": [
+        0.65352463722229,
+        1.1103906631469727,
+        0.9333745241165161
+      ],
+      "key": "('environment-detail', 'Bois mort • branche brisée')",
+      "display_object": "Bois mort — branche brisée",
+      "display_family": "Catalogue · 11 · Roseaux, bois mort et mousses"
+    },
+    {
+      "source": "0747 · Bois mort • passage sur la rivière",
+      "family": "11 · Roseaux, bois mort et mousses",
+      "label": "Bois mort — passage sur la rivière",
+      "size": [
+        8.645423889160156,
+        3.2032227516174316,
+        2.016007423400879
+      ],
+      "key": "('environment-detail', 'Bois mort • passage sur la rivière')",
+      "display_object": "Bois mort — passage sur la rivière",
+      "display_family": "Catalogue · 11 · Roseaux, bois mort et mousses"
+    },
+    {
+      "source": "0996 · Fougere / frondes",
+      "family": "03 · Plantes, fougères et arbustes",
+      "label": "Fougère de l’oasis",
+      "size": [
+        2.5054550170898438,
+        2.477569580078125,
+        0.5349221229553223
+      ],
+      "key": "('ground-prototype', 'Fougere / frondes')",
+      "display_object": "Fougère de l’oasis",
+      "display_family": "Catalogue · 03 · Plantes, fougères et arbustes"
+    },
+    {
+      "source": "1088 · Fougères • frondes découpées",
+      "family": "03 · Plantes, fougères et arbustes",
+      "label": "Fougère de forêt",
+      "size": [
+        34.230743408203125,
+        38.19340896606445,
+        2.874026298522949
+      ],
+      "key": "('ground-prototype', 'Fougères • frondes découpées')",
+      "display_object": "Fougère de forêt",
+      "display_family": "Catalogue · 03 · Plantes, fougères et arbustes"
+    },
+    {
+      "source": "2027 · Herbes • tapis de lames effilées",
+      "family": "03 · Plantes, fougères et arbustes",
+      "label": "Tapis d’herbes — forêt",
+      "size": [
+        46.38344955444336,
+        48.323516845703125,
+        3.4309723377227783
+      ],
+      "key": "('ground-prototype', 'Herbes • tapis de lames effilées')",
+      "display_object": "Tapis d’herbes — forêt",
+      "display_family": "Catalogue · 03 · Plantes, fougères et arbustes"
+    },
+    {
+      "source": "2028 · Library_Grass",
+      "family": "03 · Plantes, fougères et arbustes",
+      "label": "Touffe d’herbe — forêt",
+      "size": [
+        3.3901538848876953,
+        4.465392589569092,
+        1.0952167510986328
+      ],
+      "key": "('ground-prototype', 'Library_Grass')",
+      "display_object": "Touffe d’herbe — forêt",
+      "display_family": "Catalogue · 03 · Plantes, fougères et arbustes"
+    },
+    {
+      "source": "2029 · Mousse • chapeau de roche",
+      "family": "11 · Roseaux, bois mort et mousses",
+      "label": "Mousse — chapeau de roche",
+      "size": [
+        3.10495662689209,
+        2.449178695678711,
+        0.45118093490600586
+      ],
+      "key": "('environment-detail', 'Mousse • chapeau de roche')",
+      "display_object": "Mousse — chapeau de roche",
+      "display_family": "Catalogue · 11 · Roseaux, bois mort et mousses"
+    },
+    {
+      "source": "2035 · Palmier oasis / Palmier / tronc annele-col",
+      "family": "07 · Palmiers",
+      "label": "Palmier de l’oasis",
+      "size": [
+        3.5265979766845703,
+        5.595001220703125,
+        7.730804920196533
+      ],
+      "key": "('oasis-palm',)",
+      "display_object": "Palmier de l’oasis",
+      "display_family": "Catalogue · 07 · Palmiers"
+    },
+    {
+      "source": "2225 · 01_Chene",
+      "family": "05 · Arbres MTree",
+      "label": "Chene",
+      "size": [
+        13.626441955566406,
+        12.304872512817383,
+        12.701330184936523
+      ],
+      "key": "('mtree', '01_Chene')",
+      "display_object": "Chene",
+      "display_family": "Catalogue · 05 · Arbres MTree"
+    },
+    {
+      "source": "2226 · 02_Arbre_mort",
+      "family": "05 · Arbres MTree",
+      "label": "Arbre mort",
+      "size": [
+        13.080329895019531,
+        11.333807945251465,
+        12.702402114868164
+      ],
+      "key": "('mtree', '02_Arbre_mort')",
+      "display_object": "Arbre mort",
+      "display_family": "Catalogue · 05 · Arbres MTree"
+    },
+    {
+      "source": "2227 · 03_Saule",
+      "family": "05 · Arbres MTree",
+      "label": "Saule",
+      "size": [
+        18.095645904541016,
+        20.160011291503906,
+        19.21714210510254
+      ],
+      "key": "('mtree', '03_Saule')",
+      "display_object": "Saule",
+      "display_family": "Catalogue · 05 · Arbres MTree"
+    },
+    {
+      "source": "2228 · 04_Geant_45m",
+      "family": "05 · Arbres MTree",
+      "label": "Geant 45m",
+      "size": [
+        20.52939796447754,
+        19.049949645996094,
+        48.59134292602539
+      ],
+      "key": "('mtree', '04_Geant_45m')",
+      "display_object": "Geant 45m",
+      "display_family": "Catalogue · 05 · Arbres MTree"
+    },
+    {
+      "source": "2229 · 05_Geant_60m",
+      "family": "05 · Arbres MTree",
+      "label": "Geant 60m",
+      "size": [
+        26.867311477661133,
+        26.782981872558594,
+        62.47141647338867
+      ],
+      "key": "('mtree', '05_Geant_60m')",
+      "display_object": "Geant 60m",
+      "display_family": "Catalogue · 05 · Arbres MTree"
+    },
+    {
+      "source": "2230 · 06_Geant_large",
+      "family": "05 · Arbres MTree",
+      "label": "Geant large",
+      "size": [
+        36.161598205566406,
+        36.66228485107422,
+        58.7843017578125
+      ],
+      "key": "('mtree', '06_Geant_large')",
+      "display_object": "Geant large",
+      "display_family": "Catalogue · 05 · Arbres MTree"
+    },
+    {
+      "source": "2231 · Leaf_123",
+      "family": "10 · Feuilles et accessoires végétaux",
+      "label": "Feuille 123",
+      "size": [
+        0.3563261330127716,
+        1.0282297134399414,
+        0.1067352294921875
+      ],
+      "key": "('mtree-resource', 'Leaf_123')",
+      "display_object": "Feuille 123",
+      "display_family": "Catalogue · 10 · Feuilles et accessoires végétaux"
+    },
+    {
+      "source": "2232 · Leaf_123_leger",
+      "family": "10 · Feuilles et accessoires végétaux",
+      "label": "Feuille 123 — légère",
+      "size": [
+        0.3563261330127716,
+        1.0282297134399414,
+        0.034999847412109375
+      ],
+      "key": "('mtree-resource', 'Leaf_123_leger')",
+      "display_object": "Feuille 123 — légère",
+      "display_family": "Catalogue · 10 · Feuilles et accessoires végétaux"
+    },
+    {
+      "source": "2233 · Leaf_42",
+      "family": "10 · Feuilles et accessoires végétaux",
+      "label": "Feuille 42",
+      "size": [
+        2.0140204429626465,
+        2.845641613006592,
+        0.13329315185546875
+      ],
+      "key": "('mtree-resource', 'Leaf_42')",
+      "display_object": "Feuille 42",
+      "display_family": "Catalogue · 10 · Feuilles et accessoires végétaux"
+    },
+    {
+      "source": "2234 · Leaf_42_leger",
+      "family": "10 · Feuilles et accessoires végétaux",
+      "label": "Feuille 42 — légère",
+      "size": [
+        2.0140204429626465,
+        2.845641613006592,
+        0.034999847412109375
+      ],
+      "key": "('mtree-resource', 'Leaf_42_leger')",
+      "display_object": "Feuille 42 — légère",
+      "display_family": "Catalogue · 10 · Feuilles et accessoires végétaux"
+    },
+    {
+      "source": "2235 · Camp_Plante_01",
+      "family": "09 · Plantes du camp",
+      "label": "Plante 01",
+      "size": [
+        0.06604874134063721,
+        0.0944444015622139,
+        0.04614228010177612
+      ],
+      "key": "('09 · Plantes du camp', 'Plante 01')",
+      "display_object": "Plante 01",
+      "display_family": "Catalogue · 09 · Plantes du camp"
+    },
+    {
+      "source": "2236 · Camp_Plante_02",
+      "family": "09 · Plantes du camp",
+      "label": "Plante 02",
+      "size": [
+        0.08416545391082764,
+        0.0679083913564682,
+        0.04995875060558319
+      ],
+      "key": "('09 · Plantes du camp', 'Plante 02')",
+      "display_object": "Plante 02",
+      "display_family": "Catalogue · 09 · Plantes du camp"
+    },
+    {
+      "source": "2237 · Camp_Plante_03",
+      "family": "09 · Plantes du camp",
+      "label": "Plante 03",
+      "size": [
+        0.07111853361129761,
+        0.060116082429885864,
+        0.04774126410484314
+      ],
+      "key": "('09 · Plantes du camp', 'Plante 03')",
+      "display_object": "Plante 03",
+      "display_family": "Catalogue · 09 · Plantes du camp"
+    },
+    {
+      "source": "2238 · Camp_Plante_04",
+      "family": "09 · Plantes du camp",
+      "label": "Plante 04",
+      "size": [
+        0.06547623872756958,
+        0.04622602462768555,
+        0.0383220911026001
+      ],
+      "key": "('09 · Plantes du camp', 'Plante 04')",
+      "display_object": "Plante 04",
+      "display_family": "Catalogue · 09 · Plantes du camp"
+    },
+    {
+      "source": "2239 · Camp_Plante_05",
+      "family": "09 · Plantes du camp",
+      "label": "Plante 05",
+      "size": [
+        0.08327338099479675,
+        0.11339139938354492,
+        0.02098923921585083
+      ],
+      "key": "('09 · Plantes du camp', 'Plante 05')",
+      "display_object": "Plante 05",
+      "display_family": "Catalogue · 09 · Plantes du camp"
+    },
+    {
+      "source": "2240 · Camp_Plante_06",
+      "family": "09 · Plantes du camp",
+      "label": "Plante 06",
+      "size": [
+        0.07004278898239136,
+        0.08599825948476791,
+        0.012938648462295532
+      ],
+      "key": "('09 · Plantes du camp', 'Plante 06')",
+      "display_object": "Plante 06",
+      "display_family": "Catalogue · 09 · Plantes du camp"
+    },
+    {
+      "source": "2241 · Camp_Plante_07_Centre",
+      "family": "09 · Plantes du camp",
+      "label": "Plante 07 Centre",
+      "size": [
+        0.03420008718967438,
+        0.03170490264892578,
+        0.04397270083427429
+      ],
+      "key": "('09 · Plantes du camp', 'Plante 07 Centre')",
+      "display_object": "Plante 07 Centre",
+      "display_family": "Catalogue · 09 · Plantes du camp"
+    },
+    {
+      "source": "2242 · Camp_Plante_07_Droite",
+      "family": "09 · Plantes du camp",
+      "label": "Plante 07 Droite",
+      "size": [
+        0.03889843821525574,
+        0.05886882543563843,
+        0.02730385959148407
+      ],
+      "key": "('09 · Plantes du camp', 'Plante 07 Droite')",
+      "display_object": "Plante 07 Droite",
+      "display_family": "Catalogue · 09 · Plantes du camp"
+    },
+    {
+      "source": "2243 · Camp_Plante_07_Gauche",
+      "family": "09 · Plantes du camp",
+      "label": "Plante 07 Gauche",
+      "size": [
+        0.037159740924835205,
+        0.051749467849731445,
+        0.030161499977111816
+      ],
+      "key": "('09 · Plantes du camp', 'Plante 07 Gauche')",
+      "display_object": "Plante 07 Gauche",
+      "display_family": "Catalogue · 09 · Plantes du camp"
+    },
+    {
+      "source": "2244 · Camp_Plante_08",
+      "family": "09 · Plantes du camp",
+      "label": "Plante 08",
+      "size": [
+        0.08302739262580872,
+        0.07545031607151031,
+        0.012403279542922974
+      ],
+      "key": "('09 · Plantes du camp', 'Plante 08')",
+      "display_object": "Plante 08",
+      "display_family": "Catalogue · 09 · Plantes du camp"
+    },
+    {
+      "source": "2245 · Camp_Plante_09",
+      "family": "09 · Plantes du camp",
+      "label": "Plante 09",
+      "size": [
+        0.06412352621555328,
+        0.07081043720245361,
+        0.010972678661346436
+      ],
+      "key": "('09 · Plantes du camp', 'Plante 09')",
+      "display_object": "Plante 09",
+      "display_family": "Catalogue · 09 · Plantes du camp"
+    },
+    {
+      "source": "2246 · Arbre géant / Alpha",
+      "family": "06 · Arbres géants",
+      "label": "Géant Alpha",
+      "size": [
+        54.836151123046875,
+        46.43058776855469,
+        77.24932861328125
+      ],
+      "key": "('06 · Arbres géants', 'Géant Alpha')",
+      "display_object": "Géant Alpha",
+      "display_family": "Catalogue · 06 · Arbres géants"
+    },
+    {
+      "source": "2247 · Arbre géant / Beta",
+      "family": "06 · Arbres géants",
+      "label": "Géant Beta",
+      "size": [
+        45.01063537597656,
+        45.36241149902344,
+        71.97063446044922
+      ],
+      "key": "('06 · Arbres géants', 'Géant Beta')",
+      "display_object": "Géant Beta",
+      "display_family": "Catalogue · 06 · Arbres géants"
+    },
+    {
+      "source": "2248 · Arbre géant / Gamma",
+      "family": "06 · Arbres géants",
+      "label": "Géant Gamma",
+      "size": [
+        45.51482391357422,
+        40.30756759643555,
+        78.00395965576172
+      ],
+      "key": "('06 · Arbres géants', 'Géant Gamma')",
+      "display_object": "Géant Gamma",
+      "display_family": "Catalogue · 06 · Arbres géants"
+    },
+    {
+      "source": "2249 · Arbre géant / Sentinelle_Est",
+      "family": "06 · Arbres géants",
+      "label": "Géant Sentinelle_Est",
+      "size": [
+        35.197261810302734,
+        39.91822052001953,
+        56.20409393310547
+      ],
+      "key": "('06 · Arbres géants', 'Géant Sentinelle_Est')",
+      "display_object": "Géant Sentinelle_Est",
+      "display_family": "Catalogue · 06 · Arbres géants"
+    },
+    {
+      "source": "2250 · Arbre géant / Sentinelle_Nord",
+      "family": "06 · Arbres géants",
+      "label": "Géant Sentinelle_Nord",
+      "size": [
+        39.85637664794922,
+        37.74842834472656,
+        62.50046920776367
+      ],
+      "key": "('06 · Arbres géants', 'Géant Sentinelle_Nord')",
+      "display_object": "Géant Sentinelle_Nord",
+      "display_family": "Catalogue · 06 · Arbres géants"
+    },
+    {
+      "source": "2251 · Arbre géant / Sentinelle_Ouest",
+      "family": "06 · Arbres géants",
+      "label": "Géant Sentinelle_Ouest",
+      "size": [
+        40.13582992553711,
+        40.84502029418945,
+        57.77134704589844
+      ],
+      "key": "('06 · Arbres géants', 'Géant Sentinelle_Ouest')",
+      "display_object": "Géant Sentinelle_Ouest",
+      "display_family": "Catalogue · 06 · Arbres géants"
+    },
+    {
+      "source": "2252 · Arbre géant / Sentinelle_Sud",
+      "family": "06 · Arbres géants",
+      "label": "Géant Sentinelle_Sud",
+      "size": [
+        36.6130485534668,
+        38.403446197509766,
+        59.47163772583008
+      ],
+      "key": "('06 · Arbres géants', 'Géant Sentinelle_Sud')",
+      "display_object": "Géant Sentinelle_Sud",
+      "display_family": "Catalogue · 06 · Arbres géants"
+    },
+    {
+      "source": "2253 · Champignon_Ascension_P1_01",
+      "family": "08 · Champignons",
+      "label": "Champignon géant — ambre",
+      "size": [
+        3.668457269668579,
+        3.933920383453369,
+        0.6299999952316284
+      ],
+      "key": "('giantmush', 'amber')",
+      "display_object": "Champignon géant — ambre",
+      "display_family": "Catalogue · 08 · Champignons"
+    },
+    {
+      "source": "2265 · Champignon_Ascension_P2_01",
+      "family": "08 · Champignons",
+      "label": "Champignon géant — cyan",
+      "size": [
+        4.308394432067871,
+        3.014413833618164,
+        0.6800003051757812
+      ],
+      "key": "('giantmush', 'cyan')",
+      "display_object": "Champignon géant — cyan",
+      "display_family": "Catalogue · 08 · Champignons"
+    },
+    {
+      "source": "2306 · Conifère / sapin élancé",
+      "family": "02 · Conifères",
+      "label": "Sapin élancé — modèle Meshy",
+      "size": [
+        5.792776107788086,
+        5.802290916442871,
+        11.0
+      ],
+      "key": "('02 · Conifères', 'Sapin élancé — modèle Meshy')",
+      "display_object": "Sapin élancé — modèle Meshy",
+      "display_family": "Catalogue · 02 · Conifères"
+    },
+    {
+      "source": "2329 · Maelor_Belt_Herbs",
+      "family": "10 · Feuilles et accessoires végétaux",
+      "label": "Belt Herbs",
+      "size": [
+        0.0792650431394577,
+        0.08216440677642822,
+        0.18426203727722168
+      ],
+      "key": "('10 · Feuilles et accessoires végétaux', 'Belt Herbs')",
+      "display_object": "Belt Herbs",
+      "display_family": "Catalogue · 10 · Feuilles et accessoires végétaux"
+    },
+    {
+      "source": "2330 · Maelor_Staff_Vine",
+      "family": "10 · Feuilles et accessoires végétaux",
+      "label": "Staff Vine",
+      "size": [
+        0.08472135663032532,
+        0.08390533179044724,
+        1.1749423742294312
+      ],
+      "key": "('10 · Feuilles et accessoires végétaux', 'Staff Vine')",
+      "display_object": "Staff Vine",
+      "display_family": "Catalogue · 10 · Feuilles et accessoires végétaux"
+    },
+    {
+      "source": "2349 · Block_Waist_Herbs",
+      "family": "10 · Feuilles et accessoires végétaux",
+      "label": "Block Waist Herbs",
+      "size": [
+        0.08559510111808777,
+        0.08863270282745361,
+        0.1653834581375122
+      ],
+      "key": "('10 · Feuilles et accessoires végétaux', 'Block Waist Herbs')",
+      "display_object": "Block Waist Herbs",
+      "display_family": "Catalogue · 10 · Feuilles et accessoires végétaux"
+    },
+    {
+      "source": "2399 · Maelor_Backpack_Leaf_0",
+      "family": "10 · Feuilles et accessoires végétaux",
+      "label": "Backpack Leaf 0",
+      "size": [
+        0.10716957598924637,
+        0.11392426490783691,
+        0.20451390743255615
+      ],
+      "key": "('10 · Feuilles et accessoires végétaux', 'Backpack Leaf 0')",
+      "display_object": "Backpack Leaf 0",
+      "display_family": "Catalogue · 10 · Feuilles et accessoires végétaux"
+    }
+  ],
+  "all_original_collections_preserved": true
+}

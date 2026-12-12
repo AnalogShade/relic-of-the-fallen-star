@@ -7,12 +7,10 @@ desktop.ini
 __pycache__/
 *.pyc
 
-# Logs et captures temporaires à la racine
-/*.log
+# Logs et captures temporaires
+*.log
 
-# Sources 3D, environnements, audio brut et dossiers de travail locaux (hors dépôt Git)
-3D MODELS/
-environments/
+# Dossiers de travail locaux, caches et artefacts temporaires (hors dépôt Git)
 diagnostics/
 builds/Windows/
 builds/Linux/

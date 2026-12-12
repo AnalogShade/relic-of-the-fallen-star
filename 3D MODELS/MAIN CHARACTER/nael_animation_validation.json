@@ -1,0 +1,47 @@
+{
+  "Nael_Walk_Loop": {
+    "frames": [
+      1.0,
+      37.0
+    ],
+    "ground_min": -4.911371433991008e-07,
+    "ground_max": 1.2835710094805108e-06,
+    "endpoint_matrix_error": 4.291534423828125e-05
+  },
+  "Nael_Run_Loop": {
+    "frames": [
+      1.0,
+      25.0
+    ],
+    "ground_min": -4.727551470296021e-07,
+    "ground_max": 1.1963804809056455e-06,
+    "endpoint_matrix_error": 5.340576171875e-05
+  },
+  "Nael_Idle_Breathe_Loop": {
+    "frames": [
+      1.0,
+      121.0
+    ],
+    "ground_min": 1.0680344075808534e-07,
+    "ground_max": 1.0680344075808534e-07,
+    "endpoint_matrix_error": 0.0
+  },
+  "Nael_FrontFlip": {
+    "frames": [
+      1.0,
+      61.0
+    ],
+    "ground_min": -4.7258842528208334e-07,
+    "ground_max": 18.92450714111328,
+    "endpoint_matrix_error": 0.0
+  },
+  "Nael_Jump": {
+    "frames": [
+      1.0,
+      61.0
+    ],
+    "ground_min": -4.7258842528208334e-07,
+    "ground_max": 13.107357025146484,
+    "endpoint_matrix_error": 0.0
+  }
+}

@@ -1,0 +1,4 @@
+from pathlib import Path
+p=Path('godot/scripts/player.gd');s=p.read_text(encoding='utf-8-sig');s=s.replace('\tvar camera := get_viewport().get_camera_3d()\n\tvar direction: Vector3', '\tif not start_claw(): return false\n\tclaw_hit_applied = true\n\tvar camera := get_viewport().get_camera_3d()\n\tvar direction: Vector3');p.write_text(s,encoding='utf-8')
+p=Path('godot/scripts/axe_manager.gd');s=p.read_text(encoding='utf-8-sig').replace('\tif bag.equipment.has("axe"): return','\tif bag.equipment.has("axe") or not get_tree().get_nodes_in_group("world_axe").is_empty(): return');p.write_text(s,encoding='utf-8')
+p=Path('godot/scenes/forest_test.tscn');s=p.read_text(encoding='utf-8').replace('CLIC GAUCHE  Coup de griffe','CLIC GAUCHE  Attaquer    CTRL + CLIC  Lancer la hache    F  Ramasser');p.write_text(s,encoding='utf-8')

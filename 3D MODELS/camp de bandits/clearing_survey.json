@@ -1,0 +1,555 @@
+{
+  "collections": [
+    "02_Vallee_des_sources",
+    "02_Vallee_des_sources / 01 Terrain",
+    "02_Vallee_des_sources / 02 Eau",
+    "02_Vallee_des_sources / 03 Arbres",
+    "02_Vallee_des_sources / 04 Canop\u00e9e",
+    "02_Vallee_des_sources / 05 Rochers",
+    "02_Vallee_des_sources / 06 Sous-bois",
+    "02_Vallee_des_sources / 07 Sentiers",
+    "02_Vallee_des_sources / 08 Rep\u00e8res",
+    "16_Porte_des_sources"
+  ],
+  "nearby": [
+    {
+      "name": "Berge \u2022 Roseau.039",
+      "loc": [
+        20.194686889648438,
+        54.09749221801758,
+        -0.09421205520629883
+      ],
+      "collection": [
+        "05 \u2022 Banni\u00e8res et v\u00e9g\u00e9tation"
+      ]
+    },
+    {
+      "name": "Berge \u2022 Roseau.040",
+      "loc": [
+        20.469623565673828,
+        54.143089294433594,
+        -0.12767094373703003
+      ],
+      "collection": [
+        "05 \u2022 Banni\u00e8res et v\u00e9g\u00e9tation"
+      ]
+    },
+    {
+      "name": "Berge \u2022 Roseau.041",
+      "loc": [
+        20.393047332763672,
+        54.321475982666016,
+        -0.21501754224300385
+      ],
+      "collection": [
+        "05 \u2022 Banni\u00e8res et v\u00e9g\u00e9tation"
+      ]
+    },
+    {
+      "name": "Berge \u2022 Roseau.107",
+      "loc": [
+        15.034080505371094,
+        53.661338806152344,
+        0.0415324866771698
+      ],
+      "collection": [
+        "05 \u2022 Banni\u00e8res et v\u00e9g\u00e9tation"
+      ]
+    },
+    {
+      "name": "Berge \u2022 Roseau.201",
+      "loc": [
+        27.539199829101562,
+        53.25837707519531,
+        -0.18954996764659882
+      ],
+      "collection": [
+        "05 \u2022 Banni\u00e8res et v\u00e9g\u00e9tation"
+      ]
+    },
+    {
+      "name": "Berge \u2022 Roseau.202",
+      "loc": [
+        27.46173095703125,
+        53.4149055480957,
+        -0.1411147266626358
+      ],
+      "collection": [
+        "05 \u2022 Banni\u00e8res et v\u00e9g\u00e9tation"
+      ]
+    },
+    {
+      "name": "Berge \u2022 Roseau.203",
+      "loc": [
+        27.406597137451172,
+        53.287723541259766,
+        0.050095975399017334
+      ],
+      "collection": [
+        "05 \u2022 Banni\u00e8res et v\u00e9g\u00e9tation"
+      ]
+    },
+    {
+      "name": "Douve \u2022 Couronnement de pierre.244",
+      "loc": [
+        29.029998779296875,
+        52.70500183105469,
+        -0.019999999552965164
+      ],
+      "collection": [
+        "01 \u2022 \u00celot, berges et douves"
+      ]
+    },
+    {
+      "name": "Douve \u2022 Couronnement de pierre.245",
+      "loc": [
+        28.010000228881836,
+        54.03099822998047,
+        -0.019999999552965164
+      ],
+      "collection": [
+        "01 \u2022 \u00celot, berges et douves"
+      ]
+    },
+    {
+      "name": "Douve \u2022 Couronnement de pierre.246",
+      "loc": [
+        26.98999786376953,
+        55.35700225830078,
+        -0.019999999552965164
+      ],
+      "collection": [
+        "01 \u2022 \u00celot, berges et douves"
+      ]
+    },
+    {
+      "name": "Douve \u2022 Couronnement de pierre.247",
+      "loc": [
+        25.645456314086914,
+        55.88091278076172,
+        -0.019999999552965164
+      ],
+      "collection": [
+        "01 \u2022 \u00celot, berges et douves"
+      ]
+    },
+    {
+      "name": "Douve \u2022 Couronnement de pierre.248",
+      "loc": [
+        23.976362228393555,
+        55.60272979736328,
+        -0.019999999552965164
+      ],
+      "collection": [
+        "01 \u2022 \u00celot, berges et douves"
+      ]
+    },
+    {
+      "name": "Douve \u2022 Couronnement de pierre.249",
+      "loc": [
+        22.307273864746094,
+        55.324546813964844,
+        -0.019999999552965164
+      ],
+      "collection": [
+        "01 \u2022 \u00celot, berges et douves"
+      ]
+    },
+    {
+      "name": "Douve \u2022 Couronnement de pierre.250",
+      "loc": [
+        20.638179779052734,
+        55.046363830566406,
+        -0.019999999552965164
+      ],
+      "collection": [
+        "01 \u2022 \u00celot, berges et douves"
+      ]
+    },
+    {
+      "name": "Douve \u2022 Couronnement de pierre.251",
+      "loc": [
+        18.969091415405273,
+        54.76818084716797,
+        -0.019999999552965164
+      ],
+      "collection": [
+        "01 \u2022 \u00celot, berges et douves"
+      ]
+    },
+    {
+      "name": "Douve \u2022 Couronnement de pierre.252",
+      "loc": [
+        17.299999237060547,
+        54.4900016784668,
+        -0.019999999552965164
+      ],
+      "collection": [
+        "01 \u2022 \u00celot, berges et douves"
+      ]
+    },
+    {
+      "name": "Douve \u2022 Couronnement de pierre.253",
+      "loc": [
+        15.630908966064453,
+        54.21181869506836,
+        -0.019999999552965164
+      ],
+      "collection": [
+        "01 \u2022 \u00celot, berges et douves"
+      ]
+    },
+    {
+      "name": "Grass_02_Vallee_des_sources_011",
+      "loc": [
+        21.173583984375,
+        62.770633697509766,
+        2.390399694442749
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 06 Sous-bois"
+      ]
+    },
+    {
+      "name": "Grass_02_Vallee_des_sources_019",
+      "loc": [
+        24.88775634765625,
+        54.75815200805664,
+        2.355379104614258
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 06 Sous-bois"
+      ]
+    },
+    {
+      "name": "Grass_02_Vallee_des_sources_025",
+      "loc": [
+        27.328414916992188,
+        60.76239776611328,
+        4.313870429992676
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 06 Sous-bois"
+      ]
+    },
+    {
+      "name": "Grass_02_Vallee_des_sources_040",
+      "loc": [
+        28.236204147338867,
+        64.03568267822266,
+        4.889954566955566
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 06 Sous-bois"
+      ]
+    },
+    {
+      "name": "Grass_02_Vallee_des_sources_048",
+      "loc": [
+        22.71932601928711,
+        53.3829345703125,
+        2.062509775161743
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 06 Sous-bois"
+      ]
+    },
+    {
+      "name": "Grass_02_Vallee_des_sources_049",
+      "loc": [
+        18.110143661499023,
+        50.343910217285156,
+        1.681634783744812
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 06 Sous-bois"
+      ]
+    },
+    {
+      "name": "Grass_02_Vallee_des_sources_056",
+      "loc": [
+        19.605567932128906,
+        59.399986267089844,
+        2.149721145629883
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 06 Sous-bois"
+      ]
+    },
+    {
+      "name": "Grass_02_Vallee_des_sources_062",
+      "loc": [
+        28.16498565673828,
+        50.124027252197266,
+        2.213249683380127
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 06 Sous-bois"
+      ]
+    },
+    {
+      "name": "Grass_02_Vallee_des_sources_063",
+      "loc": [
+        26.559602737426758,
+        64.5683822631836,
+        4.5989837646484375
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 06 Sous-bois"
+      ]
+    },
+    {
+      "name": "Grass_02_Vallee_des_sources_115",
+      "loc": [
+        22.398591995239258,
+        62.23286819458008,
+        2.5265347957611084
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 06 Sous-bois"
+      ]
+    },
+    {
+      "name": "Grass_02_Vallee_des_sources_124",
+      "loc": [
+        21.522323608398438,
+        57.86616134643555,
+        2.2711803913116455
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 06 Sous-bois"
+      ]
+    },
+    {
+      "name": "Grass_02_Vallee_des_sources_136",
+      "loc": [
+        21.04912757873535,
+        56.81059265136719,
+        2.1387317180633545
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 06 Sous-bois"
+      ]
+    },
+    {
+      "name": "Grass_02_Vallee_des_sources_138",
+      "loc": [
+        26.5004825592041,
+        50.40186309814453,
+        2.2271807193756104
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 06 Sous-bois"
+      ]
+    },
+    {
+      "name": "Leaves_02_Vallee_des_sources_003",
+      "loc": [
+        25.796525955200195,
+        69.27112579345703,
+        4.177241325378418
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 04 Canop\u00e9e"
+      ]
+    },
+    {
+      "name": "Leaves_02_Vallee_des_sources_005",
+      "loc": [
+        25.561750411987305,
+        49.15530776977539,
+        1.7500946521759033
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 04 Canop\u00e9e"
+      ]
+    },
+    {
+      "name": "Leaves_02_Vallee_des_sources_006",
+      "loc": [
+        23.97461700439453,
+        59.57792282104492,
+        2.3105685710906982
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 04 Canop\u00e9e"
+      ]
+    },
+    {
+      "name": "Leaves_02_Vallee_des_sources_009",
+      "loc": [
+        19.938236236572266,
+        69.4330825805664,
+        2.9096686840057373
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 04 Canop\u00e9e"
+      ]
+    },
+    {
+      "name": "Leaves_02_Vallee_des_sources_028",
+      "loc": [
+        23.812057495117188,
+        54.26205062866211,
+        2.237619638442993
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 04 Canop\u00e9e"
+      ]
+    },
+    {
+      "name": "Leaves_02_Vallee_des_sources_055",
+      "loc": [
+        28.579830169677734,
+        64.27894592285156,
+        4.887722492218018
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 04 Canop\u00e9e"
+      ]
+    },
+    {
+      "name": "Leaves_03_Monts_de_schiste_006",
+      "loc": [
+        29.55817413330078,
+        49.12279510498047,
+        1.8752425909042358
+      ],
+      "collection": [
+        "03_Monts_de_schiste / 04 Canop\u00e9e"
+      ]
+    },
+    {
+      "name": "Rocks_02_Vallee_des_sources_015",
+      "loc": [
+        21.92522621154785,
+        53.88654708862305,
+        1.8246477842330933
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 05 Rochers"
+      ]
+    },
+    {
+      "name": "Rocks_02_Vallee_des_sources_024",
+      "loc": [
+        20.03304100036621,
+        55.79271697998047,
+        1.7820435762405396
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 05 Rochers"
+      ]
+    },
+    {
+      "name": "Rocks_02_Vallee_des_sources_037",
+      "loc": [
+        25.043439865112305,
+        65.09070587158203,
+        4.17467737197876
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 05 Rochers"
+      ]
+    },
+    {
+      "name": "Rocks_02_Vallee_des_sources_039",
+      "loc": [
+        16.778018951416016,
+        54.9289665222168,
+        2.3052186965942383
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 05 Rochers"
+      ]
+    },
+    {
+      "name": "Rocks_02_Vallee_des_sources_047",
+      "loc": [
+        19.70716094970703,
+        59.082218170166016,
+        2.078659772872925
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 05 Rochers"
+      ]
+    },
+    {
+      "name": "Wood_02_Vallee_des_sources_003",
+      "loc": [
+        25.796525955200195,
+        69.27112579345703,
+        4.177241325378418
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 03 Arbres"
+      ]
+    },
+    {
+      "name": "Wood_02_Vallee_des_sources_005",
+      "loc": [
+        25.561750411987305,
+        49.15530776977539,
+        1.7500946521759033
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 03 Arbres"
+      ]
+    },
+    {
+      "name": "Wood_02_Vallee_des_sources_006",
+      "loc": [
+        23.97461700439453,
+        59.57792282104492,
+        2.3105685710906982
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 03 Arbres"
+      ]
+    },
+    {
+      "name": "Wood_02_Vallee_des_sources_009",
+      "loc": [
+        19.938236236572266,
+        69.4330825805664,
+        2.9096686840057373
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 03 Arbres"
+      ]
+    },
+    {
+      "name": "Wood_02_Vallee_des_sources_028",
+      "loc": [
+        23.812057495117188,
+        54.26205062866211,
+        2.237619638442993
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 03 Arbres"
+      ]
+    },
+    {
+      "name": "Wood_02_Vallee_des_sources_055",
+      "loc": [
+        28.579830169677734,
+        64.27894592285156,
+        4.887722492218018
+      ],
+      "collection": [
+        "02_Vallee_des_sources / 03 Arbres"
+      ]
+    },
+    {
+      "name": "Wood_03_Monts_de_schiste_006",
+      "loc": [
+        29.55817413330078,
+        49.12279510498047,
+        1.8752425909042358
+      ],
+      "collection": [
+        "03_Monts_de_schiste / 03 Arbres"
+      ]
+    }
+  ]
+}

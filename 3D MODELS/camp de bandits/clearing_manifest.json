@@ -1,0 +1,23 @@
+{
+  "removed_from_variant": [
+    "Wood_02_Vallee_des_sources_006",
+    "Wood_02_Vallee_des_sources_028",
+    "Leaves_02_Vallee_des_sources_006",
+    "Leaves_02_Vallee_des_sources_028",
+    "Rocks_02_Vallee_des_sources_015",
+    "Rocks_02_Vallee_des_sources_024",
+    "Rocks_02_Vallee_des_sources_037",
+    "Rocks_02_Vallee_des_sources_047",
+    "Grass_02_Vallee_des_sources_011",
+    "Grass_02_Vallee_des_sources_019",
+    "Grass_02_Vallee_des_sources_025",
+    "Grass_02_Vallee_des_sources_048",
+    "Grass_02_Vallee_des_sources_056",
+    "Grass_02_Vallee_des_sources_063",
+    "Grass_02_Vallee_des_sources_115",
+    "Grass_02_Vallee_des_sources_124",
+    "Grass_02_Vallee_des_sources_136"
+  ],
+  "source_unchanged": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\environments\\foret_des_lueurs\\Foret_des_lueurs12.blend",
+  "export": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\tile_02_vallee_camp.glb"
+}

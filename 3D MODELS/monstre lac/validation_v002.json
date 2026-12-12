@@ -1,0 +1,98 @@
+{
+  "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\3D MODELS\\monstre lac\\monstre_lac_v002.blend",
+  "bones": 14,
+  "clips": [
+    {
+      "name": "ML_01 • Veille à la surface",
+      "range": [
+        1.0,
+        97.0
+      ],
+      "samples": [
+        {
+          "frame": 1,
+          "root_world_z": 0.0,
+          "jaw_matrix_finite": true
+        },
+        {
+          "frame": 43,
+          "root_world_z": 0.061,
+          "jaw_matrix_finite": true
+        },
+        {
+          "frame": 57,
+          "root_world_z": -0.08,
+          "jaw_matrix_finite": true
+        },
+        {
+          "frame": 96,
+          "root_world_z": -0.001,
+          "jaw_matrix_finite": true
+        }
+      ]
+    },
+    {
+      "name": "ML_02 • Surgissement du lac",
+      "range": [
+        1.0,
+        96.0
+      ],
+      "samples": [
+        {
+          "frame": 1,
+          "root_world_z": -20.0,
+          "jaw_matrix_finite": true
+        },
+        {
+          "frame": 43,
+          "root_world_z": -6.157,
+          "jaw_matrix_finite": true
+        },
+        {
+          "frame": 57,
+          "root_world_z": -1.288,
+          "jaw_matrix_finite": true
+        },
+        {
+          "frame": 96,
+          "root_world_z": 0.0,
+          "jaw_matrix_finite": true
+        }
+      ]
+    },
+    {
+      "name": "ML_03 • Tir — charge, crachat, recul",
+      "range": [
+        1.0,
+        108.0
+      ],
+      "samples": [
+        {
+          "frame": 1,
+          "root_world_z": 0.0,
+          "jaw_matrix_finite": true
+        },
+        {
+          "frame": 43,
+          "root_world_z": 0.0,
+          "jaw_matrix_finite": true
+        },
+        {
+          "frame": 57,
+          "root_world_z": 0.0,
+          "jaw_matrix_finite": true
+        },
+        {
+          "frame": 96,
+          "root_world_z": 0.0,
+          "jaw_matrix_finite": true
+        }
+      ]
+    }
+  ],
+  "mesh_count": 204,
+  "vertices": 3154,
+  "triangles": 5436,
+  "unweighted_vertices": 0,
+  "bad_weight_sums": 0
+}

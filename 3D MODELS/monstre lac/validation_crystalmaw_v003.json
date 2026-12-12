@@ -1,0 +1,588 @@
+{
+  "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\3D MODELS\\monstre lac\\monstre_lac_v003.blend",
+  "vertices": 7973,
+  "triangles": 15741,
+  "bones": 26,
+  "unweighted_vertices": 0,
+  "bad_weight_sums": 0,
+  "max_influences": 4,
+  "uv_preserved": true,
+  "source_topology_preserved": true,
+  "images": [
+    {
+      "name": "Image_0",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_1",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "name": "Image_2",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    }
+  ],
+  "clips": [
+    {
+      "name": "V3_01_Idle",
+      "frames": [
+        1,
+        97
+      ],
+      "samples": [
+        {
+          "frame": 1,
+          "finite": true,
+          "edge_stretch_p99": 1.007,
+          "max_edge_stretch": 1.021,
+          "root_world_position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "frame": 24,
+          "finite": true,
+          "edge_stretch_p99": 1.012,
+          "max_edge_stretch": 1.055,
+          "root_world_position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "frame": 48,
+          "finite": true,
+          "edge_stretch_p99": 1.006,
+          "max_edge_stretch": 1.023,
+          "root_world_position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "frame": 72,
+          "finite": true,
+          "edge_stretch_p99": 1.01,
+          "max_edge_stretch": 1.05,
+          "root_world_position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "frame": 97,
+          "finite": true,
+          "edge_stretch_p99": 1.007,
+          "max_edge_stretch": 1.021,
+          "root_world_position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "V3_02_Emerge",
+      "frames": [
+        1,
+        121
+      ],
+      "samples": [
+        {
+          "frame": 1,
+          "finite": true,
+          "edge_stretch_p99": 1.017,
+          "max_edge_stretch": 1.052,
+          "root_world_position": [
+            0.0,
+            0.0,
+            -13.0
+          ]
+        },
+        {
+          "frame": 30,
+          "finite": true,
+          "edge_stretch_p99": 1.058,
+          "max_edge_stretch": 1.351,
+          "root_world_position": [
+            0.0,
+            0.0,
+            -10.4403
+          ]
+        },
+        {
+          "frame": 60,
+          "finite": true,
+          "edge_stretch_p99": 1.085,
+          "max_edge_stretch": 1.516,
+          "root_world_position": [
+            0.0,
+            0.0,
+            -4.9847
+          ]
+        },
+        {
+          "frame": 90,
+          "finite": true,
+          "edge_stretch_p99": 1.064,
+          "max_edge_stretch": 1.37,
+          "root_world_position": [
+            0.0,
+            0.0,
+            -0.5882
+          ]
+        },
+        {
+          "frame": 121,
+          "finite": true,
+          "edge_stretch_p99": 1.017,
+          "max_edge_stretch": 1.052,
+          "root_world_position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "V3_03_Spit",
+      "frames": [
+        1,
+        109
+      ],
+      "samples": [
+        {
+          "frame": 1,
+          "finite": true,
+          "edge_stretch_p99": 1.007,
+          "max_edge_stretch": 1.026,
+          "root_world_position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "frame": 27,
+          "finite": true,
+          "edge_stretch_p99": 1.054,
+          "max_edge_stretch": 1.272,
+          "root_world_position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "frame": 54,
+          "finite": true,
+          "edge_stretch_p99": 1.138,
+          "max_edge_stretch": 1.82,
+          "root_world_position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "frame": 81,
+          "finite": true,
+          "edge_stretch_p99": 1.055,
+          "max_edge_stretch": 1.276,
+          "root_world_position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "frame": 109,
+          "finite": true,
+          "edge_stretch_p99": 1.007,
+          "max_edge_stretch": 1.026,
+          "root_world_position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "V3_04_WalkSlow_InPlace",
+      "frames": [
+        1,
+        97
+      ],
+      "samples": [
+        {
+          "frame": 1,
+          "finite": true,
+          "edge_stretch_p99": 1.094,
+          "max_edge_stretch": 1.897,
+          "root_world_position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "frame": 24,
+          "finite": true,
+          "edge_stretch_p99": 1.067,
+          "max_edge_stretch": 1.455,
+          "root_world_position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "frame": 48,
+          "finite": true,
+          "edge_stretch_p99": 1.089,
+          "max_edge_stretch": 1.594,
+          "root_world_position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "frame": 72,
+          "finite": true,
+          "edge_stretch_p99": 1.058,
+          "max_edge_stretch": 1.285,
+          "root_world_position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "frame": 97,
+          "finite": true,
+          "edge_stretch_p99": 1.094,
+          "max_edge_stretch": 1.897,
+          "root_world_position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "V3_05_WalkSlow_Forward",
+      "frames": [
+        1,
+        193
+      ],
+      "samples": [
+        {
+          "frame": 1,
+          "finite": true,
+          "edge_stretch_p99": 1.094,
+          "max_edge_stretch": 1.897,
+          "root_world_position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "frame": 48,
+          "finite": true,
+          "edge_stretch_p99": 1.089,
+          "max_edge_stretch": 1.594,
+          "root_world_position": [
+            0.0,
+            -0.8812,
+            0.0
+          ]
+        },
+        {
+          "frame": 96,
+          "finite": true,
+          "edge_stretch_p99": 1.091,
+          "max_edge_stretch": 1.865,
+          "root_world_position": [
+            0.0,
+            -1.7812,
+            0.0
+          ]
+        },
+        {
+          "frame": 144,
+          "finite": true,
+          "edge_stretch_p99": 1.089,
+          "max_edge_stretch": 1.594,
+          "root_world_position": [
+            0.0,
+            -2.6813,
+            0.0
+          ]
+        },
+        {
+          "frame": 193,
+          "finite": true,
+          "edge_stretch_p99": 1.094,
+          "max_edge_stretch": 1.897,
+          "root_world_position": [
+            0.0,
+            -3.6,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "V3_06_ReturnToLake",
+      "frames": [
+        1,
+        289
+      ],
+      "samples": [
+        {
+          "frame": 1,
+          "finite": true,
+          "edge_stretch_p99": 1.007,
+          "max_edge_stretch": 1.021,
+          "root_world_position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "frame": 72,
+          "finite": true,
+          "edge_stretch_p99": 1.081,
+          "max_edge_stretch": 1.588,
+          "root_world_position": [
+            0.0,
+            0.2062,
+            0.0
+          ]
+        },
+        {
+          "frame": 144,
+          "finite": true,
+          "edge_stretch_p99": 1.037,
+          "max_edge_stretch": 1.21,
+          "root_world_position": [
+            0.0,
+            1.5563,
+            0.0
+          ]
+        },
+        {
+          "frame": 216,
+          "finite": true,
+          "edge_stretch_p99": 1.079,
+          "max_edge_stretch": 1.362,
+          "root_world_position": [
+            0.0,
+            2.9062,
+            0.0
+          ]
+        },
+        {
+          "frame": 289,
+          "finite": true,
+          "edge_stretch_p99": 1.007,
+          "max_edge_stretch": 1.021,
+          "root_world_position": [
+            0.0,
+            3.375,
+            -13.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "V3_07_Demo_Complete",
+      "frames": [
+        1,
+        757
+      ],
+      "samples": [
+        {
+          "frame": 1,
+          "finite": true,
+          "edge_stretch_p99": 1.017,
+          "max_edge_stretch": 1.052,
+          "root_world_position": [
+            0.0,
+            0.0,
+            -13.0
+          ]
+        },
+        {
+          "frame": 189,
+          "finite": true,
+          "edge_stretch_p99": 1.018,
+          "max_edge_stretch": 1.068,
+          "root_world_position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "frame": 378,
+          "finite": true,
+          "edge_stretch_p99": 1.085,
+          "max_edge_stretch": 1.758,
+          "root_world_position": [
+            0.0,
+            -1.8937,
+            0.0
+          ]
+        },
+        {
+          "frame": 567,
+          "finite": true,
+          "edge_stretch_p99": 1.033,
+          "max_edge_stretch": 1.182,
+          "root_world_position": [
+            0.0,
+            -2.8875,
+            0.0
+          ]
+        },
+        {
+          "frame": 757,
+          "finite": true,
+          "edge_stretch_p99": 1.007,
+          "max_edge_stretch": 1.021,
+          "root_world_position": [
+            0.0,
+            -0.225,
+            -13.0
+          ]
+        }
+      ]
+    }
+  ],
+  "feet_samples": [
+    {
+      "frame": 1,
+      "sole_min_z": {
+        "L": 0.027,
+        "R": 0.053
+      },
+      "control_z": {
+        "L": 0.7,
+        "R": 0.7
+      }
+    },
+    {
+      "frame": 13,
+      "sole_min_z": {
+        "L": 0.027,
+        "R": 0.053
+      },
+      "control_z": {
+        "L": 0.7,
+        "R": 0.7
+      }
+    },
+    {
+      "frame": 25,
+      "sole_min_z": {
+        "L": 0.027,
+        "R": 0.286
+      },
+      "control_z": {
+        "L": 0.7,
+        "R": 0.933
+      }
+    },
+    {
+      "frame": 37,
+      "sole_min_z": {
+        "L": 0.027,
+        "R": 0.37
+      },
+      "control_z": {
+        "L": 0.7,
+        "R": 1.017
+      }
+    },
+    {
+      "frame": 49,
+      "sole_min_z": {
+        "L": 0.026,
+        "R": 0.053
+      },
+      "control_z": {
+        "L": 0.7,
+        "R": 0.7
+      }
+    },
+    {
+      "frame": 61,
+      "sole_min_z": {
+        "L": 0.026,
+        "R": 0.053
+      },
+      "control_z": {
+        "L": 0.7,
+        "R": 0.7
+      }
+    },
+    {
+      "frame": 73,
+      "sole_min_z": {
+        "L": 0.26,
+        "R": 0.053
+      },
+      "control_z": {
+        "L": 0.933,
+        "R": 0.7
+      }
+    },
+    {
+      "frame": 85,
+      "sole_min_z": {
+        "L": 0.345,
+        "R": 0.053
+      },
+      "control_z": {
+        "L": 1.017,
+        "R": 0.7
+      }
+    },
+    {
+      "frame": 97,
+      "sole_min_z": {
+        "L": 0.027,
+        "R": 0.053
+      },
+      "control_z": {
+        "L": 0.7,
+        "R": 0.7
+      }
+    }
+  ]
+}

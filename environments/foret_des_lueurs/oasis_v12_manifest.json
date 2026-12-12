@@ -1,0 +1,197 @@
+{
+  "source": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\environments\\foret_des_lueurs\\Foret_des_lueurs12.blend",
+  "tiles": [
+    {
+      "object": "Terrain_48_Nord_oasis-col",
+      "bounds": [
+        -288,
+        168,
+        -224,
+        232
+      ]
+    },
+    {
+      "object": "Terrain_49_Nord_oasis-col",
+      "bounds": [
+        -224,
+        168,
+        -160,
+        232
+      ]
+    },
+    {
+      "object": "Terrain_50_Nord_oasis-col",
+      "bounds": [
+        -160,
+        168,
+        -96,
+        232
+      ]
+    },
+    {
+      "object": "Terrain_51_Nord_oasis-col",
+      "bounds": [
+        -96,
+        168,
+        -32,
+        232
+      ]
+    },
+    {
+      "object": "Terrain_52_Nord_oasis-col",
+      "bounds": [
+        -32,
+        168,
+        32,
+        232
+      ]
+    },
+    {
+      "object": "Terrain_53_Nord_oasis-col",
+      "bounds": [
+        32,
+        168,
+        96,
+        232
+      ]
+    },
+    {
+      "object": "Terrain_54_Nord_oasis-col",
+      "bounds": [
+        96,
+        168,
+        160,
+        232
+      ]
+    },
+    {
+      "object": "Terrain_55_Nord_oasis-col",
+      "bounds": [
+        160,
+        168,
+        224,
+        232
+      ]
+    },
+    {
+      "object": "Terrain_56_Nord_oasis-col",
+      "bounds": [
+        -288,
+        232,
+        -224,
+        296
+      ]
+    },
+    {
+      "object": "Terrain_57_Nord_oasis-col",
+      "bounds": [
+        -224,
+        232,
+        -160,
+        296
+      ]
+    },
+    {
+      "object": "Terrain_58_Nord_oasis-col",
+      "bounds": [
+        -160,
+        232,
+        -96,
+        296
+      ]
+    },
+    {
+      "object": "Terrain_59_Nord_oasis-col",
+      "bounds": [
+        -96,
+        232,
+        -32,
+        296
+      ]
+    },
+    {
+      "object": "Terrain_60_Nord_oasis-col",
+      "bounds": [
+        -32,
+        232,
+        32,
+        296
+      ]
+    },
+    {
+      "object": "Terrain_61_Nord_oasis-col",
+      "bounds": [
+        32,
+        232,
+        96,
+        296
+      ]
+    },
+    {
+      "object": "Terrain_62_Nord_oasis-col",
+      "bounds": [
+        96,
+        232,
+        160,
+        296
+      ]
+    },
+    {
+      "object": "Terrain_63_Nord_oasis-col",
+      "bounds": [
+        160,
+        232,
+        224,
+        296
+      ]
+    }
+  ],
+  "total_world_tiles": 64,
+  "bounds_godot_xz": [
+    -288,
+    -296,
+    224,
+    216
+  ],
+  "lake_center_blender": [
+    7.0,
+    213.0,
+    5.5
+  ],
+  "lake_radii": [
+    24,
+    18
+  ],
+  "river_source_blender": [
+    6.4,
+    104,
+    0.045
+  ],
+  "flow": "Reservoir > visible outlet > underground beneath ridge > rocky spring > existing river",
+  "huts": [
+    [
+      -26,
+      221,
+      0.18,
+      1.0
+    ],
+    [
+      15,
+      246,
+      -0.28,
+      0.85
+    ],
+    [
+      42,
+      235,
+      0.62,
+      1.08
+    ]
+  ],
+  "palms": 13,
+  "pier_godot": [
+    20,
+    6.47,
+    -213
+  ]
+}

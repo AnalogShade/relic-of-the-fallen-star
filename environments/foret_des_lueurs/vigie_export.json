@@ -1,0 +1,19 @@
+{
+  "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\vigie.glb",
+  "bytes": 9709792,
+  "groups": {
+    "VigieWalls-col": 6670,
+    "VigieFloors-col": 594,
+    "VigieRubble-col": 324,
+    "VigieMoss": 1108,
+    "VigieSteps": 64008,
+    "VigieLandings": 162,
+    "VigieAscent-col": 672
+  },
+  "source_saved": false,
+  "godot_tower_position": [
+    64,
+    44.221379,
+    -75
+  ]
+}

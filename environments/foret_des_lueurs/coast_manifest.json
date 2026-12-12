@@ -1,0 +1,114 @@
+{
+  "source": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\environments\\foret_des_lueurs\\Foret_des_lueurs6.blend",
+  "tiles": [
+    {
+      "name": "20_Lisiere_des_dunes",
+      "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\tile_20_lisiere_des_dunes.glb",
+      "bounds": [
+        -96,
+        88,
+        -32,
+        152
+      ]
+    },
+    {
+      "name": "21_Descente_des_marees",
+      "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\tile_21_descente_des_marees.glb",
+      "bounds": [
+        -32,
+        88,
+        32,
+        152
+      ]
+    },
+    {
+      "name": "22_Cote_des_pins",
+      "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\tile_22_cote_des_pins.glb",
+      "bounds": [
+        32,
+        88,
+        96,
+        152
+      ]
+    },
+    {
+      "name": "23_Criques_du_levant",
+      "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\tile_23_criques_du_levant.glb",
+      "bounds": [
+        96,
+        88,
+        160,
+        152
+      ]
+    },
+    {
+      "name": "24_Sables_du_soleil",
+      "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\tile_24_sables_du_soleil.glb",
+      "bounds": [
+        160,
+        88,
+        224,
+        152
+      ]
+    },
+    {
+      "name": "25_Plage_des_brises",
+      "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\tile_25_plage_des_brises.glb",
+      "bounds": [
+        -96,
+        152,
+        -32,
+        216
+      ]
+    },
+    {
+      "name": "26_Baie_des_lueurs",
+      "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\tile_26_baie_des_lueurs.glb",
+      "bounds": [
+        -32,
+        152,
+        32,
+        216
+      ]
+    },
+    {
+      "name": "27_Rivage_nacre",
+      "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\tile_27_rivage_nacre.glb",
+      "bounds": [
+        32,
+        152,
+        96,
+        216
+      ]
+    },
+    {
+      "name": "28_Lagon_du_levant",
+      "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\tile_28_lagon_du_levant.glb",
+      "bounds": [
+        96,
+        152,
+        160,
+        216
+      ]
+    },
+    {
+      "name": "29_Plage_doree",
+      "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\tile_29_plage_doree.glb",
+      "bounds": [
+        160,
+        152,
+        224,
+        216
+      ]
+    }
+  ],
+  "total_tiles": 30,
+  "bounds_godot_xz": [
+    -96,
+    -168,
+    224,
+    216
+  ],
+  "sea_level": 0.045,
+  "boundary_samples": 901
+}

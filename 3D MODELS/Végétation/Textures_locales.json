@@ -1,0 +1,324 @@
+{
+  "blend": "Végétation_005.blend",
+  "images": [
+    {
+      "image": "Champignon grotte · atlas ocre ivoire",
+      "path": "//textures/champignon_grotte_atlas_v1.png",
+      "sha256": "3bd47595de53a7238eff52868d875cfa0db728f5eeb9482c39da85b7f569bbef",
+      "size": [
+        1254,
+        1254
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "STRAIGHT"
+    },
+    {
+      "image": "Image_0",
+      "path": "//textures/Image_0_08dccbdcaae9.jpg",
+      "sha256": "08dccbdcaae950d32abf01322836ccc9fa127c5b3e809e2d0b218051c926a443",
+      "size": [
+        2048,
+        2048
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "CHANNEL_PACKED"
+    },
+    {
+      "image": "Image_0.001",
+      "path": "//textures/Image_0.001_e211ce844ab1.jpg",
+      "sha256": "e211ce844ab1695218ef00351a37404659030d7cdf634ad6ce59a4d825f011ae",
+      "size": [
+        2048,
+        2048
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "CHANNEL_PACKED"
+    },
+    {
+      "image": "Image_0.002",
+      "path": "//textures/Image_0.002_b20fbb8c65d3.jpg",
+      "sha256": "b20fbb8c65d32851f0848cb32a94b595e232db3ca3d947227510cbd8a29ef0e8",
+      "size": [
+        2048,
+        2048
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "CHANNEL_PACKED"
+    },
+    {
+      "image": "Image_0.003",
+      "path": "//textures/Image_0.003_7bec6f0077a2.jpg",
+      "sha256": "7bec6f0077a2c2b3b09f348a92c4f6ef7f307ba455c07979daaebcb8af98a3ab",
+      "size": [
+        2048,
+        2048
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "CHANNEL_PACKED"
+    },
+    {
+      "image": "Image_0.004",
+      "path": "//textures/Image_0.004_aaf0ad0d1588.png",
+      "sha256": "aaf0ad0d15881df95ce63d8928980718a003e1c8e8da70bddce3173915038dba",
+      "size": [
+        2048,
+        2048
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "CHANNEL_PACKED"
+    },
+    {
+      "image": "Image_1",
+      "path": "//textures/Image_1_e1765da6a421.jpg",
+      "sha256": "e1765da6a4219a261623503863aae69a2fffaaa4855df8c5802c663d46eaf4f7",
+      "size": [
+        2048,
+        2048
+      ],
+      "colorspace": "Non-Color",
+      "alpha_mode": "CHANNEL_PACKED"
+    },
+    {
+      "image": "Image_10",
+      "path": "//textures/Image_9_a976e70914a0.png",
+      "sha256": "a976e70914a0125b86553f5e21b1fc401ffc73c7cb46af68aac39a205c237a26",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "CHANNEL_PACKED"
+    },
+    {
+      "image": "Image_11",
+      "path": "//textures/Image_9_a976e70914a0.png",
+      "sha256": "a976e70914a0125b86553f5e21b1fc401ffc73c7cb46af68aac39a205c237a26",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "CHANNEL_PACKED"
+    },
+    {
+      "image": "Image_12",
+      "path": "//textures/Image_9_a976e70914a0.png",
+      "sha256": "a976e70914a0125b86553f5e21b1fc401ffc73c7cb46af68aac39a205c237a26",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "CHANNEL_PACKED"
+    },
+    {
+      "image": "Image_13",
+      "path": "//textures/Image_9_a976e70914a0.png",
+      "sha256": "a976e70914a0125b86553f5e21b1fc401ffc73c7cb46af68aac39a205c237a26",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "CHANNEL_PACKED"
+    },
+    {
+      "image": "Image_14",
+      "path": "//textures/Image_9_a976e70914a0.png",
+      "sha256": "a976e70914a0125b86553f5e21b1fc401ffc73c7cb46af68aac39a205c237a26",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "CHANNEL_PACKED"
+    },
+    {
+      "image": "Image_15",
+      "path": "//textures/Image_15_1f4f5c9a198d.png",
+      "sha256": "1f4f5c9a198d09b0306699ddd38e04a0a54cc3c2f13828efa769007104df64e5",
+      "size": [
+        1256,
+        1256
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "CHANNEL_PACKED"
+    },
+    {
+      "image": "Image_2",
+      "path": "//textures/Image_2_a3b0012b6dde.jpg",
+      "sha256": "a3b0012b6ddeef342ffac22617bad9b81bda22971a0478b4536f7d9108abac2c",
+      "size": [
+        2048,
+        2048
+      ],
+      "colorspace": "Non-Color",
+      "alpha_mode": "CHANNEL_PACKED"
+    },
+    {
+      "image": "Image_2.001",
+      "path": "//textures/Image_2.001_7907490dc69c.png",
+      "sha256": "7907490dc69ccb1a61c4cb060307f62cc3f9ae6f3483bc57849a94358db9e619",
+      "size": [
+        2048,
+        2048
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "CHANNEL_PACKED"
+    },
+    {
+      "image": "Image_3",
+      "path": "//textures/Image_9_a976e70914a0.png",
+      "sha256": "a976e70914a0125b86553f5e21b1fc401ffc73c7cb46af68aac39a205c237a26",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "CHANNEL_PACKED"
+    },
+    {
+      "image": "Image_4",
+      "path": "//textures/Image_9_a976e70914a0.png",
+      "sha256": "a976e70914a0125b86553f5e21b1fc401ffc73c7cb46af68aac39a205c237a26",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "CHANNEL_PACKED"
+    },
+    {
+      "image": "Image_5",
+      "path": "//textures/Image_9_a976e70914a0.png",
+      "sha256": "a976e70914a0125b86553f5e21b1fc401ffc73c7cb46af68aac39a205c237a26",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "CHANNEL_PACKED"
+    },
+    {
+      "image": "Image_6",
+      "path": "//textures/Image_9_a976e70914a0.png",
+      "sha256": "a976e70914a0125b86553f5e21b1fc401ffc73c7cb46af68aac39a205c237a26",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "CHANNEL_PACKED"
+    },
+    {
+      "image": "Image_7",
+      "path": "//textures/Image_9_a976e70914a0.png",
+      "sha256": "a976e70914a0125b86553f5e21b1fc401ffc73c7cb46af68aac39a205c237a26",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "CHANNEL_PACKED"
+    },
+    {
+      "image": "Image_8",
+      "path": "//textures/Image_9_a976e70914a0.png",
+      "sha256": "a976e70914a0125b86553f5e21b1fc401ffc73c7cb46af68aac39a205c237a26",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "CHANNEL_PACKED"
+    },
+    {
+      "image": "Image_9",
+      "path": "//textures/Image_9_a976e70914a0.png",
+      "sha256": "a976e70914a0125b86553f5e21b1fc401ffc73c7cb46af68aac39a205c237a26",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "CHANNEL_PACKED"
+    },
+    {
+      "image": "Rosette · sept feuilles vertes",
+      "path": "//textures/rosette_feuilles_atlas_v1.png",
+      "sha256": "4b88b3e3996f8cb2f24dbbcd9a40d2f9453a29790fdbdf5733fa934592763af9",
+      "size": [
+        1254,
+        1254
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "STRAIGHT"
+    },
+    {
+      "image": "sapin_alpha_sapin_branches_atlas_rgba",
+      "path": "//textures/sapin_alpha_sapin_branches_atlas_rgba_5c797fcd013e.png",
+      "sha256": "5c797fcd013e11130df634403508fb775add6e705ebe9b7001fd4cae8b02e52a",
+      "size": [
+        1254,
+        1254
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "CHANNEL_PACKED"
+    },
+    {
+      "image": "sapin_branches_atlas_rgba.png",
+      "path": "//textures/sapin_branches_atlas_rgba.png_3cb9ba160973.png",
+      "sha256": "3cb9ba1609733283552af77b5f9620823d14e1e2503a6d828f44389609860313",
+      "size": [
+        1254,
+        1254
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "STRAIGHT"
+    },
+    {
+      "image": "texture_foret_malefique",
+      "path": "//textures/texture_foret_malefique_f763f5ef0030.png",
+      "sha256": "f763f5ef0030b8566b2b3199592822f945dda7a944bdc0a386eef18f785ff4b1",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "STRAIGHT"
+    },
+    {
+      "image": "bleuet_feuilles_atlas_v1.png",
+      "path": "//TEXTURES/bleuet_feuilles_atlas_v1.png",
+      "sha256": "43bc77b780ecc2da81ed0d70c6dfd6850817b46de3dd6e9ceb0854a6ab8ab97e",
+      "size": [
+        1254,
+        1254
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "STRAIGHT"
+    },
+    {
+      "image": "bleuet_fruits_atlas_v1.png",
+      "path": "//TEXTURES/bleuet_fruits_atlas_v1.png",
+      "sha256": "550d8635895e22dca70b5384d594fd24979bbc09da8eec5568048a11a7cdeeb1",
+      "size": [
+        1254,
+        1254
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "STRAIGHT"
+    },
+    {
+      "image": "bleuet_tiges_ecorce_v1.png",
+      "path": "//TEXTURES/bleuet_tiges_ecorce_v1.png",
+      "sha256": "aa57198cdc4daf40f08251bf809475647d54fa3f54035f399c0045917b629c7f",
+      "size": [
+        1254,
+        1254
+      ],
+      "colorspace": "sRGB",
+      "alpha_mode": "STRAIGHT"
+    }
+  ]
+}

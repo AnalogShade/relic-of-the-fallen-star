@@ -1,0 +1,235 @@
+{
+  "source": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\environments\\foret_des_lueurs\\Foret_des_lueurs4.blend",
+  "tiles": [
+    {
+      "name": "09_Piemont_du_levant",
+      "tile": [
+        2,
+        -1
+      ],
+      "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\tile_09_piemont_du_levant.glb",
+      "vertices": 32761,
+      "min_height": 3.809530258178711,
+      "max_height": 44.186618648668215
+    },
+    {
+      "name": "10_Col_des_cendres",
+      "tile": [
+        2,
+        0
+      ],
+      "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\tile_10_col_des_cendres.glb",
+      "vertices": 32761,
+      "min_height": 7.436639308929443,
+      "max_height": 59.700414585431155
+    },
+    {
+      "name": "11_Aiguilles_grises",
+      "tile": [
+        2,
+        1
+      ],
+      "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\tile_11_aiguilles_grises.glb",
+      "vertices": 32761,
+      "min_height": 6.07045841217041,
+      "max_height": 58.45354107398427
+    },
+    {
+      "name": "12_Mer_de_sable",
+      "tile": [
+        3,
+        -1
+      ],
+      "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\tile_12_mer_de_sable.glb",
+      "vertices": 32761,
+      "min_height": 3.919591066696449,
+      "max_height": 14.647856024136587
+    },
+    {
+      "name": "13_Dunes_du_passage",
+      "tile": [
+        3,
+        0
+      ],
+      "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\tile_13_dunes_du_passage.glb",
+      "vertices": 32761,
+      "min_height": 3.3687685153571927,
+      "max_height": 13.31379064196707
+    },
+    {
+      "name": "14_Mesas_dorees",
+      "tile": [
+        3,
+        1
+      ],
+      "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\tile_14_mesas_dorees.glb",
+      "vertices": 32761,
+      "min_height": 3.5824319141986325,
+      "max_height": 16.493103706631178
+    },
+    {
+      "name": "15_Cretes_du_nord",
+      "tile": [
+        -1,
+        2
+      ],
+      "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\tile_15_cretes_du_nord.glb",
+      "vertices": 32761,
+      "min_height": 4.427274703979492,
+      "max_height": 46.54244729273243
+    },
+    {
+      "name": "16_Porte_des_sources",
+      "tile": [
+        0,
+        2
+      ],
+      "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\tile_16_porte_des_sources.glb",
+      "vertices": 32761,
+      "min_height": -0.47999998927116394,
+      "max_height": 42.104541458896534
+    },
+    {
+      "name": "17_Hauts_plateaux",
+      "tile": [
+        1,
+        2
+      ],
+      "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\tile_17_hauts_plateaux.glb",
+      "vertices": 32761,
+      "min_height": 4.350337505340576,
+      "max_height": 50.4967294034188
+    },
+    {
+      "name": "18_Marches_arides",
+      "tile": [
+        2,
+        2
+      ],
+      "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\tile_18_marches_arides.glb",
+      "vertices": 32761,
+      "min_height": 4.782966336755654,
+      "max_height": 58.10670687691475
+    },
+    {
+      "name": "19_Horizon_ocre",
+      "tile": [
+        3,
+        2
+      ],
+      "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\godot\\assets\\environment\\world\\tile_19_horizon_ocre.glb",
+      "vertices": 32761,
+      "min_height": 3.1949208241702416,
+      "max_height": 16.680289646439686
+    }
+  ],
+  "bounds_blender": [
+    -96,
+    -88,
+    224,
+    168
+  ],
+  "paths": [
+    [
+      [
+        61,
+        66
+      ],
+      [
+        80,
+        59
+      ],
+      [
+        96,
+        58
+      ],
+      [
+        111,
+        64
+      ],
+      [
+        128,
+        77
+      ],
+      [
+        145,
+        81
+      ],
+      [
+        162,
+        72
+      ],
+      [
+        184,
+        62
+      ],
+      [
+        217,
+        66
+      ]
+    ],
+    [
+      [
+        22,
+        99
+      ],
+      [
+        22,
+        112
+      ],
+      [
+        30,
+        128
+      ],
+      [
+        48,
+        143
+      ],
+      [
+        74,
+        148
+      ],
+      [
+        103,
+        145
+      ],
+      [
+        132,
+        139
+      ],
+      [
+        164,
+        133
+      ],
+      [
+        211,
+        132
+      ]
+    ]
+  ],
+  "path_levels": [
+    [
+      34.27460479736328,
+      20.296182870864868,
+      7.598691463470459,
+      12,
+      16,
+      9,
+      7,
+      8,
+      8
+    ],
+    [
+      2.3220091722905636,
+      7,
+      11,
+      12,
+      8,
+      8,
+      12,
+      10,
+      9
+    ]
+  ],
+  "total_tiles": 20
+}

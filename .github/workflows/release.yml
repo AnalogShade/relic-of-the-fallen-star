@@ -37,7 +37,7 @@ jobs:
       - name: Pull required Git LFS game assets and reclaim cache space
         shell: pwsh
         run: |
-          git lfs pull --exclude="godot/tests/**,godot/assets/audio/preview/**"
+          git lfs pull --exclude="godot/tests/**,godot/assets/audio/preview/**,3D MODELS/**,environments/**"
           if ($LASTEXITCODE -ne 0) { throw "git lfs pull failed" }
           # Free duplicate LFS object cache immediately so the runner keeps generous disk space
           Remove-Item -Recurse -Force ".git/lfs" -ErrorAction SilentlyContinue

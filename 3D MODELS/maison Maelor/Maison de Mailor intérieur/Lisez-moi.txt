@@ -1,0 +1,11 @@
+Maison de Mailor — intérieur
+
+Ouvrir « Maison de Mailor intérieur.blend ».
+Une seule scène, objets séparés et éditables, collections de structure, foyer, mobilier, porte, éclairage et équipement.
+La structure de la cabane est conservée pour entourer la pièce. Aucun monde extérieur.
+Le centre de la pièce est à X=0, Y=0 ; le dessus du plancher est à Z=0.
+Caméra intérieure et éclairage conservés.
+
+Source : environments/foret_des_lueurs/Foret_des_lueurs14.blend
+Scène source : Cabane • Intérieur
+La source originale et les fichiers du jeu ne sont pas modifiés.

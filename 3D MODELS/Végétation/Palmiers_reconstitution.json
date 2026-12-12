@@ -1,0 +1,152 @@
+{
+  "source": "environments/foret_des_lueurs/Foret_des_lueurs14.blend",
+  "variants": [
+    {
+      "variant": 1,
+      "source_parts": 164,
+      "vertices": 1008,
+      "native_size": [
+        7.141305923461914,
+        6.9470062255859375,
+        7.730804920196533
+      ],
+      "catalogue_object": "Palmier oasis · variante 01"
+    },
+    {
+      "variant": 2,
+      "source_parts": 164,
+      "vertices": 1008,
+      "native_size": [
+        8.323871612548828,
+        8.826522827148438,
+        9.495443344116211
+      ],
+      "catalogue_object": "Palmier oasis · variante 02"
+    },
+    {
+      "variant": 3,
+      "source_parts": 164,
+      "vertices": 1008,
+      "native_size": [
+        7.981740951538086,
+        8.912765502929688,
+        8.823199272155762
+      ],
+      "catalogue_object": "Palmier oasis · variante 03"
+    },
+    {
+      "variant": 4,
+      "source_parts": 164,
+      "vertices": 1008,
+      "native_size": [
+        6.814301490783691,
+        6.0789947509765625,
+        7.310652732849121
+      ],
+      "catalogue_object": "Palmier oasis · variante 04"
+    },
+    {
+      "variant": 5,
+      "source_parts": 164,
+      "vertices": 1008,
+      "native_size": [
+        6.893909454345703,
+        7.37109375,
+        7.982893943786621
+      ],
+      "catalogue_object": "Palmier oasis · variante 05"
+    },
+    {
+      "variant": 6,
+      "source_parts": 164,
+      "vertices": 1008,
+      "native_size": [
+        8.006528854370117,
+        7.464141845703125,
+        8.823200225830078
+      ],
+      "catalogue_object": "Palmier oasis · variante 06"
+    },
+    {
+      "variant": 7,
+      "source_parts": 164,
+      "vertices": 1008,
+      "native_size": [
+        7.275550842285156,
+        7.030059814453125,
+        7.73080587387085
+      ],
+      "catalogue_object": "Palmier oasis · variante 07"
+    },
+    {
+      "variant": 8,
+      "source_parts": 164,
+      "vertices": 1008,
+      "native_size": [
+        7.156717300415039,
+        6.0384063720703125,
+        7.142590045928955
+      ],
+      "catalogue_object": "Palmier oasis · variante 08"
+    },
+    {
+      "variant": 9,
+      "source_parts": 164,
+      "vertices": 1008,
+      "native_size": [
+        8.719619750976562,
+        8.303909301757812,
+        9.243350982666016
+      ],
+      "catalogue_object": "Palmier oasis · variante 09"
+    },
+    {
+      "variant": 10,
+      "source_parts": 164,
+      "vertices": 1008,
+      "native_size": [
+        7.2357177734375,
+        6.388427734375,
+        7.058558940887451
+      ],
+      "catalogue_object": "Palmier oasis · variante 10"
+    },
+    {
+      "variant": 11,
+      "source_parts": 164,
+      "vertices": 1008,
+      "native_size": [
+        7.386455535888672,
+        7.1856689453125,
+        7.562743186950684
+      ],
+      "catalogue_object": "Palmier oasis · variante 11"
+    },
+    {
+      "variant": 12,
+      "source_parts": 164,
+      "vertices": 1008,
+      "native_size": [
+        8.043563842773438,
+        8.03009033203125,
+        8.739169120788574
+      ],
+      "catalogue_object": "Palmier oasis · variante 12"
+    },
+    {
+      "variant": 13,
+      "source_parts": 164,
+      "vertices": 1008,
+      "native_size": [
+        5.982734680175781,
+        5.91644287109375,
+        6.722439765930176
+      ],
+      "catalogue_object": "Palmier oasis · variante 13"
+    }
+  ],
+  "date_palms_retained": [
+    "Palmier East",
+    "Palmier West"
+  ]
+}

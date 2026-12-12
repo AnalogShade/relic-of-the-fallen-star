@@ -1,0 +1,21 @@
+{
+  "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\3D MODELS\\Végétation\\Végétation_001.blend",
+  "runtime_models": 603,
+  "native_meshes": 200,
+  "native_faces_preserved": 3036360,
+  "main_trees_complete": 4,
+  "fir_complete": true,
+  "missing_models": [],
+  "empty_models": [],
+  "hidden_models": [],
+  "excluded_families": [],
+  "unpacked_images": [],
+  "linked_libraries": [],
+  "scenes": [
+    "00 · Végétation du jeu — complète",
+    "01 · Arbres géants et MTree — sources",
+    "02 · Sapins du château — sources Blender",
+    "Archives · Catalogue des sources Blender",
+    "Archives · Modèles Blender éditables"
+  ]
+}

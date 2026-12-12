@@ -1,0 +1,735 @@
+{
+  "summary": {
+    "main_world_objects": 4453,
+    "bridge_samples": 121,
+    "missing_or_low": []
+  },
+  "bridge_axis": [
+    {
+      "t": -1.0,
+      "hit": true,
+      "z": -0.02,
+      "object": "Pont • Tablier continu-col"
+    },
+    {
+      "t": -0.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage"
+    },
+    {
+      "t": -0.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.001"
+    },
+    {
+      "t": -0.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.001"
+    },
+    {
+      "t": 0.0,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.002"
+    },
+    {
+      "t": 0.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.003"
+    },
+    {
+      "t": 0.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.003"
+    },
+    {
+      "t": 0.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.004"
+    },
+    {
+      "t": 1.0,
+      "hit": true,
+      "z": -0.02,
+      "object": "Pont • Tablier continu-col"
+    },
+    {
+      "t": 1.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.005"
+    },
+    {
+      "t": 1.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.006"
+    },
+    {
+      "t": 1.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.006"
+    },
+    {
+      "t": 2.0,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.007"
+    },
+    {
+      "t": 2.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.008"
+    },
+    {
+      "t": 2.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.008"
+    },
+    {
+      "t": 2.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.009"
+    },
+    {
+      "t": 3.0,
+      "hit": true,
+      "z": -0.02,
+      "object": "Pont • Tablier continu-col"
+    },
+    {
+      "t": 3.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.010"
+    },
+    {
+      "t": 3.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.011"
+    },
+    {
+      "t": 3.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.011"
+    },
+    {
+      "t": 4.0,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.012"
+    },
+    {
+      "t": 4.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.013"
+    },
+    {
+      "t": 4.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.013"
+    },
+    {
+      "t": 4.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.014"
+    },
+    {
+      "t": 5.0,
+      "hit": true,
+      "z": -0.02,
+      "object": "Pont • Tablier continu-col"
+    },
+    {
+      "t": 5.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.015"
+    },
+    {
+      "t": 5.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.016"
+    },
+    {
+      "t": 5.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.016"
+    },
+    {
+      "t": 6.0,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.017"
+    },
+    {
+      "t": 6.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.018"
+    },
+    {
+      "t": 6.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.018"
+    },
+    {
+      "t": 6.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.019"
+    },
+    {
+      "t": 7.0,
+      "hit": true,
+      "z": -0.02,
+      "object": "Pont • Tablier continu-col"
+    },
+    {
+      "t": 7.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.020"
+    },
+    {
+      "t": 7.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.021"
+    },
+    {
+      "t": 7.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.021"
+    },
+    {
+      "t": 8.0,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.022"
+    },
+    {
+      "t": 8.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.023"
+    },
+    {
+      "t": 8.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.023"
+    },
+    {
+      "t": 8.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.024"
+    },
+    {
+      "t": 9.0,
+      "hit": true,
+      "z": -0.02,
+      "object": "Pont • Tablier continu-col"
+    },
+    {
+      "t": 9.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.025"
+    },
+    {
+      "t": 9.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.026"
+    },
+    {
+      "t": 9.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.026"
+    },
+    {
+      "t": 10.0,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.027"
+    },
+    {
+      "t": 10.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.028"
+    },
+    {
+      "t": 10.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.028"
+    },
+    {
+      "t": 10.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.029"
+    },
+    {
+      "t": 11.0,
+      "hit": true,
+      "z": -0.02,
+      "object": "Pont • Tablier continu-col"
+    },
+    {
+      "t": 11.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.030"
+    },
+    {
+      "t": 11.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.031"
+    },
+    {
+      "t": 11.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.031"
+    },
+    {
+      "t": 12.0,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.032"
+    },
+    {
+      "t": 12.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.033"
+    },
+    {
+      "t": 12.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.033"
+    },
+    {
+      "t": 12.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.034"
+    },
+    {
+      "t": 13.0,
+      "hit": true,
+      "z": -0.02,
+      "object": "Pont • Tablier continu-col"
+    },
+    {
+      "t": 13.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.035"
+    },
+    {
+      "t": 13.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.036"
+    },
+    {
+      "t": 13.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.036"
+    },
+    {
+      "t": 14.0,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.037"
+    },
+    {
+      "t": 14.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.038"
+    },
+    {
+      "t": 14.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.038"
+    },
+    {
+      "t": 14.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.039"
+    },
+    {
+      "t": 15.0,
+      "hit": true,
+      "z": -0.02,
+      "object": "Pont • Tablier continu-col"
+    },
+    {
+      "t": 15.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.040"
+    },
+    {
+      "t": 15.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.041"
+    },
+    {
+      "t": 15.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.041"
+    },
+    {
+      "t": 16.0,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.042"
+    },
+    {
+      "t": 16.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.043"
+    },
+    {
+      "t": 16.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.043"
+    },
+    {
+      "t": 16.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.044"
+    },
+    {
+      "t": 17.0,
+      "hit": true,
+      "z": -0.02,
+      "object": "Pont • Tablier continu-col"
+    },
+    {
+      "t": 17.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.045"
+    },
+    {
+      "t": 17.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.046"
+    },
+    {
+      "t": 17.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.046"
+    },
+    {
+      "t": 18.0,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.047"
+    },
+    {
+      "t": 18.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.048"
+    },
+    {
+      "t": 18.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.048"
+    },
+    {
+      "t": 18.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.049"
+    },
+    {
+      "t": 19.0,
+      "hit": true,
+      "z": -0.02,
+      "object": "Pont • Tablier continu-col"
+    },
+    {
+      "t": 19.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.050"
+    },
+    {
+      "t": 19.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.051"
+    },
+    {
+      "t": 19.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.051"
+    },
+    {
+      "t": 20.0,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.052"
+    },
+    {
+      "t": 20.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.053"
+    },
+    {
+      "t": 20.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.053"
+    },
+    {
+      "t": 20.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.054"
+    },
+    {
+      "t": 21.0,
+      "hit": true,
+      "z": -0.02,
+      "object": "Pont • Tablier continu-col"
+    },
+    {
+      "t": 21.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.055"
+    },
+    {
+      "t": 21.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.056"
+    },
+    {
+      "t": 21.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.056"
+    },
+    {
+      "t": 22.0,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.057"
+    },
+    {
+      "t": 22.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.058"
+    },
+    {
+      "t": 22.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.058"
+    },
+    {
+      "t": 22.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.059"
+    },
+    {
+      "t": 23.0,
+      "hit": true,
+      "z": -0.02,
+      "object": "Pont • Tablier continu-col"
+    },
+    {
+      "t": 23.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.060"
+    },
+    {
+      "t": 23.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.061"
+    },
+    {
+      "t": 23.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.061"
+    },
+    {
+      "t": 24.0,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.062"
+    },
+    {
+      "t": 24.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.063"
+    },
+    {
+      "t": 24.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.063"
+    },
+    {
+      "t": 24.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.064"
+    },
+    {
+      "t": 25.0,
+      "hit": true,
+      "z": -0.02,
+      "object": "Pont • Tablier continu-col"
+    },
+    {
+      "t": 25.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.065"
+    },
+    {
+      "t": 25.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.066"
+    },
+    {
+      "t": 25.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.066"
+    },
+    {
+      "t": 26.0,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.067"
+    },
+    {
+      "t": 26.25,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.068"
+    },
+    {
+      "t": 26.5,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.068"
+    },
+    {
+      "t": 26.75,
+      "hit": true,
+      "z": 0.19,
+      "object": "Pont • Platelage.069"
+    },
+    {
+      "t": 27.0,
+      "hit": true,
+      "z": 0.09,
+      "object": "Pont • Seuil de pierre-col"
+    },
+    {
+      "t": 27.25,
+      "hit": true,
+      "z": 0.09,
+      "object": "Pont • Seuil de pierre-col"
+    },
+    {
+      "t": 27.5,
+      "hit": true,
+      "z": 0.09,
+      "object": "Pont • Seuil de pierre-col"
+    },
+    {
+      "t": 27.75,
+      "hit": true,
+      "z": 0.09,
+      "object": "Pont • Seuil de pierre-col"
+    },
+    {
+      "t": 28.0,
+      "hit": true,
+      "z": 0.09,
+      "object": "Pont • Seuil de pierre-col"
+    },
+    {
+      "t": 28.25,
+      "hit": true,
+      "z": 0.078,
+      "object": "Pont • Seuil de pierre-col"
+    },
+    {
+      "t": 28.5,
+      "hit": true,
+      "z": -0.22,
+      "object": "Berge herbeuse-col"
+    },
+    {
+      "t": 28.75,
+      "hit": true,
+      "z": -0.225,
+      "object": "Berge herbeuse-col"
+    },
+    {
+      "t": 29.0,
+      "hit": true,
+      "z": -0.23,
+      "object": "Berge herbeuse-col"
+    }
+  ]
+}

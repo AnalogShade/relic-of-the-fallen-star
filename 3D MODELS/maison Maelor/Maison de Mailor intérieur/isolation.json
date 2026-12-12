@@ -1,0 +1,47 @@
+{
+  "source": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\environments\\foret_des_lueurs\\Foret_des_lueurs14.blend",
+  "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\3D MODELS\\maison Maelor\\Maison de Mailor intérieur\\Maison de Mailor intérieur.blend",
+  "scene": "Maison de Mailor intérieur",
+  "objects": 501,
+  "collections": [
+    [
+      "Cabane isolée • enveloppe",
+      331
+    ],
+    [
+      "10 • Intérieur — sol et charpente",
+      78
+    ],
+    [
+      "11 • Foyer — pierres et bûches",
+      32
+    ],
+    [
+      "12 • Mobilier — coin chaleureux",
+      37
+    ],
+    [
+      "13 • Porte — battant mobile",
+      9
+    ],
+    [
+      "14 • Éclairage — aperçu Blender",
+      3
+    ],
+    [
+      "15 • Récolte et équipement",
+      11
+    ]
+  ],
+  "removed_unrelated": [
+    "HarvestColony_00",
+    "HarvestColony_01",
+    "HarvestColony_02",
+    "HarvestColony_03"
+  ],
+  "linked_libraries": 0,
+  "meshes": 498,
+  "materials": 32,
+  "camera": "Vue intérieur",
+  "reopen_verified": true
+}

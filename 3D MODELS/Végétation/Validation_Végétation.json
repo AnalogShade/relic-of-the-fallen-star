@@ -1,0 +1,44 @@
+{
+  "files_inventoried": 299,
+  "candidate_files": 109,
+  "models": 3004,
+  "collections_by_family": {
+    "01 · Plantes, herbes et conifères": 20,
+    "02 · Forêt maléfique": 12,
+    "03 · Arbres MTree": 13,
+    "04 · Arbres géants et champignons": 44,
+    "05 · Plantes de Maelor": 6,
+    "06 · Plantes du camp": 11,
+    "07 · Palmiers du désert": 2,
+    "08 · Sapins et roseaux du château": 517,
+    "09 · Mousses et lichens des ruines": 88,
+    "10 · Forêt des lueurs et variantes": 1688
+  },
+  "missing_images": [],
+  "deduplicated_images": 2,
+  "linked_libraries": [],
+  "errors": [],
+  "initial_blender_models": 2401,
+  "runtime_models_added": 603,
+  "runtime_verification": {
+    "file": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\3D MODELS\\Végétation\\Végétation_001.blend",
+    "runtime_models": 603,
+    "native_meshes": 200,
+    "native_faces_preserved": 3036360,
+    "main_trees_complete": 4,
+    "fir_complete": true,
+    "missing_models": [],
+    "empty_models": [],
+    "hidden_models": [],
+    "excluded_families": [],
+    "unpacked_images": [],
+    "linked_libraries": [],
+    "scenes": [
+      "00 · Végétation du jeu — complète",
+      "01 · Arbres géants et MTree — sources",
+      "02 · Sapins du château — sources Blender",
+      "Archives · Catalogue des sources Blender",
+      "Archives · Modèles Blender éditables"
+    ]
+  }
+}

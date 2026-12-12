@@ -1,0 +1,34 @@
+CATALOGUE PRINCIPAL : 00 · Catalogue — un exemplaire par modèle
+89 modèles types et variantes distinctes, un exemplaire par modèle.
+Les anciens modèles restent conservés. Les répétitions de placement sont dans les scènes de réserve et les archives.
+La taille est harmonisée seulement pour cet aperçu général.
+
+VÉGÉTATION — BIBLIOTHÈQUE COMPLÉTÉE DEPUIS LE JEU
+
+SCÈNE 00 · VÉGÉTATION DU JEU — COMPLÈTE
+603 collections supplémentaires issues des versions réellement utilisées
+dans le monde assemblé Godot. Chaque modèle contient directement des maillages éditables.
+Les quatre gros arbres principaux et les sapins récents du château sont visibles au
+premier rang. Les autres arbres sont séparés par secteur et par tronc, avec leur feuillage.
+Toutes les familles de cette scène sont activées.
+
+Le sapin validé du château contient son tronc, ses branches alpha et les petites pousses
+de cime. Les placements répétés du jeu partagent un prototype dans la bibliothèque.
+Les UV, couleurs de sommets, textures et géométries finales sont conservés.
+Le grain procédural d'écorce a un équivalent natif Blender; les scripts et effets
+dynamiques spécifiques à Godot restent dans le projet de jeu.
+
+SCÈNES 01 ET 02 · SOURCES
+Accès visuel aux arbres géants, aux variantes MTree et aux sapins Blender originaux.
+
+SCÈNES ARCHIVES
+Les 2401 collections initialement réunies depuis les fichiers Blender sont
+conservées. Toutes les familles du catalogue des sources sont maintenant activées.
+Les coordonnées des collections sources éditables restent celles des fichiers originaux.
+
+PROVENANCE ET CONTRÔLES
+Provenance_Végétation.json : recherche initiale dans 299 fichiers Blender.
+Provenance_Végétation_Jeu.json : 200 maillages natifs du jeu, répartis en collections.
+Vérification : tous les 3,036,360 polygones exportés ont été conservés.
+Les textures sont intégrées au fichier. Les fichiers sources du projet sont intacts.
+Une copie de l'état précédent est conservée dans le sous-dossier backups.

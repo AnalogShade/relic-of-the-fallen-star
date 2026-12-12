@@ -1,0 +1,337 @@
+{
+  "jumps": [
+    {
+      "step": 1,
+      "from": "Champignon_Ascension_P1_01",
+      "to": "Champignon_Ascension_P1_02",
+      "dz": 1.02,
+      "d_xy": 2.77,
+      "d_3d": 2.95,
+      "is_valid": true
+    },
+    {
+      "step": 2,
+      "from": "Champignon_Ascension_P1_02",
+      "to": "Champignon_Ascension_P1_03",
+      "dz": 1.02,
+      "d_xy": 2.74,
+      "d_3d": 2.92,
+      "is_valid": true
+    },
+    {
+      "step": 3,
+      "from": "Champignon_Ascension_P1_03",
+      "to": "Champignon_Ascension_P1_04",
+      "dz": 1.02,
+      "d_xy": 2.71,
+      "d_3d": 2.9,
+      "is_valid": true
+    },
+    {
+      "step": 4,
+      "from": "Champignon_Ascension_P1_04",
+      "to": "Champignon_Ascension_P1_05",
+      "dz": 1.02,
+      "d_xy": 2.68,
+      "d_3d": 2.87,
+      "is_valid": true
+    },
+    {
+      "step": 5,
+      "from": "Champignon_Ascension_P1_05",
+      "to": "Champignon_Ascension_P1_06",
+      "dz": 1.02,
+      "d_xy": 2.66,
+      "d_3d": 2.84,
+      "is_valid": true
+    },
+    {
+      "step": 6,
+      "from": "Champignon_Ascension_P1_06",
+      "to": "Champignon_Ascension_P1_07",
+      "dz": 1.02,
+      "d_xy": 2.63,
+      "d_3d": 2.82,
+      "is_valid": true
+    },
+    {
+      "step": 7,
+      "from": "Champignon_Ascension_P1_07",
+      "to": "Champignon_Ascension_P1_08",
+      "dz": 1.02,
+      "d_xy": 2.6,
+      "d_3d": 2.79,
+      "is_valid": true
+    },
+    {
+      "step": 8,
+      "from": "Champignon_Ascension_P1_08",
+      "to": "Champignon_Ascension_P1_09",
+      "dz": 1.02,
+      "d_xy": 2.57,
+      "d_3d": 2.77,
+      "is_valid": true
+    },
+    {
+      "step": 9,
+      "from": "Champignon_Ascension_P1_09",
+      "to": "Champignon_Ascension_P1_10",
+      "dz": 1.02,
+      "d_xy": 2.55,
+      "d_3d": 2.74,
+      "is_valid": true
+    },
+    {
+      "step": 10,
+      "from": "Champignon_Ascension_P1_10",
+      "to": "Champignon_Ascension_P1_11",
+      "dz": 1.02,
+      "d_xy": 2.52,
+      "d_3d": 2.72,
+      "is_valid": true
+    },
+    {
+      "step": 11,
+      "from": "Champignon_Ascension_P1_11",
+      "to": "Champignon_Ascension_P1_12",
+      "dz": 1.02,
+      "d_xy": 2.49,
+      "d_3d": 2.69,
+      "is_valid": true
+    },
+    {
+      "step": 12,
+      "from": "Champignon_Ascension_P1_12",
+      "to": "Champignon_Ascension_P2_01",
+      "dz": 1.01,
+      "d_xy": 1.29,
+      "d_3d": 1.64,
+      "is_valid": true
+    },
+    {
+      "step": 13,
+      "from": "Champignon_Ascension_P2_01",
+      "to": "Champignon_Ascension_P2_02",
+      "dz": 1.01,
+      "d_xy": 1.57,
+      "d_3d": 1.87,
+      "is_valid": true
+    },
+    {
+      "step": 14,
+      "from": "Champignon_Ascension_P2_02",
+      "to": "Champignon_Ascension_P2_03",
+      "dz": 1.01,
+      "d_xy": 1.53,
+      "d_3d": 1.84,
+      "is_valid": true
+    },
+    {
+      "step": 15,
+      "from": "Champignon_Ascension_P2_03",
+      "to": "Champignon_Ascension_P2_04",
+      "dz": 1.01,
+      "d_xy": 1.49,
+      "d_3d": 1.8,
+      "is_valid": true
+    },
+    {
+      "step": 16,
+      "from": "Champignon_Ascension_P2_04",
+      "to": "Champignon_Ascension_P2_05",
+      "dz": 1.01,
+      "d_xy": 1.44,
+      "d_3d": 1.76,
+      "is_valid": true
+    },
+    {
+      "step": 17,
+      "from": "Champignon_Ascension_P2_05",
+      "to": "Champignon_Ascension_P2_06",
+      "dz": 1.01,
+      "d_xy": 1.42,
+      "d_3d": 1.74,
+      "is_valid": true
+    },
+    {
+      "step": 18,
+      "from": "Champignon_Ascension_P2_06",
+      "to": "Champignon_Ascension_P2_07",
+      "dz": 1.01,
+      "d_xy": 1.42,
+      "d_3d": 1.74,
+      "is_valid": true
+    },
+    {
+      "step": 19,
+      "from": "Champignon_Ascension_P2_07",
+      "to": "Champignon_Ascension_P2_08",
+      "dz": 1.01,
+      "d_xy": 1.44,
+      "d_3d": 1.76,
+      "is_valid": true
+    },
+    {
+      "step": 20,
+      "from": "Champignon_Ascension_P2_08",
+      "to": "Champignon_Ascension_P2_09",
+      "dz": 1.01,
+      "d_xy": 1.49,
+      "d_3d": 1.8,
+      "is_valid": true
+    },
+    {
+      "step": 21,
+      "from": "Champignon_Ascension_P2_09",
+      "to": "Champignon_Ascension_P2_10",
+      "dz": 1.01,
+      "d_xy": 1.53,
+      "d_3d": 1.84,
+      "is_valid": true
+    },
+    {
+      "step": 22,
+      "from": "Champignon_Ascension_P2_10",
+      "to": "Champignon_Ascension_P2_11",
+      "dz": 1.01,
+      "d_xy": 1.57,
+      "d_3d": 1.87,
+      "is_valid": true
+    },
+    {
+      "step": 23,
+      "from": "Champignon_Ascension_P2_11",
+      "to": "Champignon_Ascension_P2_12",
+      "dz": 1.01,
+      "d_xy": 1.6,
+      "d_3d": 1.89,
+      "is_valid": true
+    },
+    {
+      "step": 24,
+      "from": "Champignon_Ascension_P2_12",
+      "to": "Champignon_Ascension_P3_01",
+      "dz": 0.98,
+      "d_xy": 1.5,
+      "d_3d": 1.79,
+      "is_valid": true
+    },
+    {
+      "step": 25,
+      "from": "Champignon_Ascension_P3_01",
+      "to": "Champignon_Ascension_P3_02",
+      "dz": 0.98,
+      "d_xy": 1.42,
+      "d_3d": 1.72,
+      "is_valid": true
+    },
+    {
+      "step": 26,
+      "from": "Champignon_Ascension_P3_02",
+      "to": "Champignon_Ascension_P3_03",
+      "dz": 0.98,
+      "d_xy": 1.55,
+      "d_3d": 1.83,
+      "is_valid": true
+    },
+    {
+      "step": 27,
+      "from": "Champignon_Ascension_P3_03",
+      "to": "Champignon_Ascension_P3_04",
+      "dz": 0.98,
+      "d_xy": 1.62,
+      "d_3d": 1.89,
+      "is_valid": true
+    },
+    {
+      "step": 28,
+      "from": "Champignon_Ascension_P3_04",
+      "to": "Champignon_Ascension_P3_05",
+      "dz": 0.98,
+      "d_xy": 1.64,
+      "d_3d": 1.91,
+      "is_valid": true
+    },
+    {
+      "step": 29,
+      "from": "Champignon_Ascension_P3_05",
+      "to": "Champignon_Ascension_P3_06",
+      "dz": 0.98,
+      "d_xy": 1.61,
+      "d_3d": 1.89,
+      "is_valid": true
+    },
+    {
+      "step": 30,
+      "from": "Champignon_Ascension_P3_06",
+      "to": "Champignon_Ascension_P3_07",
+      "dz": 0.98,
+      "d_xy": 1.53,
+      "d_3d": 1.81,
+      "is_valid": true
+    },
+    {
+      "step": 31,
+      "from": "Champignon_Ascension_P3_07",
+      "to": "Champignon_Ascension_P3_08",
+      "dz": 0.98,
+      "d_xy": 1.39,
+      "d_3d": 1.7,
+      "is_valid": true
+    },
+    {
+      "step": 32,
+      "from": "Champignon_Ascension_P3_08",
+      "to": "Champignon_Ascension_P3_09",
+      "dz": 0.98,
+      "d_xy": 1.21,
+      "d_3d": 1.56,
+      "is_valid": true
+    },
+    {
+      "step": 33,
+      "from": "Champignon_Ascension_P3_09",
+      "to": "Champignon_Ascension_P3_10",
+      "dz": 0.98,
+      "d_xy": 1.01,
+      "d_3d": 1.41,
+      "is_valid": true
+    },
+    {
+      "step": 34,
+      "from": "Champignon_Ascension_P3_10",
+      "to": "Champignon_Ascension_P3_11",
+      "dz": 0.98,
+      "d_xy": 0.79,
+      "d_3d": 1.26,
+      "is_valid": true
+    },
+    {
+      "step": 35,
+      "from": "Champignon_Ascension_P3_11",
+      "to": "Champignon_Ascension_P3_12",
+      "dz": 0.98,
+      "d_xy": 0.6,
+      "d_3d": 1.15,
+      "is_valid": true
+    },
+    {
+      "step": 36,
+      "from": "Champignon_Ascension_P3_12",
+      "to": "Champignon_Ascension_P3_13",
+      "dz": 0.98,
+      "d_xy": 0.5,
+      "d_3d": 1.1,
+      "is_valid": true
+    }
+  ],
+  "all_valid": true,
+  "max_dz": 1.0200004577636719,
+  "min_dz": 0.9799995422363281,
+  "max_dxy": 2.765507773183241,
+  "total_steps": 37,
+  "step_to_platform": {
+    "dz": 0.84,
+    "is_valid": true
+  }
+}

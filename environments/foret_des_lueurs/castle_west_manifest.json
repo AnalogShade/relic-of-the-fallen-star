@@ -1,0 +1,272 @@
+{
+  "source": "C:\\Users\\Utilisateur\\Documents\\Dev\\Jeux\\Relic of the fallen star\\environments\\foret_des_lueurs\\Foret_des_lueurs11.blend",
+  "tiles": [
+    {
+      "name": "30_Rivage_occidental_1",
+      "collection": "30_Rivage_occidental_1",
+      "bounds_blender": [
+        -288,
+        -216,
+        -224,
+        -152
+      ],
+      "trees": 0,
+      "rocks": 0
+    },
+    {
+      "name": "31_Rivage_occidental_2",
+      "collection": "31_Rivage_occidental_2",
+      "bounds_blender": [
+        -224,
+        -216,
+        -160,
+        -152
+      ],
+      "trees": 0,
+      "rocks": 0
+    },
+    {
+      "name": "32_Rivage_occidental_3",
+      "collection": "32_Rivage_occidental_3",
+      "bounds_blender": [
+        -160,
+        -216,
+        -96,
+        -152
+      ],
+      "trees": 0,
+      "rocks": 0
+    },
+    {
+      "name": "33_Dunes_des_pres_1",
+      "collection": "33_Dunes_des_pres_1",
+      "bounds_blender": [
+        -288,
+        -152,
+        -224,
+        -88
+      ],
+      "trees": 8,
+      "rocks": 11
+    },
+    {
+      "name": "34_Dunes_des_pres_2",
+      "collection": "34_Dunes_des_pres_2",
+      "bounds_blender": [
+        -224,
+        -152,
+        -160,
+        -88
+      ],
+      "trees": 2,
+      "rocks": 11
+    },
+    {
+      "name": "35_Dunes_des_pres_3",
+      "collection": "35_Dunes_des_pres_3",
+      "bounds_blender": [
+        -160,
+        -152,
+        -96,
+        -88
+      ],
+      "trees": 12,
+      "rocks": 12
+    },
+    {
+      "name": "36_Prairies_du_sud_1",
+      "collection": "36_Prairies_du_sud_1",
+      "bounds_blender": [
+        -288,
+        -88,
+        -224,
+        -24
+      ],
+      "trees": 18,
+      "rocks": 15
+    },
+    {
+      "name": "37_Prairies_du_sud_2",
+      "collection": "37_Prairies_du_sud_2",
+      "bounds_blender": [
+        -224,
+        -88,
+        -160,
+        -24
+      ],
+      "trees": 12,
+      "rocks": 15
+    },
+    {
+      "name": "38_Prairies_du_sud_3",
+      "collection": "38_Prairies_du_sud_3",
+      "bounds_blender": [
+        -160,
+        -88,
+        -96,
+        -24
+      ],
+      "trees": 37,
+      "rocks": 15
+    },
+    {
+      "name": "39_Plaine_du_chateau_1",
+      "collection": "39_Plaine_du_chateau_1",
+      "bounds_blender": [
+        -288,
+        -24,
+        -224,
+        40
+      ],
+      "trees": 2,
+      "rocks": 5
+    },
+    {
+      "name": "40_Plaine_du_chateau_2",
+      "collection": "40_Plaine_du_chateau_2",
+      "bounds_blender": [
+        -224,
+        -24,
+        -160,
+        40
+      ],
+      "trees": 3,
+      "rocks": 4
+    },
+    {
+      "name": "41_Plaine_du_chateau_3",
+      "collection": "41_Plaine_du_chateau_3",
+      "bounds_blender": [
+        -160,
+        -24,
+        -96,
+        40
+      ],
+      "trees": 16,
+      "rocks": 13
+    },
+    {
+      "name": "42_Pres_des_hauteurs_1",
+      "collection": "42_Pres_des_hauteurs_1",
+      "bounds_blender": [
+        -288,
+        40,
+        -224,
+        104
+      ],
+      "trees": 7,
+      "rocks": 8
+    },
+    {
+      "name": "43_Pres_des_hauteurs_2",
+      "collection": "43_Pres_des_hauteurs_2",
+      "bounds_blender": [
+        -224,
+        40,
+        -160,
+        104
+      ],
+      "trees": 4,
+      "rocks": 10
+    },
+    {
+      "name": "44_Pres_des_hauteurs_3",
+      "collection": "44_Pres_des_hauteurs_3",
+      "bounds_blender": [
+        -160,
+        40,
+        -96,
+        104
+      ],
+      "trees": 36,
+      "rocks": 15
+    },
+    {
+      "name": "45_Collines_occidentales_1",
+      "collection": "45_Collines_occidentales_1",
+      "bounds_blender": [
+        -288,
+        104,
+        -224,
+        168
+      ],
+      "trees": 14,
+      "rocks": 15
+    },
+    {
+      "name": "46_Collines_occidentales_2",
+      "collection": "46_Collines_occidentales_2",
+      "bounds_blender": [
+        -224,
+        104,
+        -160,
+        168
+      ],
+      "trees": 9,
+      "rocks": 15
+    },
+    {
+      "name": "47_Collines_occidentales_3",
+      "collection": "47_Collines_occidentales_3",
+      "bounds_blender": [
+        -160,
+        104,
+        -96,
+        168
+      ],
+      "trees": 35,
+      "rocks": 15
+    }
+  ],
+  "total_world_tiles": 48,
+  "bounds_godot_xz": [
+    -288,
+    -168,
+    224,
+    216
+  ],
+  "castle_center_blender": [
+    -226.0,
+    32.0,
+    12.0
+  ],
+  "castle_angle": 1.2207963267948965,
+  "bridge_landing_blender": [
+    -175.19082641601562,
+    8.0921630859375,
+    12.0
+  ],
+  "path_blender": [
+    [
+      -56,
+      -5
+    ],
+    [
+      -75,
+      2
+    ],
+    [
+      -96,
+      8
+    ],
+    [
+      -115,
+      15
+    ],
+    [
+      -138,
+      18
+    ],
+    [
+      -156,
+      13
+    ],
+    [
+      -175,
+      8.1
+    ]
+  ],
+  "edge_samples": 1081,
+  "approach_clearing_width": 38,
+  "ramp_added": true
+}

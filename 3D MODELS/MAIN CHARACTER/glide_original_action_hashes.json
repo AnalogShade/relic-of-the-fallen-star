@@ -1,0 +1,20 @@
+{
+  "Armature|Armature|Armature|clip0|baselayer": "ce8ffc4269ffd20b23e2966c8e57e5e67651d393df8f6a6081c4e929fc3459a5",
+  "Armature|Armature|Armature|clip0|baselayer.001": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "Nael_Backflip_Jump": "7dc9cd9dd144c49da13059ff18f93afc22b6670f6b3230f06e856f667086dd17",
+  "Nael_FrontFlip": "c9e23044d3bad37fbc4209e8087e518302da73d7629b67ae8d747fa1544961d7",
+  "Nael_FrontFlip_InPlace": "175e546f29fb4319ed10facb47ab00212673631dade83aca9e7d548ee2839ff3",
+  "Nael_Idle_9": "4b8913d2ae98f4b589ce973da046a6680315716d0d207a2e32fcc42b057d01bf",
+  "Nael_Idle_Breathe_Loop": "d89b3d8be7f3c036c3302d893e905a309cfa4756061f0b9f683bfe8c8c27277d",
+  "Nael_Idle_Breathe_PreRelax_Backup": "88b3aa30acb1c97c9c18feee61567fe1c7e6872dceafd545a2bd76fdb6168f8a",
+  "Nael_Jump": "60d88772466ece49c13cd64b7a05b34fdadc24910463d448e033ccece311fe24",
+  "Nael_Jump_InPlace": "75bd10e162f1db6f11c3920d65f074b35eae3bdf72c40e06cd8336232cd2d25f",
+  "Nael_Left_Hook_from_Guard": "d3d5301553b159989bd4b010968c289ee63385a3a512553f7561351597ac6ebe",
+  "Nael_Regular_Jump": "d36af4f9057da0cdcdc2ad730ed26c7bf5acd3c59331c42899f2d3050f946043",
+  "Nael_Run_03": "bfb37c7f61935c1448fa2aa3274e2b14877ff6934842d2247ec042671c80942a",
+  "Nael_Run_and_Jump": "bae15a114ec35f5668824edd8fe7ef4afa40c821a9ff389faea30210f0cbf48f",
+  "Nael_Run_Loop": "ed4b747bcdf396c69dcbede6e885d51b1565ae5a228671be05d4fab07040ce23",
+  "Nael_Running": "0d6f5272cc814db6798eb754bfe576964cfae022f86fb67642a5722f12cc4f11",
+  "Nael_Walk_Loop": "e528ca30b74094292103f36f6ff4f2116ddc432f0604720d013ff2edb53d30f3",
+  "Nael_Walking": "53683ada6a4d8938183e85b7e9f769e8e6162eb401963e57c088b4e0828a9149"
+}

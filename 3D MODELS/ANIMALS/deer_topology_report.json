@@ -1,0 +1,41 @@
+{
+  "vertices": 560,
+  "faces": 546,
+  "quads": 544,
+  "connected_components": [
+    560
+  ],
+  "non_manifold_edges": 0,
+  "extrusions": [
+    {
+      "part": "Fore_L",
+      "socket_face": 29,
+      "extruded_loops": 10
+    },
+    {
+      "part": "Hind_L",
+      "socket_face": 93,
+      "extruded_loops": 10
+    },
+    {
+      "part": "Fore_R",
+      "socket_face": 26,
+      "extruded_loops": 10
+    },
+    {
+      "part": "Hind_R",
+      "socket_face": 90,
+      "extruded_loops": 10
+    },
+    {
+      "part": "Ear_L",
+      "socket_face": 178,
+      "extruded_loops": 6
+    },
+    {
+      "part": "Ear_R",
+      "socket_face": 181,
+      "extruded_loops": 6
+    }
+  ]
+}
