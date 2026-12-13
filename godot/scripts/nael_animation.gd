@@ -50,6 +50,10 @@ func play_trip() -> float:
 	return animator.current_animation_length
 
 func _ready() -> void:
+	var cape := preload("res://scripts/nael_cape.gd").new()
+	cape.body = body
+	cape.name = "CapeMotion"
+	$Armature/Skeleton3D.add_child(cape)
 	preload("res://scripts/nael_materials.gd").apply(self)
 	animator.add_animation_library(&"Reactions", preload("res://assets/characters/nael_trip.tres"))
 	var source: Node = load("res://assets/characters/nael_seated.glb").instantiate()

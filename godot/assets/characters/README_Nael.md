@@ -1,5 +1,35 @@
 # Nael — personnage animé
 
+## Nael 019 · 13 décembre 2026
+
+Le joueur utilise désormais le corps **Violet Riftwalker** et la cape à capuchon **Violet Wraith** du 13 décembre. Les modèles Meshy et la version 018 restent les sources de départ.
+
+### Travailler dans Blender
+
+Ouvrir `3D MODELS/MAIN CHARACTER/nael_riftwalker_019.blend` dans Blender 5.1. Les huit textures sont intégrées. Les objets `char1` et `Cape` partagent l’armature. On peut masquer `Cape` pour inspecter le corps seul. Réactiver les superpositions dans la vue 3D si nécessaire pour afficher le rig.
+
+Dans l’éditeur d’actions, choisir l’armature puis chercher `Jeu |`. Ces 27 copies à 30 images par seconde incluent un aperçu animé de la cape pour chaque clip. Les 33 actions source restent disponibles, y compris la version IK du coup de pied. Les prises d’objets, les réactions de la cape aux changements de direction et les transitions entre états dépendent du jeu.
+
+### Intégration Godot 4.6
+
+- `nael.glb` conserve son UID, ses 24 os de personnage et les données des 21 clips du jeu. Les quatre animations assises et les deux réactions sont toujours chargées par `nael_animation.gd`.
+- Le capuchon suit la tête et le col suit les épaules. Les trois chaînes de cinq os `Cape_R0…4`, `Cape_C0…4` et `Cape_L0…4` partent de `Spine`. Le modificateur `nael_cape.gd` calcule les oscillations et l’inertie. La position des genoux et des chevilles limite le retour du tissu. Le système ne résout pas les collisions avec les accessoires ou le décor.
+- Régler la levée du tissu dans `lift`, l’ouverture latérale dans `spread`, la réponse des ressorts dans `omega` et `damping`. En vol, le torse bascule déjà de près de 90°. Le mouvement de la cape s’ajoute à cette rotation.
+- Le test `test_nael_rig.gd` contrôle les deux maillages, les cibles des pistes et les 27 clips. Lancer `test_nael_dodge.gd` en temps réel, car la fenêtre du double appui utilise l’horloge système.
+
+### Reconstruction depuis les sources
+
+Ces commandes supposent que les exécutables sont dans le PATH et que le projet Godot a déjà importé la version 019. Le dernier appel **réécrit la copie Blender 019** et produit un GLB temporaire. Sauvegarder les retouches manuelles avant de reconstruire. Le correctif du bord de la cape utilise les indices de sommets de Wraith du 13 décembre.
+
+```powershell
+$dir = "3D MODELS/MAIN CHARACTER"
+godot --headless --fixed-fps 60 --path godot -s res://tests/test_nael_rig.gd -- "$env:TEMP/nael_clips.json"
+blender -b --factory-startup --python-exit-code 1 -P "$dir/build_riftwalker.py" -- "$env:TEMP/nael_clips.json" "$env:TEMP/nael_019.glb"
+```
+
+Le script `riftwalker_glb.py` reprend les pistes du GLB en service et remappe chaque cible par nom. Pour déployer seulement une retouche de géométrie, exporter le rig et les deux maillages en pose de repos avec la fonction `export` de `build_riftwalker.py`, puis appeler `transfer` sur cet export. Les actions `Jeu |` servent de références dans Blender. Les exporter en bloc dans le jeu doublerait le mouvement de la cape.
+
+
 ## Coup de pied plongeant (après double saut) & IK jambes — 1er décembre 2026
 
 Contrôleurs IK non-déformants ajoutés sur les jambes dans `nael_low_poly_with_animations_018.blend`
@@ -187,7 +217,7 @@ Godot reconnaît et retire le suffixe _Loop : Nael_Walk, Nael_Run, Nael_Idle_Bre
 Le contrôleur joue FrontFlip_InPlace sur Espace. La translation et la hauteur viennent de CharacterBody3D.
 WASD : marche ; Maj : course ; Espace : salto ; R : retour au départ.
 
-La cape utilise les pondérations du squelette existant ; aucune simulation de tissu n’a été ajoutée.
+Dans la version initiale, la cape utilisait uniquement les pondérations du squelette existant.
 Export limité à 8 influences par sommet, normalisées par l’exporteur pour Godot.
 
 Validation : tests/test_nael_animations.gd et tests/test_playground.gd.

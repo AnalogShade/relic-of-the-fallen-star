@@ -9,7 +9,7 @@ var ribbon := ImmediateMesh.new()
 var ghost_shader: Shader
 var ghost_timer := 0.0
 var last_position := Vector3.ZERO
-var halo: MeshInstance3D
+var halos: Array[MeshInstance3D] = []
 var halo_material: ShaderMaterial
 var halo_strength := 0.0
 var aura: MeshInstance3D
@@ -51,13 +51,18 @@ func _create_halo() -> void:
 		if source.skin == null or source.mesh == null: continue
 		var skeleton := source.get_node_or_null(source.skeleton)
 		if skeleton == null: continue
-		halo = MeshInstance3D.new()
+		var halo := MeshInstance3D.new()
+		halos.append(halo)
 		halo.name = "DodgeHalo"
 		halo.mesh = source.mesh
 		halo.skin = source.skin
 		source.add_child(halo)
 		halo.skeleton = halo.get_path_to(skeleton)
 		halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if halo_material:
+			halo.material_override = halo_material
+			halo.hide()
+			continue
 		var shader := Shader.new()
 		shader.code = """shader_type spatial;
 render_mode unshaded, cull_front, blend_mix, depth_draw_never;
@@ -72,7 +77,6 @@ void fragment(){
 		halo_material.shader = shader
 		halo.material_override = halo_material
 		halo.hide()
-		break
 
 func _create_aura() -> void:
 	aura = MeshInstance3D.new()
@@ -100,7 +104,7 @@ void fragment(){
 
 func clear_trail() -> void:
 	halo_strength = 0.0
-	if is_instance_valid(halo): halo.hide()
+	for halo in halos: halo.hide()
 	if is_instance_valid(aura): aura.hide()
 	samples.clear()
 	ribbon.clear_surfaces()
@@ -127,8 +131,9 @@ func _process(delta: float) -> void:
 			ghost.material.set_shader_parameter("opacity", 0.62 * pow(1.0-ghost.age/ghost_lifetime,2.0))
 	var moving: bool = actor.dodge.active and Vector2(actor.velocity.x,actor.velocity.z).length() > 2.0
 	halo_strength = 1.0 if moving else maxf(0.0, halo_strength - delta * 9.0)
-	if is_instance_valid(halo):
+	for halo in halos:
 		halo.visible = halo_strength > 0.0
+	if halo_material:
 		halo_material.set_shader_parameter("strength",halo_strength)
 	if is_instance_valid(aura):
 		aura.visible = halo_strength > 0.0
@@ -151,7 +156,7 @@ func _process(delta: float) -> void:
 func _snapshot() -> void:
 	if DisplayServer.get_name() == "headless": return
 	for source in actor.get_node("Nael").find_children("*", "MeshInstance3D", true, false):
-		if source == halo or not source.is_visible_in_tree() or source.mesh == null or source.skin == null: continue
+		if source in halos or not source.is_visible_in_tree() or source.mesh == null or source.skin == null: continue
 		var baked: ArrayMesh = source.bake_mesh_from_current_skeleton_pose()
 		if baked == null: continue
 		var ghost := MeshInstance3D.new()

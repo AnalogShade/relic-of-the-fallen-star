@@ -19,7 +19,13 @@ func run_tests() -> void:
 	var p = level.get_node("Player")
 	var ap: AnimationPlayer = p.get_node("Nael/AnimationPlayer")
 	var skeleton: Skeleton3D = p.get_node("Nael").find_child("Skeleton3D", true, false)
-	check(skeleton != null and skeleton.get_bone_count() == 24, "24 imported bones")
+	check(skeleton != null and skeleton.get_bone_count() == 39, "24 character bones plus 15 cape bones")
+	for strip in ["L", "C", "R"]:
+		var parent := skeleton.find_bone("Spine")
+		for segment in 5:
+			var joint := skeleton.find_bone("Cape_" + strip + str(segment))
+			check(joint >= 0 and skeleton.get_bone_parent(joint) == parent, "Cape %s segment %d" % [strip, segment])
+			parent = joint
 	for clip in ["Nael_Idle_Breathe", "Nael_Walk", "Nael_Run", "Nael_Jump", "Nael_FrontFlip", "Nael_FrontFlip_InPlace"]:
 		check(ap.has_animation(clip), "Imported " + clip)
 		if ap.has_animation(clip):
