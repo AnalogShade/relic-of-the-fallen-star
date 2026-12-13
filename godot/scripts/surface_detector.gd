@@ -23,7 +23,7 @@ static func trail_distance(p: Vector2) -> float:
 static func get_surface_at(pos: Vector3) -> SurfaceType:
 	var p2 := Vector2(pos.x, pos.z)
 	# 1. Proximité du sentier : moins de 2.2 m d'un segment = gravier
-	if trail_distance(p2) < 2.2:
+	if preload("res://scripts/forest_trails.gd").local_distance(p2) < 2.2:
 		return SurfaceType.GRAVEL
 	
 	# 2. Hors sentier : pelouse et clairières herbeuses

@@ -113,3 +113,48 @@ static func heading(lbl: Label) -> void:
 	lbl.add_theme_color_override("font_color", GOLD)
 	lbl.add_theme_color_override("font_shadow_color", Color.BLACK)
 	lbl.add_theme_constant_override("shadow_offset_y", 2)
+
+static func hud_text(lbl: Label, size := 16, color := Color("ffedc8"), outline := 4) -> void:
+	lbl.add_theme_font_override("font", FONT)
+	lbl.add_theme_font_size_override("font_size", size)
+	lbl.add_theme_color_override("font_color", color)
+	lbl.add_theme_constant_override("outline_size", outline)
+	lbl.add_theme_color_override("font_outline_color", Color("060911e0"))
+	lbl.add_theme_color_override("font_shadow_color", Color("000000cc"))
+	lbl.add_theme_constant_override("shadow_offset_x", 1)
+	lbl.add_theme_constant_override("shadow_offset_y", 2)
+
+static func hud_banner(panel: PanelContainer, pad_x := 44, pad_y := 7, tint := Color.WHITE) -> void:
+	var box := StyleBoxTexture.new()
+	box.texture = METAL
+	box.region_rect = REST
+	box.modulate_color = tint
+	box.content_margin_left = pad_x
+	box.content_margin_right = pad_x
+	box.content_margin_top = pad_y
+	box.content_margin_bottom = pad_y
+	panel.add_theme_stylebox_override("panel", box)
+	panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+static func bar_track() -> StyleBoxFlat:
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color("0b0f17ea")
+	bg.border_color = Color("a98548cc")
+	bg.set_border_width_all(1)
+	bg.set_corner_radius_all(3)
+	return bg
+
+static func bar_gradient_fill(left_col: Color, mid_col: Color, right_col: Color) -> StyleBoxTexture:
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.58, 1.0])
+	grad.colors = PackedColorArray([left_col, mid_col, right_col])
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.width = 256
+	tex.height = 16
+	tex.fill_from = Vector2(0.0, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	var style := StyleBoxTexture.new()
+	style.texture = tex
+	style.set_content_margin_all(0)
+	return style

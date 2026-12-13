@@ -99,7 +99,7 @@ func _ready() -> void:
 	player = get_parent()
 
 func begin(bench: Node3D, target: Vector3, facing: Vector3) -> void:
-	if player.rest_state != "" or player.swimming or player.is_attacking or not player.is_on_floor(): return
+	if player.trip_remaining > 0.0 or player.rest_state != "" or player.swimming or player.is_attacking or not player.is_on_floor(): return
 	var animator: AnimationPlayer = player.get_node("Nael").animator
 	if not animator.has_animation("Nael_Sit_Down"): return
 	seat = bench

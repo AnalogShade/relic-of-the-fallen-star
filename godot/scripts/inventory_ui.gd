@@ -8,6 +8,8 @@ var action: Button
 var current_slot: Button
 var panel: PanelContainer
 var shade: ColorRect
+var prompt_holder: CenterContainer
+var prompt_plate: PanelContainer
 var prompt: Label
 var toast: Label
 var details: Label
@@ -161,18 +163,33 @@ func _ready() -> void:
 	footer_hint_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	footer.add_child(footer_hint_label)
-	prompt = label("", 23, Color("fff0c9"))
-	prompt.add_theme_color_override("font_shadow_color", Color.BLACK)
-	prompt.add_theme_constant_override("shadow_offset_x", 2)
-	prompt.add_theme_constant_override("shadow_offset_y", 2)
-	add_child(prompt)
-	prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	prompt.offset_left = -400
-	prompt.offset_right = 400
-	prompt.offset_top = -120
-	prompt.offset_bottom = -78
+	prompt_holder = CenterContainer.new()
+	prompt_holder.name = "InteractionPromptHolder"
+	prompt_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(prompt_holder)
+	prompt_holder.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	prompt_holder.offset_top = -138
+	prompt_holder.offset_bottom = -92
+
+	prompt_plate = PanelContainer.new()
+	prompt_plate.name = "InteractionPromptPlate"
+	prompt_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	prompt_plate.custom_minimum_size = Vector2(240, 42)
+	Art.hud_banner(prompt_plate, 44, 7)
+	prompt_plate.visible = false
+	prompt_holder.add_child(prompt_plate)
+
+	prompt = Label.new()
+	prompt.name = "InteractionPromptLabel"
+	prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	Art.hud_text(prompt, 17, Color("fff1ce"), 4)
+	prompt_plate.add_child(prompt)
+
 	toast = label("", 19, gold)
+	toast.add_theme_constant_override("outline_size", 4)
+	toast.add_theme_color_override("font_outline_color", Color("060911d8"))
 	add_child(toast)
 	toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	toast.offset_left = -350
@@ -386,10 +403,13 @@ func set_open(value: bool) -> void:
 	panel.visible = value
 	shade.visible = value
 	show_inventory()
-	if value: prompt.text = ""
+	if value:
+		prompt.text = ""
+		prompt_plate.visible = false
 
 func set_prompt(text: String) -> void:
 	prompt.text = text
+	prompt_plate.visible = not text.is_empty() and not bag.is_open
 
 func notify(text: String) -> void:
 	toast.text = text

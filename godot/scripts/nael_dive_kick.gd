@@ -3,6 +3,10 @@ extends Node
 ## Rapidly plunges Nael to the ground, damaging, launching, knocking down and stunning
 ## direct targets while blasting nearby enemies outward with an AoE shockwave.
 
+signal charges_changed(current: int, maximum: int)
+signal partial_charge_unlocked
+signal fully_recharged
+
 const CLIP_NAME := "Nael_Dive_Kick"
 # Authored 26-frame Blender clip at 30 FPS (0.000s -> 0.833s):
 # Frames 1..14 (0.000s -> 0.433s): exit flip -> chamber -> spearhead dive hold.
@@ -21,6 +25,9 @@ const MAX_DIVE_DURATION := 2.0
 @export var aoe_radius := 4.4
 @export var landing_recovery_time := 0.28
 @export var cooldown_time := 0.35
+@export var max_charges := 2
+@export var global_cooldown_time := 6.0
+@export var first_charge_delay := 4.0
 @export var dive_playback_speed := 1.45
 @export var land_playback_speed := 1.25
 
@@ -29,10 +36,14 @@ var active := false
 var phase := "" # "", "diving", "recovering"
 var elapsed := 0.0
 var cooldown := 0.0
+var charges := 2
+var global_cooldown := 0.0
+var partial_charge_granted := false
 var direction := Vector3.FORWARD
 var active_forward_speed := 8.5
 var impact_triggered := false
 var direct_hit_ids: Dictionary = {}
+var hud: CanvasLayer
 
 var whoosh_player: AudioStreamPlayer
 var impact_player: AudioStreamPlayer
@@ -54,13 +65,18 @@ func _ready() -> void:
 	whoosh_sound = _load_sfx("res://assets/audio/sfx/combat/dive_kick_whoosh.wav")
 	impact_sound = _load_sfx("res://assets/audio/sfx/combat/dive_kick_impact.wav")
 
+	charges = max_charges
+	hud = preload("res://scripts/nael_dive_kick_hud.gd").new()
+	add_child(hud)
+	hud.setup(self)
+
 func _load_sfx(path: String) -> AudioStream:
 	if not ResourceLoader.exists(path):
 		return null
 	return load(path) as AudioStream
 
 func can_start() -> bool:
-	if active or cooldown > 0.0:
+	if active or cooldown > 0.0 or charges <= 0:
 		return false
 	if actor == null or actor.is_on_floor() or not actor.air_jump_used:
 		return false
@@ -72,9 +88,28 @@ func can_start() -> bool:
 		return false
 	return true
 
+func reset_charges() -> void:
+	cooldown = 0.0
+	global_cooldown = 0.0
+	charges = max_charges
+	partial_charge_granted = false
+	charges_changed.emit(charges, max_charges)
+
 func try_start() -> bool:
 	if not can_start():
 		return false
+	if global_cooldown > 0.0:
+		# Player used the early 1-charge unlocked at 4s instead of waiting the final 2s:
+		# consume it and restart the full 6s global cooldown.
+		charges = 0
+		global_cooldown = global_cooldown_time
+		partial_charge_granted = false
+	else:
+		charges = maxi(0, charges - 1)
+		if charges == 0:
+			global_cooldown = global_cooldown_time
+			partial_charge_granted = false
+	charges_changed.emit(charges, max_charges)
 	actor.cancel_claw()
 	actor.gliding = false
 	actor.water_jump_active = false
@@ -167,6 +202,21 @@ func cancel() -> void:
 func tick(delta: float) -> bool:
 	cooldown = maxf(0.0, cooldown - delta)
 	if not active:
+		if global_cooldown > 0.0 and actor != null and not actor._is_ui_blocking():
+			var prev_cd := global_cooldown
+			global_cooldown = maxf(0.0, global_cooldown - delta)
+			var second_stage_remaining := maxf(0.0, global_cooldown_time - first_charge_delay)
+			if not partial_charge_granted and global_cooldown <= second_stage_remaining and global_cooldown > 0.0:
+				partial_charge_granted = true
+				if charges < 1:
+					charges = 1
+					charges_changed.emit(charges, max_charges)
+					partial_charge_unlocked.emit()
+			if prev_cd > 0.0 and global_cooldown <= 0.0:
+				charges = max_charges
+				partial_charge_granted = false
+				charges_changed.emit(charges, max_charges)
+				fully_recharged.emit()
 		return false
 	if actor._is_ui_blocking() or actor.rest_state != "" or actor.swimming:
 		cancel()

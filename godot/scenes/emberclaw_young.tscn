@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/emberclaw.tscn" id="1_base"]
+
+[sub_resource type="CylinderShape3D" id="YoungBody"]
+radius = 0.61
+height = 1.12
+
+[node name="EmberclawYoung" instance=ExtResource("1_base")]
+enemy_name = "Jeune scorpion des sables"
+max_health = 40.0
+damage = 8.0
+experience_reward = 15
+melee_distance = 2.6
+detection_radius = 11.0
+attack_range = 8.0
+leash_radius = 15.0
+chase_speed = 2.0
+
+[node name="CollisionShape3D" parent="." index="0"]
+position = Vector3(0, 0.56, 0)
+shape = SubResource("YoungBody")
+
+[node name="Scorpion" parent="Visual" index="0"]
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="Health" parent="." index="2"]
+position = Vector3(0, 2.5, 0)

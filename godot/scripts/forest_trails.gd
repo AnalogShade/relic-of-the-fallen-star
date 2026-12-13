@@ -122,7 +122,49 @@ const SEGMENTS = [
 	[Vector2(-6,16), Vector2(-7,23)],
 	[Vector2(-23,82), Vector2(-25,94)],
 	[Vector2(-25,94), Vector2(-25,106)],
+	# Grand circuit circulaire de la caravane (pont du ruisseau, liaison ouest,
+	# courbe devant le château, et traversée Forêt Maléfique -> Désert / Oasis).
+	[Vector2(17.0,-70.0), Vector2(18.0,-54.0)],
+	[Vector2(18.0,-54.0), Vector2(18.0,-34.0)],
+	[Vector2(18.0,-34.0), Vector2(18.0,-16.0)],
+	[Vector2(18.0,-16.0), Vector2(15.5,-3.0)],
+	[Vector2(15.5,-3.0), Vector2(9.0,2.0)],
+	[Vector2(9.0,2.0), Vector2(6.0,2.0)],
+	[Vector2(-6.2,2.0), Vector2(-10.5,2.8)],
+	[Vector2(-10.5,2.8), Vector2(-18.5,5.0)],
+	[Vector2(-18.5,5.0), Vector2(-26.0,12.0)],
+	[Vector2(-26.0,12.0), Vector2(-36.0,19.0)],
+	[Vector2(-36.0,19.0), Vector2(-50.0,23.0)],
+	[Vector2(-50.0,23.0), Vector2(-68.0,24.0)],
+	[Vector2(-165.0,-10.5), Vector2(-169.5,-16.0)],
+	[Vector2(-169.5,-16.0), Vector2(-165.0,-30.0)],
+	[Vector2(-165.0,-30.0), Vector2(-158.0,-50.0)],
+	[Vector2(-224.0,-186.0), Vector2(-212.0,-214.0)],
+	[Vector2(-212.0,-214.0), Vector2(-186.0,-226.0)],
+	[Vector2(-186.0,-226.0), Vector2(-152.0,-222.0)],
+	[Vector2(-152.0,-222.0), Vector2(-118.0,-220.0)],
+	[Vector2(-118.0,-220.0), Vector2(-84.0,-224.0)],
+	[Vector2(-84.0,-224.0), Vector2(-50.0,-220.0)],
+	[Vector2(-50.0,-220.0), Vector2(-26.0,-217.0)],
+	[Vector2(-26.0,-217.0), Vector2(-4.0,-234.0)],
+	[Vector2(-4.0,-234.0), Vector2(16.0,-242.0)],
+	[Vector2(42.0,-231.0), Vector2(42.0,-206.0)],
+	[Vector2(42.0,-206.0), Vector2(38.0,-180.0)],
+	[Vector2(29.0,-130.0), Vector2(20.0,-118.0)],
+	[Vector2(20.0,-118.0), Vector2(22.0,-104.0)],
+	[Vector2(22.0,-104.0), Vector2(19.0,-86.0)],
+	[Vector2(19.0,-86.0), Vector2(17.0,-70.0)],
 ]
+
+static var _grid := preload("res://scripts/path_segment_grid.gd").new()
+
+static func _static_init() -> void:
+	for segment in SEGMENTS:
+		_grid.add(segment[0], segment[1])
+
+## Saturates at 4 m. Use distance_to_path for unrestricted distances.
+static func local_distance(p: Vector2) -> float:
+	return _grid.local_distance(p)
 
 static func distance_to_path(p: Vector2) -> float:
 	var distance := 1000.0

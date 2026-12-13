@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/environment/vegetation_corrompue/arbre_calcine_fendu.glb" id="1_804ti"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xk4jn"]
+radius = 0.54
+height = 5.0
+
+[node name="ArbreCalcineFendu" type="Node3D" unique_id=321990968]
+
+[node name="Visual" type="Node3D" parent="." unique_id=575508375 instance=ExtResource("1_804ti")]
+
+[node name="CollisionBody" type="StaticBody3D" parent="." unique_id=2143141783]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="CollisionBody" unique_id=65826943]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+shape = SubResource("CapsuleShape3D_xk4jn")
+
+[node name="EmberGlow" type="OmniLight3D" parent="." unique_id=1620610465]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.85, 0)
+light_color = Color(1, 0.35, 0.08, 1)
+light_energy = 0.85
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+distance_fade_length = 14.0
+omni_range = 4.2
+omni_attenuation = 1.65

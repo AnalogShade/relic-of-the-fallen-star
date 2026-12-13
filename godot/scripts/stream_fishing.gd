@@ -1,5 +1,8 @@
 extends Node3D
 ## Fishing at the original stream and the northern reservoir's actual water meshes.
+const CAST_REACH := 3.5
+const CELL := 6.0
+var _cast_cells := {}
 var water_points := PackedVector3Array()
 var cast_position := Vector3.ZERO
 var state := "idle"
@@ -28,6 +31,18 @@ func _ready() -> void:
 					if not seen.has(key):
 						seen[key] = true
 						water_points.append(point)
+	# Register each point in every cell from which a cast could reach it.
+	# Keep the original order for equidistant and partially obstructed casts.
+	for point in water_points:
+		var xz := Vector2(point.x, point.z)
+		var first := Vector2i(((xz - Vector2.ONE * CAST_REACH) / CELL).floor())
+		var last := Vector2i(((xz + Vector2.ONE * CAST_REACH) / CELL).floor())
+		for x in range(first.x, last.x + 1):
+			for z in range(first.y, last.y + 1):
+				var key := Vector2i(x, z)
+				if not _cast_cells.has(key):
+					_cast_cells[key] = PackedVector3Array()
+				_cast_cells[key].append(point)
 	add_to_group("interactable")
 	bobber = MeshInstance3D.new()
 	var sphere := SphereMesh.new()
@@ -40,6 +55,7 @@ func _ready() -> void:
 	bobber.material_override = red
 	add_child(bobber)
 	line = MeshInstance3D.new()
+	line.mesh = ImmediateMesh.new()
 	var thread := StandardMaterial3D.new()
 	thread.albedo_color = Color("e3d7b7")
 	thread.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -54,9 +70,10 @@ func can_interact() -> bool:
 	if state != "idle": return true
 	var closest := Vector3.ZERO
 	var distance := INF
-	for point in water_points:
+	var cell := Vector2i(floori(player.global_position.x / CELL), floori(player.global_position.z / CELL))
+	for point: Vector3 in _cast_cells.get(cell, []):
 		var d := player.global_position.distance_squared_to(point)
-		if d < distance and d < 3.5 * 3.5:
+		if d < distance and d < CAST_REACH * CAST_REACH:
 			var sight := PhysicsRayQueryParameters3D.create(player.global_position + Vector3.UP * 0.6, point + Vector3.UP * 0.1, 1)
 			if not get_world_3d().direct_space_state.intersect_ray(sight).is_empty(): continue
 			distance = d
@@ -82,7 +99,9 @@ func interact() -> void:
 	else:
 		state = "waiting"
 		remaining = randf_range(2.5, 5.0)
-		cast_position = get_tree().get_first_node_in_group("player").global_position
+		var player := get_tree().get_first_node_in_group("player") as Node3D
+		cast_position = player.global_position
+		player.get_node("HeldEquipment").fishing = self
 		bobber.show()
 		line.show()
 
@@ -92,23 +111,24 @@ func cancel() -> void:
 	bobber.hide()
 	line.hide()
 
+# Called after the skeleton has positioned the rod for this rendered frame.
+func update_line(tip: Vector3) -> void:
+	var thread := line.mesh as ImmediateMesh
+	thread.clear_surfaces()
+	thread.surface_begin(Mesh.PRIMITIVE_LINES)
+	thread.surface_add_vertex(to_local(tip))
+	thread.surface_add_vertex(bobber.position)
+	thread.surface_end()
+
 func _physics_process(delta: float) -> void:
 	cooldown = maxf(0.0, cooldown - delta)
 	if state == "idle": return
 	var player := get_tree().get_first_node_in_group("player") as CharacterBody3D
-	if not player or bag.is_open or bag.equipped != "fishing_rod" or player.global_position.distance_to(cast_position) > 0.6:
+	if not player or player.is_attacking or player.swimming or bag.is_open or bag.equipped != "fishing_rod" or player.global_position.distance_to(cast_position) > 0.6:
 		cancel()
 		return
 	remaining -= delta
 	bobber.position.y = sin(Time.get_ticks_msec() * (0.025 if state == "bite" else 0.004)) * 0.045
-	var held: Node3D = player.get_node("HeldEquipment").rod
-	if is_instance_valid(held):
-		var thread := ImmediateMesh.new()
-		thread.surface_begin(Mesh.PRIMITIVE_LINES)
-		thread.surface_add_vertex(to_local(held.to_global(Vector3(0.08, 2.05, 0))))
-		thread.surface_add_vertex(bobber.position)
-		thread.surface_end()
-		line.mesh = thread
 	if remaining <= 0.0:
 		if state == "waiting":
 			state = "bite"

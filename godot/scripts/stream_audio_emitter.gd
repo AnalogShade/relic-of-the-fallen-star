@@ -13,6 +13,9 @@ const UNIT_SIZE := 7.0             # Plein volume jusqu'à 7 mètres de la rive
 const MAX_DISTANCE := 42.0         # Atténuation progressive perceptible jusqu'à 42 mètres
 
 var audio_player: AudioStreamPlayer3D
+const CELL := 12.0
+var _cells := {}
+var _closest_index := 0
 var water_points: PackedVector3Array = PackedVector3Array()
 var player: Node3D = null
 var update_timer := 0.0
@@ -113,6 +116,15 @@ func _collect_river_points() -> void:
 			var x_val := sin(float(z) * 0.08) * 2.5 + 0.5
 			water_points.append(Vector3(x_val, 0.04, float(z)))
 			
+	_cells.clear()
+	_closest_index = 0
+	for i in water_points.size():
+		var p := water_points[i]
+		var cell := Vector2i(floori(p.x / CELL), floori(p.z / CELL))
+		if not _cells.has(cell):
+			_cells[cell] = PackedInt32Array()
+		_cells[cell].append(i)
+
 	print("[StreamAudioEmitter] Points du cours d'eau collectés : %d points (couvrant Z = %.1f à %.1f)" % [
 		water_points.size(),
 		water_points[0].z if not water_points.is_empty() else 0.0,
@@ -154,11 +166,17 @@ func _find_closest_point(pos: Vector3) -> Vector3:
 	if water_points.is_empty():
 		return Vector3(0, 0.04, pos.z)
 		
-	var best_dist_sq := INF
-	var best_pt := water_points[0]
-	for pt in water_points:
-		var d_sq := pos.distance_squared_to(pt)
-		if d_sq < best_dist_sq:
-			best_dist_sq = d_sq
-			best_pt = pt
-	return best_pt
+	# The previous sample usually gives a tight upper bound. Reject cells
+	# by horizontal distance, then compare the original 3D points exactly.
+	var best := pos.distance_squared_to(water_points[_closest_index])
+	for cell: Vector2i in _cells:
+		var dx := maxf(absf(pos.x - (cell.x + 0.5) * CELL) - CELL * 0.5, 0.0)
+		var dz := maxf(absf(pos.z - (cell.y + 0.5) * CELL) - CELL * 0.5, 0.0)
+		if dx * dx + dz * dz > best:
+			continue
+		for i: int in _cells[cell]:
+			var d := pos.distance_squared_to(water_points[i])
+			if d < best or (d == best and i < _closest_index):
+				best = d
+				_closest_index = i
+	return water_points[_closest_index]

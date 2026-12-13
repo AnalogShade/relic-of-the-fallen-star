@@ -33,7 +33,9 @@ static func make_visual() -> Node3D:
 
 func _ready() -> void:
 	add_to_group("sleep_dart_projectiles")
-	add_child(make_visual())
+	var visual := make_visual()
+	visual.scale = Vector3.ONE * 0.45
+	add_child(visual)
 
 func launch(origin: Vector3, heading: Vector3, source: RID) -> void:
 	global_position = origin

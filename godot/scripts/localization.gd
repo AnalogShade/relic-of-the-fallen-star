@@ -14,6 +14,12 @@ const DISPLAY_NAMES := {
 }
 
 const ENEMY_NAME_KEYS := {
+	"Scorpion des sables": "enemy.name.emberclaw",
+	"Sand Scorpion": "enemy.name.emberclaw",
+	"Jeune scorpion des sables": "enemy.name.emberclaw_young",
+	"Young Sand Scorpion": "enemy.name.emberclaw_young",
+	"Scorpion des dunes": "enemy.name.emberclaw_medium",
+	"Dune Scorpion": "enemy.name.emberclaw_medium",
 	"Araignée géante": "enemy.name.giant_spider",
 	"Giant Spider": "enemy.name.giant_spider",
 	"Araignée de la couvée": "enemy.name.brood_spider",

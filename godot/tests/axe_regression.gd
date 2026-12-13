@@ -85,7 +85,7 @@ func run() -> void:
 	shape.shape = sphere
 	target.add_child(shape)
 	target.global_position = Vector3(26, 9, -55)
-	var shot = preload("res://scripts/world_axe.gd").new()
+	var shot = load("res://scripts/world_axe.gd").new()
 	current_scene.add_child(shot)
 	shot.global_position = target.global_position + Vector3(0,0,2)
 	shot.velocity = Vector3(0,0,-14)

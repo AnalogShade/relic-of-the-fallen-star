@@ -26,7 +26,7 @@ func run() -> void:
 			world.add_child(bandit)
 			bandit.set_physics_process(false)
 			bandits.append(bandit)
-	check(bandits.size() == 5, "All five world bandits use the updated shared scene")
+	check(bandits.size() == 25, "All 25 world bandits use the updated shared scene")
 	for bandit in bandits:
 		check(bandit.corpse_lifetime == 8.0, str(bandit.name) + ": default corpse hold is eight seconds")
 		var skeleton := bandit.visual.find_child("Skeleton3D", true, false) as Skeleton3D

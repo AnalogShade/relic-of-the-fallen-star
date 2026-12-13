@@ -42,7 +42,8 @@ static func apply(world: Node3D) -> void:
 	for path in data.hidden:
 		var node := world.get_node_or_null(NodePath(path)) as Node3D
 		if node == null:
-			push_error("Grounding cleanup tree missing: " + str(path))
+			if not str(path).begins_with("ForetMalefique/"):
+				push_error("Grounding cleanup tree missing: " + str(path))
 			continue
 		node.hide()
 		for body: CollisionObject3D in node.find_children("*", "CollisionObject3D", true, false):

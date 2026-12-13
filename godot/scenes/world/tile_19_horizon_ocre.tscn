@@ -1,7 +1,12 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/environment/world/tile_19_horizon_ocre.glb" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/emberclaw_medium.tscn" id="2_medium"]
 
 [node name="Tile_19_Horizon_ocre" type="Node3D"]
 
 [node name="Art" parent="." instance=ExtResource("1")]
+
+[node name="ScorpionHorizonOcre" parent="." instance=ExtResource("2_medium")]
+position = Vector3(192, 8.25, -125)
+rotation = Vector3(0, -2.15, 0)

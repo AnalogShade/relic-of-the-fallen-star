@@ -68,25 +68,12 @@ void hybrid_grass_surface_relief(vec2 p, float mask, float dist_fade,
 
 // Smooth height-aware clearance matching stream_stones so elevated banks stay grass
 // and cobble transitions never produce grid staircases.
+float grass_clearance_from_sample(vec3 p, vec2 river) {
+    float height_mask = 1.0 - smoothstep(0.9, 1.8, p.y - river.y);
+    return 1.0 - smoothstep(0.06, 0.55, river.x) * height_mask;
+}
+
+// Standalone mask previews and the grass baker query just the clearance.
 float hybrid_grass_stream_clearance(vec3 p) {
-    if (!stream_stones_enabled) { return 1.0; }
-    vec2 uv = (p.xz-stream_rect.xy)/stream_rect.zw;
-    if (any(lessThan(uv,vec2(0.0))) || any(greaterThan(uv,vec2(1.0)))) { return 1.0; }
-    float width = 1.05 + noise(p.xz*1.7)*0.65;
-    float coverage = 0.0;
-    float water_height = p.y;
-    bool has_water = false;
-    for (int i=0; i<13; i++) {
-        float angle = float(i)*2.399963;
-        vec2 offset = i == 0 ? vec2(0.0) : vec2(cos(angle),sin(angle))*width;
-        vec2 sample_value = texture(stream_footprint,uv+offset/stream_rect.zw).rg;
-        if (sample_value.r > 0.01) {
-            water_height = sample_value.g / max(sample_value.r, 0.001);
-            has_water = true;
-        }
-        coverage = max(coverage, sample_value.r*(i==0 ? 1.0 : 0.9));
-    }
-    if (!has_water) { return 1.0; }
-    float height_mask = 1.0 - smoothstep(0.9, 1.8, p.y - water_height);
-    return 1.0 - smoothstep(0.06, 0.55, coverage) * height_mask;
+    return grass_clearance_from_sample(p, stream_sample(p));
 }

@@ -51,4 +51,6 @@ func run_tests() -> void:
 		check(player.finished.is_connected(mm._on_music_finished), "Signal finished connecte pour boucle continue")
 
 	print("--- Fin des tests audio : %d echecs ---" % failures.size())
+	mm.stop_music()
+	await create_timer(0.3).timeout
 	quit(0 if failures.is_empty() else 1)

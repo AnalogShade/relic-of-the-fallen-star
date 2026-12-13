@@ -70,8 +70,11 @@ func run() -> void:
 	var before: Array = bag.stacks.duplicate(true)
 	check(not bag.craft_recipe(Access.DART) and bag.stacks == before, "Full inventory rolls crafting back without losing ingredients")
 	bag.stacks[0].quantity = 99 # No room even in an existing fern stack.
-	var fern: Node3D = get_first_node_in_group("dream_fern")
-	check(await near(fern,.65), "Full-inventory harvest uses a reachable existing fern")
+	var fern := await nearby_fern()
+	check(fern != null, "Full-inventory harvest uses a reachable existing fern")
+	if not fern:
+		finish()
+		return
 	fern.interact()
 	check(not bag.collected.has(fern.pickup_id) and fern.visible, "Failed harvest neither spends the plant nor hides it")
 	bag.stacks.clear()
@@ -98,12 +101,12 @@ func run() -> void:
 	await key(KEY_3)
 	check(guardian.state == "guard" and bag.equipped == Access.DART and bag.get_item_count(Access.DART) == 2, "Third dialogue choice prepares darts without automatically hitting the ogre")
 	await throw_dart_at(guardian.global_position + Vector3.UP * 1.8)
-	check(guardian.state == "drowsy" and bag.get_item_count(Access.DART) == 1, "Aimed dart impact starts sedation and consumes exactly one dart")
+	check(guardian.state == "drowsy" and bag.get_item_count(Access.DART) == 0 and bag.equipped == "", "Aimed impact retires the blowpipe and all spare darts")
 	var flight_path: String = save_mgr.save_game("Dart impact test","user://saves/ogre_flight_test.json")
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(flight_path))
 	check(data.story_flags.get(Access.SEDATED,false), "Save after actual impact retains the resolved encounter")
 	await frames(25)
-	check(not guardian.receive_sleep_dart() and bag.get_item_count(Access.DART) == 1, "Already-sedated guardian cannot consume another dart")
+	check(not guardian.receive_sleep_dart() and bag.get_item_count(Access.DART) == 0, "Already-sedated guardian cannot consume another dart")
 	check(not guardian.passage_open(), "Live passage stays closed until the sleep animation completes")
 	check(await save_mgr.load_game_from_file(flight_path), "A save from the sleep transition reloads successfully")
 	world = current_scene
@@ -111,6 +114,6 @@ func run() -> void:
 	guardian = cave.get_node("OgreGuardian")
 	await frames(3)
 	check(guardian.state == "sleeping" and passage_sweep() > .95, "Reload restores sleep and a physically traversable entrance")
-	check(bag.get_item_count(Access.DART) == 1, "Flight reload preserves the remaining dart count")
+	check(bag.get_item_count(Access.DART) == 0, "Reload keeps the tool retired")
 	for path in [awake_path,flight_path]: DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	finish()

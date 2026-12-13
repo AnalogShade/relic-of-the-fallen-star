@@ -11,7 +11,7 @@ func _ready() -> void:
 	rng.seed = 731904
 	call_deferred("_populate")
 
-func _index_mesh(mesh: MeshInstance3D, grid: Dictionary) -> void:
+func _index_mesh(mesh: MeshInstance3D, grid: Dictionary, ground := false) -> void:
 	var faces := mesh.mesh.get_faces()
 	for i in range(0, faces.size(), 3):
 		var a: Vector3 = mesh.global_transform * faces[i]
@@ -19,12 +19,20 @@ func _index_mesh(mesh: MeshInstance3D, grid: Dictionary) -> void:
 		var c: Vector3 = mesh.global_transform * faces[i+2]
 		var low := Vector2(a.x,a.z).min(Vector2(b.x,b.z)).min(Vector2(c.x,c.z))
 		var high := Vector2(a.x,a.z).max(Vector2(b.x,b.z)).max(Vector2(c.x,c.z))
-		for x in range(floori(low.x/HEIGHTS.CELL), floori(high.x/HEIGHTS.CELL)+1):
-			for z in range(floori(low.y/HEIGHTS.CELL), floori(high.y/HEIGHTS.CELL)+1):
+		var first := Vector2i((low / HEIGHTS.CELL).floor())
+		var last := Vector2i((high / HEIGHTS.CELL).floor())
+		# Ground is only queried where there is also a water triangle.
+		if ground and first == last and not water_grid.has(first):
+			continue
+		var triangle := [a,b,c]
+		for x in range(first.x, last.x+1):
+			for z in range(first.y, last.y+1):
 				var key := Vector2i(x,z)
+				if ground and not water_grid.has(key):
+					continue
 				if not grid.has(key):
 					grid[key] = []
-				grid[key].append([a,b,c])
+				grid[key].append(triangle)
 
 func _cross_section(faces: PackedVector3Array, z: float) -> Vector2:
 	var left := INF
@@ -58,7 +66,7 @@ func _populate() -> void:
 		var box: AABB = ground.global_transform * ground.get_aabb()
 		if box.end.x < region.position.x or box.position.x > region.end.x or box.end.z < region.position.z or box.position.z > region.end.z:
 			continue
-		_index_mesh(ground,ground_grid)
+		_index_mesh(ground,ground_grid,true)
 	for water in waters:
 		var faces := water.mesh.get_faces()
 		for i in faces.size():

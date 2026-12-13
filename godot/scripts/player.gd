@@ -1,5 +1,6 @@
 extends CharacterBody3D
 const HitFeedback = preload("res://scripts/hit_feedback.gd")
+const Art = preload("res://scripts/astral_ui.gd")
 ## Camera-relative movement, jump and hold-to-glide aerial control.
 @export var speed: float = 5.0
 @export var sprint_speed: float = 8.0
@@ -34,9 +35,11 @@ var health := 100.0
 var max_health: float:
 	get: return Progression.maximum_health()
 var guardian_knockback := 0.0
+var trip_remaining := 0.0
 var rest_state := ""
 var rest_controller: Node
 var damage_invulnerability := 0.0
+var health_orb: CanvasLayer
 var health_label: Label
 var damage_flash: ColorRect
 var combat_ui: CanvasLayer
@@ -72,7 +75,7 @@ const FireballScene: PackedScene = preload("res://scenes/spells/fireball_project
 var prepared_fireball: Node3D
 var fireball_requested := false
 var fireball_aiming := false
-var ranged_item := "" # Locked when aiming starts; darts share the fireball cursor and animation.
+var ranged_item := "" # Locked when aiming starts; darts share the cursor but have their own release pose.
 var fireball_cursor := Vector2.ZERO
 const FIREBALL_AIM_DISTANCE := 400.0
 var fireball_target := Vector3.ZERO
@@ -80,6 +83,7 @@ var fireball_target_locked := false
 var fireball_reticle: Control
 var is_casting_spell := false
 var fireball_spawned := false
+var breath_time := 0.0
 var fireball_cooldown := 0.0
 var nova_ability: Node
 const FIREBALL_COOLDOWN_TIME := 0.8
@@ -176,22 +180,31 @@ func _ready() -> void:
 	damage_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	damage_flash.color = Color(0.65, 0.02, 0.01, 0.0)
 	combat_ui.add_child(damage_flash)
+	# Keep health_label for combat/save/progression compatibility; the visual display
+	# is now the always-visible Diablo-style Health Orb in the bottom-left corner.
 	health_label = Label.new()
-	health_label.position = Vector2(24, 120)
-	health_label.add_theme_font_size_override("font_size", 22)
-	health_label.add_theme_color_override("font_shadow_color", Color.BLACK)
-	health_label.add_theme_constant_override("shadow_offset_x", 2)
-	health_label.add_theme_constant_override("shadow_offset_y", 2)
+	health_label.name = "HealthLabel"
+	health_label.visible = false
+	health_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	combat_ui.add_child(health_label)
+
+	health_orb = preload("res://scripts/health_orb_hud.gd").new()
+	add_child(health_orb)
+	health_orb.setup(self)
+
 	nova_ability = preload("res://scripts/spells/nova_ability.gd").new()
 	nova_ability.name = "NovaAbility"
 	add_child(nova_ability)
 	attack_feedback = Label.new()
-	attack_feedback.position = Vector2(24, 150)
+	attack_feedback.name = "AttackFeedback"
+	attack_feedback.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	attack_feedback.offset_left = 22
+	attack_feedback.offset_right = 560
+	attack_feedback.offset_top = -182
+	attack_feedback.offset_bottom = -154
 	attack_feedback.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	attack_feedback.add_theme_font_size_override("font_size", 20)
+	Art.hud_text(attack_feedback, 15, Color("f6dfa6"), 4)
 	combat_ui.add_child(attack_feedback)
-	health_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var aim_layer := CanvasLayer.new()
 	aim_layer.layer = 13
 	add_child(aim_layer)
@@ -243,6 +256,8 @@ func _is_ui_blocking() -> bool:
 	return false
 
 func _unhandled_input(event: InputEvent) -> void:
+	if trip_remaining > 0.0 and not event is InputEventMouseMotion and not event.is_action_pressed("reset_player"):
+		return
 	dodge.handle_input(event)
 	if _is_ui_blocking():
 		cancel_fireball_aim()
@@ -291,6 +306,21 @@ func _physics_process(delta: float) -> void:
 	# Les restaurations/transitions doivent respecter la même règle que les dégâts.
 	if health <= 0.0 or not is_finite(health):
 		respawn()
+	if trip_remaining > 0.0:
+		var elapsed: float = $Nael.animator.current_animation_length - trip_remaining
+		if elapsed < 0.43 and elapsed + delta >= 0.43:
+			_play_landing()
+		trip_remaining = maxf(0.0, trip_remaining - delta)
+		damage_invulnerability = maxf(0.0, damage_invulnerability - delta)
+		damage_flash.color.a = move_toward(damage_flash.color.a, 0.0, delta * 0.8)
+		velocity.x = 0.0
+		velocity.z = 0.0
+		velocity.y = -0.5 if is_on_floor() else velocity.y - gravity * delta
+		HitFeedback.apply_recoil(self, delta)
+		move_and_slide()
+		if global_position.y < -8.0 or not world_bounds.has_point(Vector2(global_position.x, global_position.z)):
+			respawn()
+		return
 	if guardian_knockback > 0.0:
 		guardian_knockback = maxf(0.0, guardian_knockback - delta)
 		damage_invulnerability = maxf(0.0, damage_invulnerability - delta)
@@ -318,6 +348,7 @@ func _physics_process(delta: float) -> void:
 		combat_feedback_time = maxf(0.0, combat_feedback_time - delta)
 		if combat_feedback_time <= 0.0: attack_feedback.text = ""
 		damage_flash.color.a = move_toward(damage_flash.color.a, 0.0, delta * 0.8)
+		_sync_health_bar(false, delta)
 		return
 	claw_buffer_remaining = maxf(0.0, claw_buffer_remaining - delta)
 	if not is_attacking:
@@ -341,6 +372,8 @@ func _physics_process(delta: float) -> void:
 	if is_attacking:
 		if _is_ui_blocking():
 			cancel_claw()
+		elif is_casting_spell and ranged_item == "sleep_dart":
+			_update_breath(delta)
 		else:
 			var animator: AnimationPlayer = $Nael.animator
 			var expected_clip := "Nael_Claw" if is_casting_spell else active_claw_clip
@@ -381,6 +414,7 @@ func _physics_process(delta: float) -> void:
 	combat_feedback_time = maxf(0.0, combat_feedback_time - delta)
 	if combat_feedback_time <= 0.0: attack_feedback.text = ""
 	damage_flash.color.a = move_toward(damage_flash.color.a, 0.0, delta * 0.8)
+	_sync_health_bar(false, delta)
 	if combat_feedback_time <= 0.0 and health >= max_health: combat_ui.hide()
 	if _is_ui_blocking():
 		velocity.x = 0.0
@@ -555,6 +589,7 @@ func _apply_buoyancy(delta: float) -> void:
 
 func respawn() -> void:
 	stuck_recovery.reset()
+	trip_remaining = 0.0
 	guardian_knockback = 0.0
 	var dodge_trail := get_node_or_null("DodgeTrail")
 	if dodge_trail: dodge_trail.clear_trail()
@@ -562,7 +597,7 @@ func respawn() -> void:
 	dodge.cooldown = 0.0
 	if dive_kick:
 		dive_kick.cancel()
-		dive_kick.cooldown = 0.0
+		dive_kick.reset_charges()
 	if water_footsteps:
 		water_footsteps.reset()
 	if water_ripple_sim:
@@ -572,6 +607,7 @@ func respawn() -> void:
 	health = max_health
 	damage_invulnerability = 2.0
 	if health_label != null: health_label.text = Localization.tf("hud.health", [ceili(health), int(max_health)])
+	_sync_health_bar(true)
 	gliding = false
 	swimming = false
 	water_jump_active = false
@@ -596,6 +632,7 @@ func restore_health(saved_health: float) -> void:
 	health_label.text = Localization.tf("hud.health", [ceili(health), int(max_health)])
 
 func receive_guardian_kick(source: Vector3) -> void:
+	trip_remaining = 0.0
 	dodge.cancel()
 	if dive_kick: dive_kick.cancel()
 	rest_controller.cancel()
@@ -613,8 +650,25 @@ func receive_guardian_kick(source: Vector3) -> void:
 	guardian_knockback = 0.65
 	damage_invulnerability = 0.75
 
-func take_damage(amount: float, source: Vector3) -> void:
-	if damage_invulnerability > 0.0 or amount <= 0.0 or dodge.avoids_damage(): return
+func receive_scorpion_hit(amount: float, source: Vector3, sweep: bool) -> void:
+	var grounded := is_on_floor() and not swimming and guardian_knockback <= 0.0
+	if sweep and not grounded:
+		return
+	if not take_damage(amount, source) or not grounded:
+		return
+	axe_throw_requested = false
+	if not sweep:
+		$Nael.play_stagger()
+		return
+	jump_buffer = 0.0
+	coyote_time = 0.0
+	trip_remaining = $Nael.play_trip()
+	# Laisser le temps de reprendre le contrôle, même entouré de scorpions.
+	damage_invulnerability = trip_remaining + 0.25
+
+## Renvoie vrai uniquement si le coup est accepté et que Nael reste en vie.
+func take_damage(amount: float, source: Vector3) -> bool:
+	if damage_invulnerability > 0.0 or amount <= 0.0 or dodge.avoids_damage(): return false
 	dodge.cancel()
 	if dive_kick: dive_kick.cancel()
 	rest_controller.cancel()
@@ -630,6 +684,8 @@ func take_damage(amount: float, source: Vector3) -> void:
 	if health <= 0.0:
 		respawn()
 		health_label.text = Localization.t("hud.respawned")
+		return false
+	return true
 
 func heal(amount: float) -> void:
 	if amount <= 0.0: return
@@ -646,6 +702,7 @@ func _notification(what: int) -> void:
 		if dive_kick: dive_kick.cancel()
 
 func begin_fireball_aim() -> bool:
+	if trip_remaining > 0.0: return false
 	var inv = get_node_or_null("/root/Inventory")
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or _is_ui_blocking():
 		return false
@@ -677,6 +734,10 @@ func update_fireball_aim() -> void:
 	var origin := cam.project_ray_origin(screen_point)
 	var ray := cam.project_ray_normal(screen_point)
 	var release := global_position + Vector3.UP * 1.05
+	var path_offset := 0.0
+	if ranged_item == "sleep_dart" and $HeldEquipment.lift >= 1.0 and $HeldEquipment.reed.visible:
+		release = $HeldEquipment.reed.global_position
+		path_offset = $HeldEquipment.Reed.LENGTH
 	# Ignore scenery between the third-person camera and the player's firing plane.
 	# A hit there would make Nael turn back toward the camera.
 	var camera_forward := -cam.global_basis.z
@@ -702,10 +763,10 @@ func update_fireball_aim() -> void:
 		fireball_target = obstruction.position
 	if fireball_reticle:
 		fireball_reticle.position = screen_point
-		fireball_reticle.set_world_target(cam, release, fireball_target, blocked)
+		fireball_reticle.set_world_target(cam, release, fireball_target, blocked, path_offset)
 
 func start_fireball() -> bool:
-	if dodge.active: return false
+	if trip_remaining > 0.0 or dodge.active: return false
 	if rest_state != "": return false
 	if swimming:
 		return false
@@ -719,7 +780,7 @@ func start_fireball() -> bool:
 	if is_attacking or fireball_cooldown > 0.0:
 		return false
 	var model := $Nael
-	if not model.animator.has_animation("Nael_Claw"):
+	if ranged_item != "sleep_dart" and not model.animator.has_animation("Nael_Claw"):
 		return false
 	
 	if not fireball_target_locked:
@@ -737,26 +798,49 @@ func start_fireball() -> bool:
 	fireball_cooldown = FIREBALL_COOLDOWN_TIME
 	velocity.x = 0.0
 	velocity.z = 0.0
-	model.play_claw()
+	if ranged_item == "sleep_dart":
+		breath_time = 0.0
+		model.animator.speed_scale = 1.0
+		model.animator.play("Nael_Idle_Breathe", 0.12)
+	else:
+		model.play_claw()
 	return true
+
+func _update_breath(delta: float) -> void:
+	if not fireball_spawned and (not fireball_target_locked or not $HeldEquipment.reed.visible or Inventory.equipped != "sleep_dart" or swimming):
+		cancel_claw()
+		return
+	# Even a quick tap finishes the lift before the breath.
+	if not fireball_spawned and $HeldEquipment.lift < 1.0: return
+	breath_time += delta
+	if not fireball_spawned and breath_time >= 0.055:
+		fireball_spawned = true
+		spawn_sleep_dart()
+	if breath_time >= 0.19:
+		is_attacking = false
+		is_casting_spell = false
 
 func spawn_sleep_dart() -> void:
 	var inv := get_node("/root/Inventory")
+	var reed: Node3D = $HeldEquipment.reed
+	var lips := reed.global_position
+	var heading := lips.direction_to(fireball_target)
+	var tip := lips + heading * clampf(lips.distance_to(fireball_target) - 0.04, 0.0, $HeldEquipment.Reed.LENGTH)
+	# A wall between Naël and the end of the prop must still stop the shot.
+	var query := PhysicsRayQueryParameters3D.create(lips, tip, 1 | 4 | 8 | 16, [get_rid()])
+	query.collide_with_areas = true
+	var release := tip if get_world_3d().direct_space_state.intersect_ray(query).is_empty() else lips
 	if inv.equipped != "sleep_dart" or not inv.remove_item("sleep_dart"):
 		fireball_target_locked = false
 		return
-	var release := global_position + Vector3.UP * 1.05
-	var heading := (fireball_target - release).normalized()
 	fireball_target_locked = false
 	var dart := preload("res://scripts/sleep_dart.gd").new()
 	get_parent().add_child(dart)
 	dart.launch(release, heading, get_rid())
+	$HeldEquipment.reed.exhale(release, heading)
 	inv.ui.notify(Localization.tf("hud.dart_thrown", [inv.get_item_count("sleep_dart")]))
 
 func spawn_fireball() -> void:
-	if ranged_item == "sleep_dart":
-		spawn_sleep_dart()
-		return
 	if not fireball_target_locked:
 		update_fireball_aim()
 	var release := global_position + Vector3.UP * 1.05
@@ -795,9 +879,9 @@ func spawn_fireball() -> void:
 		claw_audio_player.play()
 
 func request_claw() -> void:
-	if dodge.active or (dive_kick and dive_kick.active): return
+	if trip_remaining > 0.0 or dodge.active or (dive_kick and dive_kick.active): return
 	if rest_state != "": return
-	if _is_ui_blocking() or is_casting_spell:
+	if _is_ui_blocking() or is_casting_spell or fireball_aiming:
 		return
 	if not is_on_floor():
 		if dive_kick:
@@ -810,7 +894,7 @@ func request_claw() -> void:
 		claw_requested = true
 
 func start_claw() -> bool:
-	if rest_state != "": return false
+	if trip_remaining > 0.0 or rest_state != "": return false
 	if swimming or is_attacking or dodge.active or not is_on_floor() or _is_ui_blocking():
 		return false
 	var model := $Nael
@@ -1270,7 +1354,12 @@ func _on_experience_gained(_amount: int, levels: int) -> void:
 		burst.name = "LevelUpBurst"
 		add_child(burst)
 
+func _sync_health_bar(instant := false, _delta := 0.0) -> void:
+	if instant and is_instance_valid(health_orb):
+		health_orb.snap()
+
 func _on_progression_changed() -> void:
 	health = minf(health, max_health)
 	if health_label:
 		health_label.text = Localization.tf("hud.health", [ceili(health), int(max_health)])
+	_sync_health_bar(true)

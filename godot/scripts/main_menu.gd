@@ -1,5 +1,4 @@
 extends Node3D
-## Only the title scene owns the full-screen illustrations.
 const WORLD := "res://scenes/world/open_world.tscn"
 const Art = preload("res://scripts/astral_ui.gd")
 const TITLE_FONT = Art.DISPLAY
@@ -11,7 +10,6 @@ var backdrop: TextureRect
 var paper: TextureRect
 var stage: Control
 var loading_label: Label
-var world_progress: Label
 var menu: VBoxContainer
 var load_panel: PanelContainer
 var load_list: VBoxContainer
@@ -24,12 +22,12 @@ var tagline_label: Label
 var new_button: Button
 var status: Label
 var status_key := "menu.status_default"
-var fade: ColorRect
 var busy := false
 var menu_ready := false
 var hidden_layers: Array[CanvasLayer] = []
 var previous_modes: Dictionary = {}
 var menu_music: AudioStreamPlayer
+var music_fade: Tween
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -123,20 +121,11 @@ func _build_ui() -> void:
 	_place(location_label, Rect2(820, 647, 400, 28))
 	tagline_label = _label(Localization.t("menu.tagline"), 12, Color("e9ebd6"))
 	_place(tagline_label, Rect2(820, 678, 400, 25))
-	world_progress = _label("", 21, Color("41230f"))
-	world_progress.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
-	_place(world_progress, Rect2(90,409,380,70))
-	world_progress.hide()
 	_build_load_panel()
 	loading_label = _label(Localization.t("menu.loading"), 30, GOLD)
 	loading_label.name = "LoadingLabel"
 	layer.add_child(loading_label)
 	loading_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	fade = ColorRect.new()
-	fade.color = Color(0, 0, 0, 0)
-	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(fade)
-	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func _place(control: Control, rect: Rect2) -> void:
 	stage.add_child(control)
@@ -273,30 +262,11 @@ func _new_game() -> void:
 	status_key = "menu.starting"
 	status.text = Localization.t(status_key)
 	# Stream only on demand. Never instantiate or render a duplicate world for the menu.
-	if ResourceLoader.load_threaded_request(WORLD) != OK:
-		busy = false
-		status_key = "menu.world_load_error"
-		status.text = Localization.t(status_key)
-		return
-	var progress := []
-	var percent := -1
-	menu.hide()
-	hint_label.hide()
-	world_progress.text = Localization.t("menu.loading")
-	world_progress.show()
-	while ResourceLoader.load_threaded_get_status(WORLD, progress) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-		if progress and int(progress[0] * 100) != percent:
-			percent = int(progress[0] * 100)
-			world_progress.text = "%s  %d%%" % [Localization.t("menu.loading"), percent]
-		await get_tree().process_frame
-	var world := ResourceLoader.load_threaded_get(WORLD) as PackedScene
+	_fade_music()
+	var world := await LoadingScreen.load_scene(WORLD)
 	if not world:
-		_restore_menu()
-		busy = false
-		status_key = "menu.world_load_error"
-		status.text = Localization.t(status_key)
+		_show_error()
 		return
-	await _fade_out()
 	# The launcher's New Game never overwrites existing saves.
 	Inventory.stacks.clear()
 	Inventory.equipment.clear()
@@ -307,10 +277,12 @@ func _new_game() -> void:
 	Inventory.changed.emit()
 	QuestManager.load_from_dict({})
 	Progression.load_from_dict({})
-	var error := get_tree().change_scene_to_packed(world)
+	var error := get_tree().change_scene_to_node(world)
 	if error != OK:
-		status_key = "menu.world_load_error"
-		_show_error(Localization.t(status_key))
+		world.free()
+		_show_error()
+	else:
+		LoadingScreen.finish_new_game()
 
 func _load_game(path: String) -> void:
 	if busy or not menu_ready: return
@@ -323,32 +295,27 @@ func _load_game(path: String) -> void:
 	busy = true
 	status_key = "menu.loading_save"
 	status.text = Localization.t(status_key)
-	await _fade_out()
-	# SaveManager owns the asynchronous transition after this scene is freed.
-	SaveManager.load_game_from_file(path)
+	_fade_music()
+	# SaveManager owns the transition after this scene leaves the tree.
+	if not await SaveManager.apply_save_data(data, path):
+		_show_error()
 
-func _fade_out() -> void:
-	fade.mouse_filter = Control.MOUSE_FILTER_STOP
-	var tween := create_tween().set_parallel(true)
-	tween.tween_property(fade, "color:a", 1.0, 0.65)
-	tween.tween_property(menu_music, "volume_db", -80.0, 0.65)
-	await tween.finished
-	menu_music.stop()
+func _fade_music() -> void:
+	# SaveManager pauses the tree as soon as loading starts.
+	music_fade = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	music_fade.tween_property(menu_music, "volume_db", -80.0, 0.65)
+	music_fade.tween_callback(menu_music.stop)
 
-func _restore_menu() -> void:
-	world_progress.hide()
-	hint_label.show()
-	menu.show()
-	new_button.grab_focus()
-
-func _show_error(message: String) -> void:
-	_restore_menu()
+func _show_error() -> void:
+	if music_fade and music_fade.is_valid():
+		music_fade.kill()
+	LoadingScreen.clear()
 	busy = false
-	status.text = message
+	status_key = "menu.world_load_error"
+	status.text = Localization.t(status_key)
 	menu_music.volume_db = MusicManager.get_volume_db()
-	menu_music.play()
-	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	create_tween().tween_property(fade, "color:a", 0.0, 0.3)
+	if not menu_music.playing:
+		menu_music.play()
 
 func _resize() -> void:
 	if not is_inside_tree(): return

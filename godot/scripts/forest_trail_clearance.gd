@@ -4,7 +4,7 @@ extends RefCounted
 const TRAILS = preload("res://scripts/forest_trails.gd")
 
 static func _distance(p: Vector3) -> float:
-	return TRAILS.distance_to_path(Vector2(p.x, p.z))
+	return TRAILS.local_distance(Vector2(p.x, p.z))
 
 static func _hide_obstacle(node: Node) -> void:
 	if node is Node3D:

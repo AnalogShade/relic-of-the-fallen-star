@@ -25,6 +25,7 @@ buses/default_bus_layout="uid://c1ceks23exolv"
 [autoload]
 
 Localization="*res://scripts/localization.gd"
+LoadingScreen="*res://scripts/loading_screen.gd"
 AxeManager="*res://scripts/axe_manager.gd"
 MCPRuntime="*res://addons/godot_mcp/runtime/mcp_runtime.gd"
 AudioSettings="*res://scripts/audio_settings.gd"

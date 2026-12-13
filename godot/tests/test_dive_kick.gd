@@ -153,5 +153,55 @@ func run() -> void:
 	check(direct_bandit.combat.phase != "knockdown", "Direct bandit recovers from knockdown stun")
 	check(absf(aoe_spider.visual.rotation.x) < 0.05, "Spider restores upright visual pitch after knockdown")
 
+	# 3. Verify 2-charge + 6s global cooldown (4s -> 1 charge, +2s -> 2 charges, early use resets to 6s)
+	check(actor.dive_kick.charges == 1, "First dive kick consumed 1 charge (remaining=%d)" % actor.dive_kick.charges)
+	check(is_equal_approx(actor.dive_kick.global_cooldown, 0.0), "No global cooldown after only 1 dive kick")
+	check(actor.dive_kick.hud != null and actor.dive_kick.hud.icon_rect.texture != null, "Dive kick HUD slot & custom icon loaded")
+
+	# Perform 2nd consecutive dive kick -> triggers 6s global cooldown
+	actor.global_position = Vector3(12.0, 3.8, 0.0)
+	actor.velocity = Vector3(0.0, 4.0, 0.0)
+	await frames(2)
+	actor.jumped_this_air = true
+	actor.air_jump_used = true
+	check(actor.dive_kick.try_start(), "Second consecutive dive kick starts immediately")
+	check(actor.dive_kick.charges == 0, "Charges drop to 0 on 2nd consecutive dive kick")
+	check(is_equal_approx(actor.dive_kick.global_cooldown, 6.0), "6s global cooldown starts when both charges spent")
+
+	# Land and finish recovery
+	for _i in 45:
+		await frames(1)
+		if not actor.dive_kick.active:
+			break
+	check(not actor.dive_kick.active, "Second dive kick recovers cleanly")
+
+	# Lift Nael back into the air cleanly so is_on_floor() is false
+	actor.global_position = Vector3(12.0, 4.5, 0.0)
+	actor.velocity = Vector3(0.0, 5.0, 0.0)
+	await frames(2)
+	actor.jumped_this_air = true
+	actor.air_jump_used = true
+
+	# Simulate 3.5s elapsed (still < 4s): must remain locked at 0 charges
+	actor.dive_kick.tick(3.5)
+	check(actor.dive_kick.charges == 0 and not actor.dive_kick.can_start(), "Locked at 0 charges before 4s mark (cd=%.2f)" % actor.dive_kick.global_cooldown)
+
+	# Simulate 0.6s more (total 4.1s elapsed, remaining ~1.9s): 1 charge unlocks!
+	actor.dive_kick.tick(0.6)
+	check(actor.dive_kick.charges == 1 and actor.dive_kick.can_start(), "1 charge unlocks after 4s (cd=%.2f)" % actor.dive_kick.global_cooldown)
+
+	# Use that 1 charge early without waiting the extra 2s -> timer MUST restart to 6s!
+	check(actor.dive_kick.try_start(), "Early unlocked charge can be used immediately")
+	check(actor.dive_kick.charges == 0, "Early use consumes unlocked charge back to 0")
+	check(is_equal_approx(actor.dive_kick.global_cooldown, 6.0), "Early use restarts full 6s cooldown (cd=%.2f)" % actor.dive_kick.global_cooldown)
+
+	# Finish dive, then wait full 6s -> both charges restored!
+	actor.dive_kick.cancel()
+	actor.dive_kick.cooldown = 0.0
+	actor.dive_kick.tick(4.1)
+	check(actor.dive_kick.charges == 1 and actor.dive_kick.global_cooldown > 0.0, "After 4.1s again, 1 charge ready while waiting final 2s")
+	actor.dive_kick.tick(2.1)
+	check(actor.dive_kick.charges == 2 and is_equal_approx(actor.dive_kick.global_cooldown, 0.0), "Waiting full 6s restores both charges (charges=%d, cd=%.2f)" % [actor.dive_kick.charges, actor.dive_kick.global_cooldown])
+
 	print("TOTAL FAILURES: %d" % failures.size())
 	quit(0 if failures.is_empty() else 1)

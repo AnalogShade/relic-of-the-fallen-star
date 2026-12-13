@@ -113,7 +113,7 @@ func tick(delta: float) -> bool:
 
 func start(action: String) -> bool:
 	var index := ACTIONS.find(action)
-	if index < 0 or active or cooldown > 0.0: return false
+	if index < 0 or active or cooldown > 0.0 or actor.trip_remaining > 0.0: return false
 	if not actor.is_on_floor() or actor.swimming or actor.rest_state != "" or actor._is_ui_blocking() or actor.is_attacking or actor.fireball_aiming:
 		return false
 	var model = actor.get_node("Nael")

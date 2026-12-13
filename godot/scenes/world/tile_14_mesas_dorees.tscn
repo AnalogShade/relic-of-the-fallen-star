@@ -1,7 +1,17 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/environment/world/tile_14_mesas_dorees.glb" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/emberclaw_young.tscn" id="2_young"]
+[ext_resource type="PackedScene" path="res://scenes/emberclaw_medium.tscn" id="3_medium"]
 
 [node name="Tile_14_Mesas_dorees" type="Node3D"]
 
 [node name="Art" parent="." instance=ExtResource("1")]
+
+[node name="ScorpionDuSentier" parent="." instance=ExtResource("2_young")]
+position = Vector3(188, 5.05, -55)
+rotation = Vector3(0, -2.35, 0)
+
+[node name="ScorpionDesMesas" parent="." instance=ExtResource("3_medium")]
+position = Vector3(211, 10.4, -88)
+rotation = Vector3(0, -0.9, 0)

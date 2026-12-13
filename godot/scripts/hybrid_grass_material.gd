@@ -4,8 +4,8 @@ extends RefCounted
 const RELIEF_ARRAY = preload("res://scripts/ground_relief_array.gd")
 const MEADOW = preload("res://assets/environment/grass_ground_hybrid/meadow_clover_v1.png")
 const FINE = preload("res://assets/environment/grass_ground_hybrid/meadow_fine_v1.png")
-const MEADOW_RELIEF = preload("res://assets/environment/grass_ground_hybrid/derived/meadow_clover_v1_relief.png")
-const FINE_RELIEF = preload("res://assets/environment/grass_ground_hybrid/derived/meadow_fine_v1_relief.png")
+const MEADOW_RELIEF := "res://assets/environment/grass_ground_hybrid/derived/meadow_clover_v1_relief.png"
+const FINE_RELIEF := "res://assets/environment/grass_ground_hybrid/derived/meadow_fine_v1_relief.png"
 
 static func configure(material: ShaderMaterial) -> void:
 	material.set_shader_parameter("hybrid_grass_a", MEADOW)

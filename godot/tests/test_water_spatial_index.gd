@@ -73,8 +73,14 @@ func run() -> void:
 	if sampler.height_at(Vector3(0,3,150)) != before: failures += 1
 	var report := {"comparisons": compared, "failures": failures, "rebuild_ms": rebuild_ms, "timings": timings}
 	print("SPATIAL_INDEX ", JSON.stringify(report))
-	var file := FileAccess.open("res://../diagnostics/beach_performance_20261027/spatial_index_after.json", FileAccess.WRITE)
-	file.store_string(JSON.stringify(report, "\t"))
+	var path := "res://../diagnostics/beach_performance_20261027/spatial_index_after.json"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file:
+		file.store_string(JSON.stringify(report, "\t"))
+	else:
+		push_error("Unable to write " + path)
+		failures += 1
 	world.queue_free()
 	await process_frame
 	quit(0 if failures == 0 else 1)

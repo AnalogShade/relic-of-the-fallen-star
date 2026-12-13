@@ -2,12 +2,11 @@ uniform bool stream_stones_enabled = false;
 uniform sampler2D stream_footprint : filter_linear, repeat_disable;
 uniform vec4 stream_rect;
 
-// World-space rounded cobbles, shared by the bed and the terrain bank seals.
-void stream_stones_with_height(vec3 p, inout vec3 color, inout float roughness, out float cobble_height) {
-	cobble_height = 0.0;
-	if (!stream_stones_enabled) { return; }
+// Shared lookup for grass, rock, sand and cobbles. x = coverage, y = water height.
+vec2 stream_sample(vec3 p) {
+	if (!stream_stones_enabled) { return vec2(0.0); }
 	vec2 uv = (p.xz-stream_rect.xy)/stream_rect.zw;
-	if (any(lessThan(uv,vec2(0.0))) || any(greaterThan(uv,vec2(1.0)))) { return; }
+	if (any(lessThan(uv,vec2(0.0))) || any(greaterThan(uv,vec2(1.0)))) { return vec2(0.0); }
 	float width = 1.05+noise(p.xz*1.7)*0.65;
 	float coverage = 0.0;
 	float water_height = 0.0;
@@ -18,6 +17,14 @@ void stream_stones_with_height(vec3 p, inout vec3 color, inout float roughness, 
 		if (sample_value.r > 0.01) { water_height = sample_value.g/max(sample_value.r,0.001); }
 		coverage = max(coverage,sample_value.r*(i==0 ? 1.0 : 0.9));
 	}
+	return vec2(coverage, water_height);
+}
+
+// World-space rounded cobbles, shared by the bed and the terrain bank seals.
+void stream_stones_with_height(vec3 p, vec2 river, inout vec3 color, inout float roughness, out float cobble_height) {
+	cobble_height = 0.0;
+	float coverage = river.x;
+	float water_height = river.y;
 	float blend = smoothstep(0.12,0.78,coverage)*(1.0-smoothstep(0.9,1.8,p.y-water_height));
 	if (blend < 0.001) { return; }
 	vec2 q = p.xz*6.5;
@@ -52,5 +59,5 @@ void stream_stones_with_height(vec3 p, inout vec3 color, inout float roughness, 
 
 void stream_stones(vec3 p, inout vec3 color, inout float roughness) {
 	float unused_h;
-	stream_stones_with_height(p, color, roughness, unused_h);
+	stream_stones_with_height(p, stream_sample(p), color, roughness, unused_h);
 }

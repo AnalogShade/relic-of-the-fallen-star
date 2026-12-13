@@ -260,6 +260,21 @@ func apply_save_data(data: Dictionary, file_path := "") -> bool:
 	if data.is_empty():
 		push_warning("Sauvegarde invalide ou créée par une version plus récente.")
 		return false
+	var target_scene_path: String = data.get("scene_file_path", "res://scenes/world/open_world.tscn")
+	# Ancienne scène de test, désormais réunifiée dans le monde principal.
+	if target_scene_path == "res://experiments/arbres_20261014/playable_world.tscn":
+		target_scene_path = "res://scenes/world/open_world.tscn"
+	if not ResourceLoader.exists(target_scene_path):
+		target_scene_path = "res://scenes/world/open_world.tscn"
+	# Keep the outgoing world still while the loader yields to the slideshow.
+	var was_paused := get_tree().paused
+	get_tree().paused = true
+	var target := await LoadingScreen.load_scene(target_scene_path)
+	if not target:
+		LoadingScreen.clear()
+		get_tree().paused = was_paused
+		return false
+
 	var inventory := get_node_or_null("/root/Inventory")
 	if inventory and data.has("inventory"):
 		var inv_data: Dictionary = data.inventory
@@ -282,6 +297,8 @@ func apply_save_data(data: Dictionary, file_path := "") -> bool:
 		var story_flags: Dictionary = data.get("story_flags", {})
 		for k in story_flags:
 			inventory.collected[k] = story_flags[k]
+		if inventory.collected.get("story/cave_guardian/sedated", false):
+			inventory.clear_guardian_tool()
 			
 		inventory.changed.emit()
 
@@ -300,22 +317,16 @@ func apply_save_data(data: Dictionary, file_path := "") -> bool:
 		cabin_travel.parked_world = null
 		cabin_travel.parked_parent = null
 	
-	# Changer de scène ou recharger
-	var target_scene_path: String = data.get("scene_file_path", "res://scenes/world/open_world.tscn")
-	# Ancienne scène de test, désormais réunifiée dans le monde principal.
-	if target_scene_path == "res://experiments/arbres_20261014/playable_world.tscn":
-		target_scene_path = "res://scenes/world/open_world.tscn"
-	if not ResourceLoader.exists(target_scene_path):
-		target_scene_path = "res://scenes/world/open_world.tscn"
-	
 	# Si la pause est active, la débloquer
 	get_tree().paused = false
 	
-	if get_tree().change_scene_to_file(target_scene_path) != OK:
+	if get_tree().change_scene_to_node(target) != OK:
+		target.free()
+		LoadingScreen.clear()
 		return false
 	
 	# Attendre que la scène soit chargée et instanciée
-	await get_tree().process_frame
+	await LoadingScreen.wait_for_world()
 	await get_tree().physics_frame
 	await get_tree().process_frame
 	
@@ -339,7 +350,9 @@ func apply_save_data(data: Dictionary, file_path := "") -> bool:
 			player.arm.rotation.x = float(pdata.camera_pitch)
 	
 	if not player:
+		LoadingScreen.clear()
 		return false
+	await LoadingScreen.finish()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	game_loaded.emit(file_path, str(data.get("save_name", Localization.t("pause.default_save_name"))))
 	return true

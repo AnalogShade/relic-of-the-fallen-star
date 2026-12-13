@@ -18,16 +18,18 @@ void fragment(){
 	ALBEDO=mix(vec3(0.13,0.19,0.055),vec3(0.34,0.40,0.13),n);
 	ROUGHNESS=0.92;
 	SPECULAR=0.36;
+	vec2 river = stream_sample(world_pos);
+	float stream_clearance = grass_clearance_from_sample(world_pos, river);
 	float ground_ao=1.0;
 	vec3 relief_world_grad=vec3(0.0);
 	float grass_relief_fade=1.0-smoothstep(32.0,95.0,view_dist);
 	if (hybrid_grass_enabled) {
-		float grass_mask=hybrid_grass_stream_clearance(world_pos);
+		float grass_mask=stream_clearance;
 		ALBEDO*=1.0+(hybrid_grass_modulation(world_pos.xz)-1.0)*hybrid_grass_strength*grass_mask;
 		hybrid_grass_surface_relief(world_pos.xz, grass_mask, grass_relief_fade, ALBEDO, ROUGHNESS, ground_ao, relief_world_grad);
 	}
 	float cobble_height=0.0;
-	stream_stones_with_height(world_pos, ALBEDO, ROUGHNESS, cobble_height);
+	stream_stones_with_height(world_pos, river, ALBEDO, ROUGHNESS, cobble_height);
 	if (cobble_height > 0.0) {
 		vec3 dpdx=dFdx(VERTEX);
 		vec3 dpdy=dFdy(VERTEX);

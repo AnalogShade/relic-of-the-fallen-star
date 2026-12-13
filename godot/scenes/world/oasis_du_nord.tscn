@@ -1,9 +1,62 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/environment/world/oasis_du_nord.glb" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/truite.tscn" id="2_truite"]
+[ext_resource type="PackedScene" path="res://scenes/emberclaw.tscn" id="3_emberclaw"]
+[ext_resource type="PackedScene" path="res://scenes/emberclaw_young.tscn" id="4_young"]
+[ext_resource type="PackedScene" path="res://scenes/emberclaw_medium.tscn" id="5_medium"]
 
 [node name="OasisDuNord" instance=ExtResource("1")]
+
+[node name="Scorpions" type="Node3D" parent="."]
+
+[node name="DuneOuest" parent="Scorpions" instance=ExtResource("3_emberclaw")]
+position = Vector3(-120, 8.9, -227)
+rotation = Vector3(0, -0.95, 0)
+
+[node name="DescenteOuest" parent="Scorpions" instance=ExtResource("3_emberclaw")]
+position = Vector3(-61, 9.2, -228)
+rotation = Vector3(0, -1.04, 0)
+detection_radius = 14.0
+
+[node name="RefugeOuest" parent="Scorpions" instance=ExtResource("3_emberclaw")]
+position = Vector3(-36, 9.1, -210)
+rotation = Vector3(0, -2.12, 0)
+detection_radius = 14.0
+
+[node name="RiveNord" parent="Scorpions" instance=ExtResource("3_emberclaw")]
+position = Vector3(-9, 8.0, -240)
+rotation = Vector3(0, -0.72, 0)
+
+[node name="RefugeEst" parent="Scorpions" instance=ExtResource("3_emberclaw")]
+position = Vector3(51, 9.95, -224)
+rotation = Vector3(0, -0.92, 0)
+
+[node name="ColSud" parent="Scorpions" instance=ExtResource("3_emberclaw")]
+position = Vector3(45, 8.7, -188)
+rotation = Vector3(0, -0.65, 0)
+
+[node name="ScorpionsDuDesert" type="Node3D" parent="."]
+
+[node name="EntreeOuest" parent="ScorpionsDuDesert" instance=ExtResource("4_young")]
+position = Vector3(-151, 8.5, -230)
+rotation = Vector3(0, -0.6, 0)
+
+[node name="CreteOuest" parent="ScorpionsDuDesert" instance=ExtResource("5_medium")]
+position = Vector3(-93, 13.6, -213)
+rotation = Vector3(0, -2.55, 0)
+
+[node name="DerriereLeRefuge" parent="ScorpionsDuDesert" instance=ExtResource("4_young")]
+position = Vector3(28, 9.7, -252)
+rotation = Vector3(0, -0.25, 0)
+
+[node name="PlateauEst" parent="ScorpionsDuDesert" instance=ExtResource("5_medium")]
+position = Vector3(85, 10.45, -210)
+rotation = Vector3(0, -1.85, 0)
+
+[node name="DuneLointaine" parent="ScorpionsDuDesert" instance=ExtResource("4_young")]
+position = Vector3(141, 7.8, -233)
+rotation = Vector3(0, -1.15, 0)
 
 [node name="Truites" type="Node3D" parent="."]
 

@@ -45,7 +45,7 @@ func _run() -> void:
 	print("OK: MillStation at ", mill.global_position, " wheel=", mill.wheel != null)
 	print("OK: WheatFieldMultiMesh instances=", wheat_mm.multimesh.instance_count)
 	print("OK: HarvestableWheat count=", harvest_grp.get_child_count())
-	print("OK: ElineFermiere at ", farmer.global_position, " walk=", farmer.walk_clip, " idle=", farmer.idle_clip)
+
 
 	if wheat_mm.multimesh.instance_count < 300:
 		_fail("Expected >= 300 wheat tufts, got %d" % wheat_mm.multimesh.instance_count)
@@ -56,9 +56,21 @@ func _run() -> void:
 	if mill.wheel == null:
 		_fail("MillstoneWheel not bound on MillStation")
 		return
+	if farmer.animator != null:
+		_fail("Farmer model was loaded at the distant forest spawn")
+		return
+	# The NPC's mesh and animation clips stream in on approach.
+	var player := get_first_node_in_group("player") as CharacterBody3D
+	if player == null:
+		_fail("Player not found")
+		return
+	player.global_position = Vector3(-154.0, 11.4, -3.0)
+	await physics_frame
+	await process_frame
 	if farmer.walk_clip == &"" or farmer.idle_clip == &"":
 		_fail("Farmer missing Walk/Idle animations: walk=%s idle=%s" % [farmer.walk_clip, farmer.idle_clip])
 		return
+	print("OK: ElineFermiere at ", farmer.global_position, " walk=", farmer.walk_clip, " idle=", farmer.idle_clip)
 	var idle_anim: Animation = farmer.animator.get_animation(farmer.idle_clip)
 	var walk_anim: Animation = farmer.animator.get_animation(farmer.walk_clip)
 	if absf(idle_anim.length - walk_anim.length) < 0.25:
@@ -86,10 +98,6 @@ func _run() -> void:
 	var inv := root.get_node("/root/Inventory")
 	var qm := root.get_node("/root/QuestManager")
 	var dm := root.get_node("/root/DialogueManager")
-	var player := get_first_node_in_group("player") as CharacterBody3D
-	if player == null:
-		_fail("Player not found")
-		return
 
 	# 1. Portal locked before quest
 	if portal.FARMER.is_farmhouse_unlocked():
@@ -254,5 +262,17 @@ func _run() -> void:
 		return
 	print("OK: farmhouse_room.tscn loaded cleanly with exit portal!")
 
+	player.global_position = Vector3.ZERO
+	for i in 3:
+		await process_frame
+	if farmer.animator != null or farmer.visual.model != null:
+		_fail("Farmer model was not released after leaving the farm")
+		return
+	player.global_position = Vector3(-154, 11.4, -3)
+	await physics_frame
+	await process_frame
+	if not farmer.animator or not portal.FARMER.is_farmhouse_unlocked():
+		_fail("Returning to the farm lost the farmer or quest state")
+		return
 	print("ALL FARM SYSTEM TESTS PASSED!")
 	quit(0)

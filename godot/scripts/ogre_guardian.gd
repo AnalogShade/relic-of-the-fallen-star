@@ -180,5 +180,6 @@ func receive_sleep_dart() -> bool:
 	visual.rotation.y = 0
 	# Permanent encounter resolution is committed on impact, never on a missed throw.
 	Access.remember(self, Access.SEDATED)
+	Inventory.clear_guardian_tool()
 	animator.play("Guardian_Drowsy", 0.2)
 	return true

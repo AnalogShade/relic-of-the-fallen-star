@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/environment/vegetation_corrompue/arbre_chene_torture.glb" id="1_0rbko"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_bnu2q"]
+radius = 0.68
+height = 4.6
+
+[node name="ArbreCheneTorture" type="Node3D" unique_id=8033201]
+
+[node name="Visual" type="Node3D" parent="." unique_id=95774446 instance=ExtResource("1_0rbko")]
+
+[node name="CollisionBody" type="StaticBody3D" parent="." unique_id=8794700]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="CollisionBody" unique_id=193411012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+shape = SubResource("CapsuleShape3D_bnu2q")

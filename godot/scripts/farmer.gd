@@ -17,8 +17,8 @@ const PROGRESS_MIN_DISTANCE := 0.24
 @export var walk_speed := 0.82
 @export var active_distance := 55.0
 
-@onready var visual: Node3D = $Visual
-@onready var animator: AnimationPlayer = visual.find_child("AnimationPlayer", true, false)
+@onready var visual := $Visual
+var animator: AnimationPlayer
 
 var player: Node3D
 var waypoints: Array[Vector3] = []
@@ -38,11 +38,9 @@ var marker_time := 0.0
 func _ready() -> void:
 	add_to_group("interactable")
 	add_to_group("farmer_npc")
-	_setup_animations()
+	visual.attached.connect(_attach_model)
+	visual.detached.connect(_detach_model)
 	_setup_quest_marker()
-	for mesh in visual.find_children("*", "GeometryInstance3D", true, false):
-		mesh.visibility_range_end = active_distance + 12.0
-		mesh.visibility_range_end_margin = 6.0
 	if waypoints.is_empty():
 		waypoints = [global_position]
 
@@ -61,7 +59,16 @@ func set_patrol_points(points: Array[Vector3]) -> void:
 		if look.length_squared() > 0.01:
 			visual.rotation.y = atan2(look.x, look.z)
 
-func _setup_animations() -> void:
+func _detach_model() -> void:
+	animator = null
+	walk_clip = &""
+	idle_clip = &""
+
+func _attach_model(model: Node3D) -> void:
+	for mesh in model.find_children("*", "GeometryInstance3D", true, false):
+		mesh.visibility_range_end = active_distance + 12.0
+		mesh.visibility_range_end_margin = 6.0
+	animator = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if not animator:
 		return
 	for clip in animator.get_animation_list():
@@ -135,7 +142,7 @@ func _update_quest_marker() -> void:
 
 func _process(delta: float) -> void:
 	marker_time += delta
-	if quest_marker:
+	if quest_marker and animator:
 		quest_marker.position.y = 2.15 + sin(marker_time * 2.6) * 0.10
 		_update_quest_marker()
 
@@ -211,6 +218,8 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(player):
 		dist_player = global_position.distance_to(player.global_position)
 
+	# Cover the mesh's 6 m visibility margin and the third-person camera arm.
+	visual.update_distance(dist_player if not is_talking else 0.0, active_distance + 28.0)
 	if dist_player > active_distance + 12.0 and not is_talking:
 		velocity = Vector3.ZERO
 		_play_idle()

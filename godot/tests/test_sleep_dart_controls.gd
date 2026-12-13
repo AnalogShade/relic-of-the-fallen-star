@@ -28,6 +28,7 @@ func reset_throw() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func picture(filename: String) -> void:
+	if DisplayServer.get_name() == "headless": return
 	await frames(2)
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("res://../diagnostics/sleep_dart_20261023/" + filename + ".png")
@@ -57,7 +58,7 @@ func run() -> void:
 	bag.set_open(true)
 	bag.ui.resources.get_child(0).pressed.emit()
 	await frames(2)
-	check(bag.equipped == "sleep_dart" and player.get_node("HeldEquipment").dart.visible, "Inventory slot equips a visible dart in the hand")
+	check(bag.equipped == "sleep_dart" and player.get_node("HeldEquipment").reed.visible, "Inventory slot equips the dream reed")
 	await picture("inventory_equipped")
 	bag.set_open(false)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -72,6 +73,10 @@ func run() -> void:
 	check(player.fireball_cursor == root.get_visible_rect().size * 0.5 + motion.relative, "Dart cursor moves freely with the mouse")
 	check(player.pivot.rotation.y == yaw and player.arm.rotation.x == pitch, "Aiming keeps the camera stationary")
 	check(bag.get_item_count("sleep_dart") == 10 and get_nodes_in_group("sleep_dart_projectiles").is_empty(), "Holding never consumes or launches ammunition")
+	var held = player.get_node("HeldEquipment")
+	check(held.lift > 0.0 and held.lift < 1.0, "Aiming lifts the reed progressively")
+	await frames(16)
+	check(held.lift == 1.0 and held.reed.global_basis.y.dot(held.reed.global_position.direction_to(player.fireball_target)) > 0.999, "Holding aligns the reed with the target")
 	await picture("dart_aim")
 	bag.set_open(true)
 	await frames(2)
@@ -100,7 +105,7 @@ func run() -> void:
 	right(true)
 	right(false)
 	await frames(25)
-	check(bag.get_item_count("sleep_dart") == 0 and bag.equipped == "" and not player.get_node("HeldEquipment").dart.visible, "Last dart launches successfully and clears the empty hand")
+	check(bag.get_item_count("sleep_dart") == 0 and bag.equipped == "" and not player.get_node("HeldEquipment").reed.visible, "Last dart launches successfully and clears the empty hand")
 	bag.equipment.erase("first_echo")
 	reset_throw()
 	check(not player.begin_fireball_aim(), "No ammunition and no relic cannot begin aiming")

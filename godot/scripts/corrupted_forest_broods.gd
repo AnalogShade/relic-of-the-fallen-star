@@ -20,6 +20,7 @@ func populate() -> void:
 			var query := PhysicsRayQueryParameters3D.create(point + Vector3.UP * 10, point - Vector3.UP * 12, 1)
 			var hit := get_world_3d().direct_space_state.intersect_ray(query)
 			if hit.is_empty() or hit.normal.y < 0.75: continue
+			if not ("Terrain" in str(hit.collider.get_path())): continue
 			var spider := SPIDER.instantiate()
 			spider.name = "Couvee_%d_%02d" % [group_index + 1, i + 1]
 			spider.enemy_name = "Araignée de la couvée"

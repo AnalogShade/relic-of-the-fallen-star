@@ -57,4 +57,6 @@ func run() -> void:
 	entrance.free()
 	depths.free()
 	print("Cave music failures: %d" % failures)
+	mm.stop_music()
+	await create_timer(0.3).timeout
 	quit(1 if failures else 0)

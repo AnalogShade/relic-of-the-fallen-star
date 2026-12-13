@@ -152,8 +152,8 @@ const TRANSLATIONS := {
 		"item.bread.desc": "Un pain à la croûte dorée du marché du château.\nNourrissant, redonne 18 PV.",
 		"item.dream_fern.name": "Fougère des songes",
 		"item.dream_fern.desc": "Quelques tiges cueillies sur les fougères du ruisseau.\nLeur suc amer possède des propriétés soporifiques. Maëlor en parlait dans ses leçons.",
-		"item.sleep_dart.name": "Fléchette soporifique",
-		"item.sleep_dart.desc": "Endort l'ogre sans le tuer.\nClic : équiper / ranger.\nClic droit maintenu : viser.\nRelâcher : lancer une fléchette.",
+		"item.sleep_dart.name": "Fléchettes soporifiques",
+		"item.sleep_dart.desc": "Équipe la sarbacane pour endormir l’ogre.\nMaintiens le clic droit pour viser, puis relâche pour souffler.\nLa sarbacane et les fléchettes disparaissent quand l’ogre s’endort.",
 		"item.axe.name": "Hache du camp",
 		"item.axe.desc": "Clic gauche : frapper.\nCtrl + clic gauche : lancer.\nF près de la hache : la récupérer.",
 		"item.first_echo.name": "Éclat du Premier Écho",
@@ -184,7 +184,7 @@ const TRANSLATIONS := {
 		# --- Recipes & Cooking UI ---
 		"recipe.sleep_dart.name": "Fléchettes soporifiques ×10",
 		"recipe.sleep_dart.verb": "Fabriquer",
-		"recipe.sleep_dart.desc": "Une décoction soporifique sur une tige creuse. Les tiges de support sont près du chaudron.",
+		"recipe.sleep_dart.desc": "Dix fléchettes pour la sarbacane. Équipe-les depuis le sac pour endormir le gardien.",
 		"recipe.sleep_dart.ing.0": "Tiges de Fougère des songes",
 		"recipe.sleep_dart.ing.1": "Champignon des lueurs",
 		"recipe.hunter_stew.name": "Ragoût forestier au poulet",
@@ -326,10 +326,10 @@ const TRANSLATIONS := {
 		"npc.ogre.halt": "Halte-là, voyageur. Je ne peux te laisser entrer. Une puissance obscure sommeille dans les profondeurs de cette caverne. Et je ne laisserai personne risquer de la réveiller.",
 		"npc.ogre.choice_leave": "Je comprends. Je vais rebrousser chemin.",
 		"npc.ogre.choice_insist": "Je dois entrer dans cette caverne. Écarte-toi.",
-		"npc.ogre.choice_darts": "Préparer mes fléchettes soporifiques.",
+		"npc.ogre.choice_darts": "Préparer ma sarbacane.",
 		"npc.ogre.warn_title": "Dernier avertissement",
 		"npc.ogre.warn_line": "Je t'aurai prévenu. Si tu tiens tant à passer, il faudra d'abord me passer sur le corps.",
-		"npc.ogre.aim_tip": "Maintenez le clic droit pour viser, puis relâchez pour lancer.",
+		"npc.ogre.aim_tip": "Maintenez le clic droit pour viser, puis relâchez pour souffler.",
 		"npc.ogre.asleep_notify": "Le gardien s'est endormi. Sa respiration est paisible.",
 
 		# --- World Interactions & Portals ---
@@ -400,7 +400,7 @@ const TRANSLATIONS := {
 		"hud.health": "Vie : %d / %d",
 		"hud.health_heal": "Vie : %d / %d (+%d)",
 		"hud.respawned": "Vous reprenez vos esprits au point de départ.",
-		"hud.dart_thrown": "Fléchette lancée · %d restantes",
+		"hud.dart_thrown": "Sarbacane · Fléchettes restantes : %d",
 		"hud.fireball_cast": "Boule de feu lancée !",
 		"hud.strike_axe": "Coup de hache",
 		"hud.strike_left_claw": "Griffe gauche puissante",
@@ -442,6 +442,9 @@ const TRANSLATIONS := {
 
 		# --- Enemy Names ---
 		"enemy.name.giant_spider": "Araignée géante",
+		"enemy.name.emberclaw": "Scorpion des sables",
+		"enemy.name.emberclaw_young": "Jeune scorpion des sables",
+		"enemy.name.emberclaw_medium": "Scorpion des dunes",
 		"enemy.name.brood_spider": "Araignée de la couvée",
 		"enemy.name.prowler_spider": "Araignée Rôdeuse",
 		"enemy.name.guardian_spider": "Araignée Gardienne",
@@ -669,8 +672,8 @@ const TRANSLATIONS := {
 		"item.bread.desc": "A golden-crusted loaf from the castle market.\nHearty, restores 18 HP.",
 		"item.dream_fern.name": "Dream Fern",
 		"item.dream_fern.desc": "A few stems gathered from the ferns by the stream.\nTheir bitter sap has sleep-inducing properties. Maëlor spoke of them in his lessons.",
-		"item.sleep_dart.name": "Sleep Dart",
-		"item.sleep_dart.desc": "Puts the ogre to sleep without harming him.\nClick: equip / stow.\nHold right click: aim.\nRelease: throw a dart.",
+		"item.sleep_dart.name": "Sleep Darts",
+		"item.sleep_dart.desc": "Equip the blowpipe to put the ogre to sleep.\nHold right click to aim, then release to blow.\nThe blowpipe and spare darts vanish when the ogre falls asleep.",
 		"item.axe.name": "Camp Axe",
 		"item.axe.desc": "Left click: strike.\nCtrl + left click: throw.\nF near the axe: pick it back up.",
 		"item.first_echo.name": "Shard of the First Echo",
@@ -701,7 +704,7 @@ const TRANSLATIONS := {
 		# --- Recipes & Cooking UI ---
 		"recipe.sleep_dart.name": "Sleep Darts ×10",
 		"recipe.sleep_dart.verb": "Craft",
-		"recipe.sleep_dart.desc": "A sleep-inducing decoction coated on a hollow stem. Spare stems lie beside the cauldron.",
+		"recipe.sleep_dart.desc": "Ten darts for the blowpipe. Equip them from your bag to put the guardian to sleep.",
 		"recipe.sleep_dart.ing.0": "Dream Fern stems",
 		"recipe.sleep_dart.ing.1": "Glimmer Mushroom",
 		"recipe.hunter_stew.name": "Forest Chicken Stew",
@@ -843,10 +846,10 @@ const TRANSLATIONS := {
 		"npc.ogre.halt": "Halt, traveler. I cannot let you enter. A dark power slumbers in the depths of this cavern. And I will let no one risk waking it.",
 		"npc.ogre.choice_leave": "I understand. I will turn back.",
 		"npc.ogre.choice_insist": "I must enter this cavern. Step aside.",
-		"npc.ogre.choice_darts": "Ready my sleep darts.",
+		"npc.ogre.choice_darts": "Ready my blowpipe.",
 		"npc.ogre.warn_title": "Final Warning",
 		"npc.ogre.warn_line": "I warned you. If you insist on getting past, you'll have to go through me first.",
-		"npc.ogre.aim_tip": "Hold right click to aim, then release to throw.",
+		"npc.ogre.aim_tip": "Hold right click to aim, then release to blow.",
 		"npc.ogre.asleep_notify": "The guardian has fallen asleep. His breathing is peaceful.",
 
 		# --- World Interactions & Portals ---
@@ -917,7 +920,7 @@ const TRANSLATIONS := {
 		"hud.health": "Health: %d / %d",
 		"hud.health_heal": "Health: %d / %d (+%d)",
 		"hud.respawned": "You regain your senses at the starting point.",
-		"hud.dart_thrown": "Dart thrown · %d remaining",
+		"hud.dart_thrown": "Blowpipe · Darts left: %d",
 		"hud.fireball_cast": "Fireball cast!",
 		"hud.strike_axe": "Axe strike",
 		"hud.strike_left_claw": "Heavy left claw",
@@ -959,6 +962,9 @@ const TRANSLATIONS := {
 
 		# --- Enemy Names ---
 		"enemy.name.giant_spider": "Giant Spider",
+		"enemy.name.emberclaw": "Sand Scorpion",
+		"enemy.name.emberclaw_young": "Young Sand Scorpion",
+		"enemy.name.emberclaw_medium": "Dune Scorpion",
 		"enemy.name.brood_spider": "Brood Spider",
 		"enemy.name.prowler_spider": "Prowler Spider",
 		"enemy.name.guardian_spider": "Guardian Spider",

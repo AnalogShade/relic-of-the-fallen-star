@@ -5,6 +5,10 @@ const WATER = preload("res://shaders/water.gdshader")
 const FLOWING_WATER = preload("res://scripts/stream_water.gd")
 const OUTDOOR_MESH_LOD_THRESHOLD := 2.0
 
+signal configuration_finished
+var configuring := false
+var _last_draw := 0
+
 var _outdoor_viewport: Viewport
 var _previous_msaa: Viewport.MSAA
 var _previous_mesh_lod_threshold: float
@@ -35,9 +39,34 @@ func _exit_tree() -> void:
 		_outdoor_viewport = null
 
 func _ready() -> void:
-	call_deferred("_configure_world")
+	var screen := get_node_or_null("/root/LoadingScreen")
+	configuring = not Engine.is_editor_hint() and screen != null and screen.visible
+	call_deferred("_assemble")
+
+func _assemble() -> void:
+	if not configuring:
+		_configure_world()
+		return
+	# Keep gameplay and 3D rendering suspended while assembling the terrain.
+	var tree := get_tree()
+	var viewport := get_viewport()
+	var was_paused := tree.paused
+	var was_disabled := viewport.disable_3d
+	tree.paused = true
+	viewport.disable_3d = true
+	await _configure_world()
+	viewport.disable_3d = was_disabled
+	tree.paused = was_paused
+	configuring = false
+	configuration_finished.emit()
+
+func _loading_frame() -> void:
+	if configuring and Time.get_ticks_msec() - _last_draw >= 32:
+		await get_tree().process_frame
+		_last_draw = Time.get_ticks_msec()
 
 func _configure_world() -> void:
+	await _loading_frame()
 	var original := get_node_or_null("Original")
 	if original == null:
 		return
@@ -55,6 +84,7 @@ func _configure_world() -> void:
 	preload("res://scripts/hybrid_grass_material.gd").configure(ground)
 	preload("res://scripts/mountain_ground_material.gd").configure(ground)
 	preload("res://scripts/desert_ground_material.gd").configure(ground)
+	preload("res://scripts/corrupted_ground_material.gd").configure(ground)
 	var water := ShaderMaterial.new()
 	water.shader = WATER
 	var oasis_water := ShaderMaterial.new()
@@ -63,16 +93,18 @@ func _configure_world() -> void:
 	ocean.shader = preload("res://shaders/ocean.gdshader")
 	for child in original.find_children("Terrain*", "MeshInstance3D", true, false):
 		child.material_override = ground
+	await _loading_frame()
 	var sectors := get_node_or_null("Sectors")
 	if sectors != null:
 		for child in sectors.find_children("*", "MeshInstance3D", true, false):
+			await _loading_frame()
 			if str(child.name) == "Ripples":
 				child.visible = false
 			elif str(child.name).begins_with("Terrain") or str(child.name).begins_with("CastleGround"):
 				child.material_override = ground
 			elif str(child.name).begins_with("Ocean"):
 				child.material_override = ocean
-				preload("res://scripts/estuary_water.gd").apply(self, child)
+				await preload("res://scripts/estuary_water.gd").apply(self, child, _loading_frame)
 			elif str(child.name).begins_with("Paths"):
 				child.visible = false
 			elif str(child.name).begins_with("Water_Oasis_Reservoir") or str(child.name).begins_with("Water_Oasis_Exutoire"):
@@ -96,16 +128,19 @@ func _configure_world() -> void:
 			player.water_surface.call_deferred("rebuild")
 
 	# Ground materials are recreated above, including during editor reloads.
+	await _loading_frame()
 	preload("res://scripts/stream_stone_ground.gd").apply.call_deferred(self)
 	preload("res://scripts/forest_trail_clearance.gd").apply(self)
 	preload("res://scripts/natural_surface_materials.gd").apply(self)
 	preload("res://scripts/rock_replacements.gd").apply(self)
 	preload("res://scripts/scene_grounding_cleanup.gd").apply(self)
+	await _loading_frame()
 	preload("res://scripts/stream_source_rocks.gd").apply(self)
 	# Existing grass on the restored cave path is redistributed along its verges.
 	var verge_grass := get_node_or_null("Original/EnvironmentArt/OriginalGeometry/Undergrowth") as MeshInstance3D
 	if verge_grass != null:
 		verge_grass.mesh = preload("res://assets/environment/path_edge_grass/undergrowth.res")
+	await _loading_frame()
 	preload("res://scripts/broadleaf_foliage.gd").apply(self)
 	preload("res://scripts/pine_foliage.gd").apply(self)
 	var sapins := get_node_or_null("SapinsChateau")
@@ -114,7 +149,20 @@ func _configure_world() -> void:
 	preload("res://scripts/fern_replacements.gd").apply(self)
 	preload("res://scripts/grass_replacements.gd").apply(self)
 	preload("res://scripts/farm_clearance.gd").apply(self)
+	await preload("res://scripts/caravane_route_clearance.gd").apply(self, _loading_frame)
+	await _loading_frame()
+	preload("res://scripts/oasis_rocks_replacements.gd").apply(self)
+	await preload("res://scripts/corrupted_forest_cleanup.gd").apply(self, _loading_frame)
+	if get_node_or_null("CorruptedForestMist") == null:
+		var mist := preload("res://scripts/corrupted_forest_mist.gd").new()
+		mist.name = "CorruptedForestMist"
+		add_child(mist)
+	await _loading_frame()
 	preload("res://scripts/stream_grass_trial.gd").apply(self)
+	if get_node_or_null("PontRuisseau") == null:
+		var bridge := preload("res://scripts/pont_ruisseau.gd").new()
+		bridge.name = "PontRuisseau"
+		add_child(bridge)
 	if not Engine.is_editor_hint() and get_node_or_null("EnemyActivity") == null:
 		var activity := preload("res://scripts/enemy_activity.gd").new()
 		activity.name = "EnemyActivity"
@@ -134,7 +182,27 @@ func _configure_world() -> void:
 		var trout := preload("res://scripts/stream_trout_population.gd").new()
 		trout.name = "StreamTrout"
 		add_child(trout)
+	if not Engine.is_editor_hint() and get_node_or_null("CaravaneCircuit") == null:
+		var caravan := preload("res://scripts/caravane_circuit.gd").new()
+		caravan.name = "CaravaneCircuit"
+		add_child(caravan)
 
+	if has_node("CampGround"):
+		for patch in $CampGround.get_children():
+			patch.material_override = ground
+	elif not Engine.is_editor_hint():
+		var terrain := get_node_or_null("Sectors/Tile_02_vallee_des_sources/Art/Terrain") as MeshInstance3D
+		var fire := get_node_or_null("Sectors/CampBandits/Flammes_Animees/FireLight") as OmniLight3D
+		if terrain and fire and terrain.mesh is ArrayMesh and terrain.mesh.get_surface_count() == 1 \
+				and terrain.mesh.surface_get_primitive_type(0) == Mesh.PRIMITIVE_TRIANGLES \
+				and terrain.mesh.surface_get_array_index_len(0) > 0 \
+				and terrain.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_NORMAL:
+			var patches := preload("res://scripts/camp_ground.gd").new()
+			patches.name = "CampGround"
+			add_child(patches)
+			patches.setup(terrain, fire)
+
+	await _loading_frame()
 	if not Engine.is_editor_hint() and get_node_or_null("ForestMotes") == null:
 		var harvest := preload("res://scripts/harvest_world.gd").new()
 		harvest.name = "HarvestWorld"

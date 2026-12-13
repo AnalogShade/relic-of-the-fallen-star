@@ -14,7 +14,7 @@ const CELL := 2.0
 const DILATE_STEPS := 5 # 2.5 m underground tuck into banks & mouth corners
 
 
-static func apply(world: Node, ocean_mesh: MeshInstance3D) -> MeshInstance3D:
+static func apply(world: Node, ocean_mesh: MeshInstance3D, yield_frame := Callable()) -> MeshInstance3D:
 	if world == null or ocean_mesh == null or ocean_mesh.mesh == null:
 		return null
 	var parent := ocean_mesh.get_parent()
@@ -30,6 +30,7 @@ static func apply(world: Node, ocean_mesh: MeshInstance3D) -> MeshInstance3D:
 
 	# 2. Gather relevant terrain triangles around the estuary and bay.
 	var terrain_grid := _build_terrain_grid(world)
+	if yield_frame.is_valid(): await yield_frame.call()
 	if terrain_grid.is_empty():
 		return null
 
@@ -42,6 +43,7 @@ static func apply(world: Node, ocean_mesh: MeshInstance3D) -> MeshInstance3D:
 	submerged.resize(nx * nz)
 
 	for iz in nz:
+		if iz % 8 == 0 and yield_frame.is_valid(): await yield_frame.call()
 		var z := Z_MIN + float(iz) * GRID_STEP
 		for ix in nx:
 			var x := X_MIN + float(ix) * GRID_STEP

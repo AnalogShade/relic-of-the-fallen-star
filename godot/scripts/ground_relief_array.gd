@@ -6,7 +6,7 @@ extends RefCounted
 
 static var _cache: Dictionary = {}
 
-static func get_rgba_array(key: String, textures: Array[Texture2D]) -> Texture2DArray:
+static func get_rgba_array(key: String, paths: Array[String]) -> Texture2DArray:
 	if _cache.has(key):
 		var ref := _cache[key] as WeakRef
 		if ref != null:
@@ -14,7 +14,10 @@ static func get_rgba_array(key: String, textures: Array[Texture2D]) -> Texture2D
 			if existing != null:
 				return existing
 	var images: Array[Image] = []
-	for tex in textures:
+	# Load after the cache check. The shader only needs the array, so release
+	# the individual GPU textures once their images have been copied.
+	for path in paths:
+		var tex := load(path) as Texture2D
 		if tex == null:
 			push_error("GroundReliefArray: null texture in array '%s'" % key)
 			return null

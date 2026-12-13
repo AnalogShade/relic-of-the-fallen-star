@@ -70,11 +70,16 @@ func run() -> void:
 	root.get_node("Inventory").gold = 123
 	root.get_node("Inventory").collected["story/test_title"] = true
 	title._new_game()
+	var screen = root.get_node("LoadingScreen")
+	assert(screen.visible and screen.painting.texture != null)
+	await capture("title_loading_new_preview.png")
 	var deadline := Time.get_ticks_msec() + 90000
 	while Time.get_ticks_msec() < deadline:
 		await process_frame
 		if current_scene and current_scene != title: break
 	assert(current_scene and current_scene.scene_file_path == "res://scenes/world/open_world.tscn")
+	if current_scene.configuring:
+		await current_scene.configuration_finished
 	assert(not is_instance_valid(title_music), "New Game must destroy the title music player")
 	assert(music_manager.player.playing, "Gameplay music must resume after New Game")
 	await process_frame
@@ -82,6 +87,8 @@ func run() -> void:
 	assert(root.get_node("Inventory").gold == 0)
 	assert(not root.get_node("Inventory").collected.has("story/test_title"))
 	assert(get_first_node_in_group("player") != null)
+	await create_timer(0.5).timeout
+	assert(not screen.visible and screen.painting.texture == null)
 	assert(root.get_node("QuestManager").ui_layer.visible)
 	root.get_node("PauseMenu").open()
 	assert(root.get_node("PauseMenu").main_view.visible)
@@ -103,8 +110,13 @@ func run() -> void:
 	assert(loader.menu_ready, "Returning to title must wait for the backdrop too")
 	var load_title_music: AudioStreamPlayer = loader.menu_music
 	assert(load_title_music.playing and not music_manager.player.playing, "Returning to title must play only title music")
+	var next_art: String = screen.PAINTINGS[screen.next_index]
 	loader._load_game(test_path)
+	assert(screen.visible and screen.painting.texture.resource_path == next_art)
+	await capture("title_loading_save_preview.png")
 	await save_manager.game_loaded
+	await create_timer(0.5).timeout
+	assert(not screen.visible and screen.painting.texture == null)
 	assert(current_scene.scene_file_path == "res://scenes/world/open_world.tscn")
 	assert(not is_instance_valid(load_title_music), "Loading a save must destroy the title music player")
 	assert(music_manager.player.playing, "Gameplay music must resume after loading")

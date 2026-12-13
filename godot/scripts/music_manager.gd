@@ -7,6 +7,10 @@ const DEFAULT_VOLUME_DB := -14.0
 const CAVE_MUSIC_PATH := "res://assets/audio/music/cave_sous_la_pierre_noire.ogg"
 const MAELOR_MUSIC_PATH := "res://assets/audio/music/la_lumiere_des_fenetres.ogg"
 const TRANSITION_SECONDS := 1.5
+const REGIONS = preload("res://scripts/music_regions.gd")
+const OUTDOOR_FADE := 3.5
+const REGION_INTERVAL := 0.25
+const REGION_HOLD := 1.0
 
 var player: AudioStreamPlayer
 var music_stream: AudioStream
@@ -16,15 +20,16 @@ var _in_cave := false
 var _in_maelor := false
 var _volume_db := DEFAULT_VOLUME_DB
 var _music_stopped := false
+var _paused := false
 var _transition: Tween
-var _cave_mix := 0.0:
-	set(value):
-		_cave_mix = value
-		_apply_volumes()
-var _maelor_mix := 0.0:
-	set(value):
-		_maelor_mix = value
-		_apply_volumes()
+var _regions: Dictionary[StringName, AudioStreamPlayer] = {}
+var _mix: Dictionary[AudioStreamPlayer, float] = {}
+var _positions: Dictionary[AudioStreamPlayer, float] = {}
+var _active: AudioStreamPlayer
+var _region: StringName
+var _candidate: StringName
+var _held := 0.0
+var _elapsed := 0.0
 
 func _ready() -> void:
 	# PROCESS_MODE_ALWAYS assure que la musique continue de jouer
@@ -38,8 +43,12 @@ func _ready() -> void:
 	add_child(player)
 
 	load_and_play(DEFAULT_MUSIC_PATH)
+	_active = player
+	_mix[player] = 1.0
 	cave_player = _create_location_player("CaveBGMPlayer", CAVE_MUSIC_PATH)
 	maelor_player = _create_location_player("MaelorBGMPlayer", MAELOR_MUSIC_PATH)
+	for id in REGIONS.TRACKS:
+		_regions[id] = _create_location_player(str(id).capitalize() + "BGMPlayer", REGIONS.TRACKS[id])
 	_apply_volumes()
 	get_tree().node_added.connect(_on_location_node_changed)
 	get_tree().node_removed.connect(_on_location_node_changed)
@@ -54,7 +63,45 @@ func _create_location_player(player_name: String, path: String) -> AudioStreamPl
 		stream.loop = true
 		location_player.stream = stream
 	add_child(location_player)
+	_mix[location_player] = 0.0
 	return location_player
+
+func _process(delta: float) -> void:
+	if _music_stopped or _paused or _in_cave or _in_maelor:
+		return
+	_elapsed += delta
+	if _elapsed < REGION_INTERVAL:
+		return
+	var region := _current_region()
+	if region != _candidate:
+		_candidate = region
+		_held = 0.0
+	else:
+		_held += _elapsed
+	_elapsed = 0.0
+	if region != _region and _held >= REGION_HOLD:
+		_select_region(region, OUTDOOR_FADE)
+
+func _current_region() -> StringName:
+	var scene := get_tree().current_scene
+	if not scene:
+		return &""
+	if scene.scene_file_path == "res://scenes/interiors/farmhouse_room.tscn":
+		return &"farm"
+	if scene.scene_file_path != "res://scenes/world/open_world.tscn":
+		return &""
+	var hero := scene.get_node_or_null("Original/Player") as Node3D
+	if not hero:
+		return &""
+	var p := hero.global_position
+	return REGIONS.at(Vector2(p.x, p.z), _region)
+
+func _select_region(region: StringName, duration: float) -> void:
+	_region = region
+	_candidate = region
+	_held = 0.0
+	var target: AudioStreamPlayer = _regions.get(region, player)
+	_fade_to(target if target.stream else player, duration)
 
 func _on_location_node_changed(node: Node) -> void:
 	if node.is_in_group("cave_music") or node.is_in_group("maelor_music"):
@@ -67,34 +114,45 @@ func _sync_location_music() -> void:
 		return
 	_in_cave = in_cave
 	_in_maelor = in_maelor
+	if in_maelor or in_cave:
+		_fade_to(maelor_player if in_maelor else cave_player, TRANSITION_SECONDS)
+	else:
+		_select_region(_current_region(), TRANSITION_SECONDS)
+
+func _fade_to(target: AudioStreamPlayer, duration: float) -> void:
+	if target == _active:
+		return
+	_active = target
 	if _transition and _transition.is_valid():
 		_transition.kill()
 	if not _music_stopped:
 		_play_active_location_music()
-	_transition = create_tween().set_parallel()
-	_transition.tween_property(self, "_cave_mix", 1.0 if _in_cave else 0.0, TRANSITION_SECONDS)
-	_transition.tween_property(self, "_maelor_mix", 1.0 if _in_maelor else 0.0, TRANSITION_SECONDS)
-	_transition.chain().tween_callback(_stop_inactive_location_music)
+	# En cas de demi-tour, repartir des gains audibles à cet instant.
+	_transition = create_tween()
+	_transition.tween_method(_crossfade.bind(_mix.duplicate()), 0.0, 1.0, duration)
+	_transition.tween_callback(_stop_inactive_location_music)
+
+func _crossfade(progress: float, initial: Dictionary) -> void:
+	for track in _mix:
+		_mix[track] = lerpf(initial[track], 1.0 if track == _active else 0.0, progress)
+	_apply_volumes()
 
 func _play_active_location_music() -> void:
-	if _in_cave and cave_player and not cave_player.playing:
-		cave_player.play()
-	if _in_maelor and maelor_player and not maelor_player.playing:
-		maelor_player.play()
+	if not _active.playing:
+		_active.play(_positions.get(_active, 0.0))
+		_active.stream_paused = _paused
 
 func _stop_inactive_location_music() -> void:
-	if not _in_cave:
-		cave_player.stop()
-	if not _in_maelor:
-		maelor_player.stop()
+	for track in _mix:
+		if track == player or track == _active or not track.playing:
+			continue
+		if track != cave_player and track != maelor_player:
+			_positions[track] = track.get_playback_position()
+		track.stop()
 
 func _apply_volumes() -> void:
-	if player:
-		player.volume_db = _volume_db + linear_to_db(maxf(1.0 - _cave_mix - _maelor_mix, 0.0001))
-	if cave_player:
-		cave_player.volume_db = _volume_db + linear_to_db(maxf(_cave_mix, 0.0001))
-	if maelor_player:
-		maelor_player.volume_db = _volume_db + linear_to_db(maxf(_maelor_mix, 0.0001))
+	for track in _mix:
+		track.volume_db = _volume_db + linear_to_db(maxf(_mix[track], 0.0001))
 
 func load_and_play(path: String) -> void:
 	if ResourceLoader.exists(path):
@@ -116,26 +174,34 @@ func _on_music_finished() -> void:
 		player.play()
 
 func play_music() -> void:
-	_music_stopped = false
+	if _music_stopped:
+		if not _in_cave and not _in_maelor:
+			_select_region(_current_region(), OUTDOOR_FADE)
+		# Après le menu, aucun morceau précédent ne reste à atténuer.
+		if _transition and _transition.is_valid():
+			_transition.kill()
+		_crossfade(1.0, _mix)
+		_music_stopped = false
 	if player and not player.playing:
 		player.play()
 	_play_active_location_music()
 
 func stop_music() -> void:
 	_music_stopped = true
-	for music_player in [player, cave_player, maelor_player]:
-		if music_player:
-			music_player.stop()
+	_paused = false
+	_positions.clear()
+	for music_player in _mix:
+		music_player.stop()
 
 func pause_music() -> void:
-	for music_player in [player, cave_player, maelor_player]:
-		if music_player:
-			music_player.stream_paused = true
+	_paused = true
+	for music_player in _mix:
+		music_player.stream_paused = true
 
 func resume_music() -> void:
-	for music_player in [player, cave_player, maelor_player]:
-		if music_player:
-			music_player.stream_paused = false
+	_paused = false
+	for music_player in _mix:
+		music_player.stream_paused = false
 
 func set_volume_db(value: float) -> void:
 	_volume_db = value

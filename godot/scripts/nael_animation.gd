@@ -6,6 +6,8 @@ extends Node3D
 @onready var animator: AnimationPlayer = find_child("AnimationPlayer", true, false) as AnimationPlayer
 var was_airborne := false
 var grounded_model_y := 0.0
+var trip_facing := Basis.IDENTITY
+var following_slope := false
 
 func play_air_jump() -> void:
 	var flight_time: float = 2.0 * body.air_jump_speed / body.gravity
@@ -34,8 +36,22 @@ func cancel_claw() -> void:
 	animator.speed_scale = 1.0
 	animator.play("Nael_Idle_Breathe", 0.1)
 
+func play_stagger() -> void:
+	animator.speed_scale = 1.0
+	animator.play(&"Reactions/Stagger", 0.04)
+
+func play_trip() -> float:
+	was_airborne = false
+	trip_facing = basis
+	following_slope = true
+	animator.speed_scale = 1.0
+	animator.play(&"Reactions/TripAndRise", 0.06)
+	animator.advance(0.0)
+	return animator.current_animation_length
+
 func _ready() -> void:
 	preload("res://scripts/nael_materials.gd").apply(self)
+	animator.add_animation_library(&"Reactions", preload("res://assets/characters/nael_trip.tres"))
 	var source: Node = load("res://assets/characters/nael_seated.glb").instantiate()
 	var source_player := source.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	var library := animator.get_animation_library("")
@@ -52,7 +68,18 @@ func _ready() -> void:
 	animator.play("Nael_Idle_Breathe")
 
 func _process(delta: float) -> void:
+	if following_slope:
+		if body.trip_remaining > 0.0:
+			if body.is_on_floor():
+				var weight := smoothstep(0.0, 0.4, animator.current_animation_position) * smoothstep(0.0, 0.45, body.trip_remaining)
+				var tilt := Quaternion(Vector3.UP, body.get_floor_normal())
+				basis = Basis(Quaternion.IDENTITY.slerp(tilt, weight)) * trip_facing
+			return
+		basis = trip_facing
+		following_slope = false
 	if body.rest_state != "":
+		return
+	if animator.current_animation == &"Reactions/Stagger" and body.is_on_floor() and not body.swimming:
 		return
 	var swim_moving: bool = body.swimming and Vector2(body.velocity.x, body.velocity.z).length() > 0.15
 	position.y = move_toward(position.y, grounded_model_y + (0.35 if swim_moving else 0.0), delta * 2.0)
@@ -63,7 +90,10 @@ func _process(delta: float) -> void:
 		was_airborne = not body.is_on_floor()
 		return
 	var horizontal := Vector2(body.velocity.x, body.velocity.z).length()
-	if horizontal > 0.15 and not (body.dodge and body.dodge.holds_backstep_facing()):
+	var facing: Vector3 = body.get_node("HeldEquipment").facing_target()
+	if Vector2(facing.x, facing.z).length_squared() > 0.001:
+		rotation.y = lerp_angle(rotation.y, atan2(facing.x, facing.z), minf(18.0 * delta, 1.0))
+	elif horizontal > 0.15 and not (body.dodge and body.dodge.holds_backstep_facing()):
 		rotation.y = lerp_angle(rotation.y, atan2(body.velocity.x, body.velocity.z), minf(12.0 * delta, 1.0))
 	if body.swimming:
 		var water_clip := "Nael_Swim" if swim_moving else "Nael_Float"

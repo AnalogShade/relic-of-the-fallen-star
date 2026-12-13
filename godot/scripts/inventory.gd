@@ -7,7 +7,7 @@ const ITEMS := {
 	"primordial_wave": {"name": "Éclat de l’Onde primordiale", "description": "Deuxième fragment du Premier Souffle, libéré du Dévoreur du lac.\nQ : déployer une nova de 9 m qui repousse et blesse les ennemis.\nBrise les carapaces corrompues de la Forêt Maléfique.\nRecharge : 7 secondes. Le fragment agit depuis l’équipement, même rangé.", "icon": "res://assets/ui/items/primordial_wave.svg", "equipment": true},
 	"bread": {"name": "Pain du marché", "description": "Un pain à la croûte dorée du marché du château.\nNourrissant, redonne 18 PV.", "icon": "res://assets/ui/items/bread.svg", "equipment": false, "consumable": true, "heal": 18.0},
 	"dream_fern": {"name": "Fougère des songes", "description": "Quelques tiges cueillies sur les fougères du ruisseau.\nLeur suc amer possède des propriétés soporifiques. Maëlor en parlait dans ses leçons.", "icon": "res://assets/ui/items/dream_fern.svg", "equipment": false},
-	"sleep_dart": {"name": "Fléchette soporifique", "description": "Endort l'ogre sans le tuer.\nClic : équiper / ranger.\nClic droit maintenu : viser.\nRelâcher : lancer une fléchette.", "icon": "res://assets/ui/items/sleep_dart.svg", "equipment": false, "equippable": true, "usable": true},
+	"sleep_dart": {"name": "Fléchettes soporifiques", "description": "Équipe la sarbacane pour endormir l’ogre.\nMaintiens le clic droit pour viser, puis relâche pour souffler.\nLa sarbacane et les fléchettes disparaissent quand l’ogre s’endort.", "icon": "res://assets/ui/items/sleep_dart.svg", "equipment": false, "equippable": true, "usable": true},
 	"axe": {"name": "Hache du camp", "description": "Clic gauche : frapper.\nCtrl + clic gauche : lancer.\nF près de la hache : la récupérer.", "icon": "res://assets/ui/items/axe.svg", "equipment": true},
 	"first_echo": {"name": "Éclat du Premier Écho", "description": "Un fragment ardent aux reflets flamboyants.\nUn écho de souffle igné y vibre intensément.\nMaintenez le clic droit pour viser. Relâchez pour lancer la boule de feu.", "icon": "res://assets/ui/items/first_echo.svg", "equipment": true},
 	"trout": {"name": "Truite du ruisseau", "description": "Un poisson fraîchement pêché.\nNourrissant, redonne 8 PV.\nUne ressource pour les futures recettes.", "icon": "res://assets/ui/items/trout.svg", "equipment": false, "consumable": true, "heal": 8.0},
@@ -29,7 +29,7 @@ const RECIPES := {
 	"sleep_dart": {
 		"id": "sleep_dart", "name": "Fléchettes soporifiques ×10", "result_id": "sleep_dart", "result_quantity": 10,
 		"discovery_flag": "story/cave_guardian/recipe", "verb": "Fabriquer",
-		"description": "Une décoction soporifique sur une tige creuse. Les tiges de support sont près du chaudron.",
+		"description": "Dix fléchettes pour la sarbacane. Équipe-les depuis le sac pour endormir le gardien.",
 		"ingredients": [
 			{"type": "item", "id": "dream_fern", "quantity": 2, "label": "Tiges de Fougère des songes"},
 			{"type": "item", "id": "mushroom", "quantity": 1, "label": "Champignon des lueurs"}
@@ -168,7 +168,16 @@ func can_craft(recipe_id := "hunter_stew") -> bool:
 				return false
 	return true
 
+func clear_guardian_tool() -> void:
+	var amount := get_item_count("sleep_dart")
+	if amount > 0:
+		remove_item("sleep_dart", amount)
+	elif equipped == "sleep_dart":
+		equipped = ""
+		changed.emit()
+
 func recipe_discovered(recipe_id: String) -> bool:
+	if recipe_id == "sleep_dart" and collected.get("story/cave_guardian/sedated", false): return false
 	if not RECIPES.has(recipe_id): return false
 	var flag: String = RECIPES[recipe_id].get("discovery_flag", "")
 	return flag.is_empty() or bool(collected.get(flag, false))
@@ -356,7 +365,15 @@ func _physics_process(_delta: float) -> void:
 	var player := get_tree().get_first_node_in_group("player") as CharacterBody3D
 	if not player: return
 	var best := INF
+	var origin := player.global_position
 	for candidate in get_tree().get_nodes_in_group("interactable"):
+		# Most pickups have a fixed reach. Test XZ first because the actual
+		# target may be above the origin. Fishing computes its own cast point.
+		if "reach" in candidate:
+			var offset: Vector3 = candidate.global_position - origin
+			var reach: float = candidate.reach
+			if absf(offset.x) > reach or absf(offset.z) > reach:
+				continue
 		if not candidate.can_interact(): continue
 		var distance: float = player.global_position.distance_squared_to(candidate.global_position)
 		if distance < best:
