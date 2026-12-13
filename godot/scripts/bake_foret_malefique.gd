@@ -56,6 +56,15 @@ func _ready() -> void:
 	print("--- Step 3: Generating Spacious Corrupted Forest Layout ---")
 	var foret := Node3D.new()
 	foret.name = "ForetMalefique"
+	foret.set_script(preload("res://scripts/corrupted_forest_broods.gd"))
+	var spiders := preload("res://scenes/world/forest_spiders.tscn").instantiate()
+	foret.add_child(spiders)
+	spiders.owner = foret
+	var grove := preload("res://scenes/world/guardian_grove.tscn").instantiate()
+	foret.add_child(grove)
+	grove.owner = foret
+	for prop in grove.get_children():
+		solid_obstacles.append(Vector3(prop.position.x, prop.position.z, 1.5))
 
 	var grp_arbres := _make_group(foret, "ArbresMacabres")
 	var grp_sapins := _make_group(foret, "SapinsCorrompus")
@@ -437,6 +446,8 @@ func _trail_dist(p: Vector2) -> float:
 	return minf(TRAILS.distance_to_path(p), CARAVAN.distance_to_loop(p))
 
 func _near_brood(p: Vector2, clear_r: float) -> bool:
+	if p.distance_to(Vector2(-260, -260)) < 14.0:
+		return true
 	for c in BROOD_CENTERS:
 		if p.distance_to(c) < clear_r:
 			return true

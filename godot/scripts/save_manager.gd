@@ -336,7 +336,7 @@ func apply_save_data(data: Dictionary, file_path := "") -> bool:
 		var pdata: Dictionary = data.player
 		var pos_arr: Array = pdata.get("position", [])
 		if pos_arr.size() >= 3:
-			player.global_position = Vector3(float(pos_arr[0]), float(pos_arr[1]), float(pos_arr[2]))
+			player.restore_position(Vector3(float(pos_arr[0]), float(pos_arr[1]), float(pos_arr[2])))
 		player.velocity = Vector3.ZERO
 		player.restore_health(float(pdata.get("health", 100.0)))
 		

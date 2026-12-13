@@ -1,4 +1,6 @@
-"""Build an editable Blender cave scene and export its four game assets.
+"""Build the legacy Blender cave scene and export its architecture.
+The chest and relic here are preview proxies. Their game models are now
+exported by environments/grotte1_interieur/echo_chest/build.py.
 Run inside the open version 9. Existing forest and entrance meshes are preserved.
 Blender coordinates are Z-up; positive Y becomes negative Z in Godot.
 """
@@ -121,19 +123,18 @@ def build():
     for p in [(-.15,-.095,.19),(.12,-.09,-.03),(.06,-.08,.29)]:rock('Relique_Nacre',p,(.065,.033,.11),pearl,relic)
     # Export only the relevant collection; hidden preview state cannot leak in.
     paths=[]
-    for c,filename in [(room,'cave_interior.glb'),(chest,'echo_chest.glb'),(lid,'echo_chest_lid.glb'),(relic,'first_echo.glb')]:
-        bpy.ops.object.select_all(action='DESELECT')
-        for o in c.objects:o.select_set(True)
-        bpy.context.view_layer.objects.active=next(iter(c.objects))
-        path=OUT/filename
-        bpy.ops.export_scene.gltf(filepath=str(path),export_format='GLB',use_selection=True,use_active_scene=True,export_yup=True,export_animations=False)
-        paths.append(str(path))
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in room.objects:o.select_set(True)
+    bpy.context.view_layer.objects.active=next(iter(room.objects))
+    path=OUT/'cave_interior.glb'
+    bpy.ops.export_scene.gltf(filepath=str(path),export_format='GLB',use_selection=True,use_active_scene=True,export_yup=True,export_animations=False)
+    paths.append(str(path))
     # Display the movable objects in their intended locations in the editable scene.
     for o in chest.objects:o.location.y+=10.7
     for o in lid.objects:o.location+=Vector((0,11.2,.82))
     for o in relic.objects:o.location+=Vector((0,10.7,.6))
     scene.world=bpy.data.worlds.new('Écho • pénombre');scene.world.color=(.04,.055,.06)
-    scene['export_note']='cave_interior.py exports local-space chest, hinge and relic for Godot.'
+    scene['export_note']='Chest and relic are previews only. See grotte1_interieur/echo_chest/build.py.'
     bpy.data.libraries.write(str(ROOT/'environments/foret_des_lueurs/Grotte_Premier_Echo.blend'),{scene})
     bpy.context.window.scene=previous
     bpy.ops.wm.save_as_mainfile(filepath=bpy.data.filepath)

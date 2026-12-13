@@ -3,6 +3,10 @@ extends Node3D
 func _ready() -> void:
 	_register_ferns()
 	_register_cave_mushrooms()
+	preload("res://scripts/healing_aloe.gd").plant(self, "forest", [
+		Vector3(-15, 1.824, 8), Vector3(15, 1.449, 9), Vector3(-7, 2.445, -6),
+		Vector3(12, 2.965, -20), Vector3(24, 1.254, -37), Vector3(35, 1.597, -43),
+	])
 	# The old forest batches mushrooms with ferns. Remove only those surfaces
 	# from this instance, then replace them with individually collectible colonies.
 	for node in get_parent().get_node("Original").find_children("Undergrowth*", "MeshInstance3D", true, false):

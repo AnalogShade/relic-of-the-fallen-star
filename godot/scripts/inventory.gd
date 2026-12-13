@@ -4,6 +4,7 @@ signal changed
 const CAPACITY := 24
 const STACK_LIMIT := 99
 const ITEMS := {
+	"aloe": {"name": "Aloès des cavernes", "description": "Le gel frais de ses feuilles charnues redonne 8 PV.", "icon": "res://assets/ui/astral/aloe.png", "equipment": false, "consumable": true, "heal": 8.0},
 	"primordial_wave": {"name": "Éclat de l’Onde primordiale", "description": "Deuxième fragment du Premier Souffle, libéré du Dévoreur du lac.\nQ : déployer une nova de 9 m qui repousse et blesse les ennemis.\nBrise les carapaces corrompues de la Forêt Maléfique.\nRecharge : 7 secondes. Le fragment agit depuis l’équipement, même rangé.", "icon": "res://assets/ui/items/primordial_wave.svg", "equipment": true},
 	"bread": {"name": "Pain du marché", "description": "Un pain à la croûte dorée du marché du château.\nNourrissant, redonne 18 PV.", "icon": "res://assets/ui/items/bread.svg", "equipment": false, "consumable": true, "heal": 18.0},
 	"dream_fern": {"name": "Fougère des songes", "description": "Quelques tiges cueillies sur les fougères du ruisseau.\nLeur suc amer possède des propriétés soporifiques. Maëlor en parlait dans ses leçons.", "icon": "res://assets/ui/items/dream_fern.svg", "equipment": false},
@@ -310,8 +311,9 @@ func consume_item(id: String) -> bool:
 		stacks.remove_at(found_index)
 		
 	var heal_amount: float = float(item_data.get("heal", 3.0))
+	var before: float = player.health
 	player.heal(heal_amount)
-	ui.notify(Localization.tf("inv.consumed", [int(heal_amount), get_item_name(id)]))
+	ui.notify(Localization.tf("inv.consumed", [ceili(player.health - before), get_item_name(id)]))
 	changed.emit()
 	return true
 

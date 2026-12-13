@@ -19,7 +19,16 @@
 [ext_resource type="PackedScene" path="res://scenes/vegetation_corrompue/feuilles_mortes_brindilles.tscn" id="14_772nf"]
 [ext_resource type="PackedScene" path="res://scenes/vegetation_corrompue/tas_feuilles_mortes_01.tscn" id="15_qkw4t"]
 
+[ext_resource type="Script" path="res://scripts/corrupted_forest_broods.gd" id="broods"]
+[ext_resource type="PackedScene" path="res://scenes/world/forest_spiders.tscn" id="spiders"]
+[ext_resource type="PackedScene" path="res://scenes/world/guardian_grove.tscn" id="grove"]
+
 [node name="ForetMalefique" type="Node3D" unique_id=553084960]
+script = ExtResource("broods")
+
+[node name="Araignees" parent="." instance=ExtResource("spiders")]
+
+[node name="GuardianGrove" parent="." instance=ExtResource("grove")]
 
 [node name="ArbresMacabres" type="Node3D" parent="." unique_id=21206000]
 
@@ -167,9 +176,6 @@ transform = Transform3D(1.0289633, 0, -0.5501018, 0, 1.1894317, 0, 0.5501018, 0,
 [node name="arbre_macabre_moyen_43" type="Node3D" parent="ArbresMacabres" unique_id=1095679646 instance=ExtResource("3_rhmgo")]
 transform = Transform3D(-0.7814902, 0, 0.7044249, 0, 1.0080378, 0, -0.7044249, 0, -0.7814902, -241.75493, 9.038022, -244.15459)
 
-[node name="arbre_mort_penche_44" type="Node3D" parent="ArbresMacabres" unique_id=2080363825 instance=ExtResource("2_agah6")]
-transform = Transform3D(0.879958, 0, -0.28635594, 0, 0.9184269, 0, 0.28635594, 0, 0.879958, -251.65442, 11.75137, -264.5929)
-
 [node name="arbre_chene_torture_45" type="Node3D" parent="ArbresMacabres" unique_id=1051922265 instance=ExtResource("1_5kpm1")]
 transform = Transform3D(-0.8102928, 0, -0.31510088, 0, 0.90854794, 0, 0.31510088, 0, -0.8102928, -147.227, 13.006406, -139.2139)
 
@@ -246,9 +252,6 @@ transform = Transform3D(-1.0121603, 0, -0.45769253, 0, 1.1625961, 0, 0.45769253,
 
 [node name="sapin_corrompu_grand_13" type="Node3D" parent="SapinsCorrompus" unique_id=1973731047 instance=ExtResource("4_5kpm1")]
 transform = Transform3D(0.031121762, 0, 1.1126817, 0, 1.0723008, 0, -1.1126817, 0, 0.031121762, -252.16885, 8.482572, -233.85815)
-
-[node name="sapin_corrompu_grand_14" type="Node3D" parent="SapinsCorrompus" unique_id=1159334158 instance=ExtResource("4_5kpm1")]
-transform = Transform3D(-0.85595185, 0, -0.57941604, 0, 1.0375307, 0, 0.57941604, 0, -0.85595185, -270.08658, 10.898145, -252.03235)
 
 [node name="sapin_squelettique_tordu_15" type="Node3D" parent="SapinsCorrompus" unique_id=1277403006 instance=ExtResource("5_ukw2h")]
 transform = Transform3D(-0.16273901, 0, 1.1333008, 0, 1.1857032, 0, -1.1333008, 0, -0.16273901, -158.8974, 12.801816, -150.8108)
@@ -353,9 +356,6 @@ transform = Transform3D(-0.6823781, 0, -0.8543317, 0, 1.0933995, 0, 0.8543317, 0
 
 [node name="ArbusteMort_14" type="Node3D" parent="ArbustesMorts" unique_id=1335307612 instance=ExtResource("8_d181d")]
 transform = Transform3D(0.72845507, 0, -0.7803618, 0, 1.0675257, 0, 0.7803618, 0, 0.72845507, -246.9514, 11.776803, -277.58054)
-
-[node name="ArbusteMort_15" type="Node3D" parent="ArbustesMorts" unique_id=607180403 instance=ExtResource("8_d181d")]
-transform = Transform3D(0.79241854, 0, -0.24635641, 0, 0.82983047, 0, 0.24635641, 0, 0.79241854, -268.6113, 11.229547, -257.9348)
 
 [node name="ArbusteMort_16" type="Node3D" parent="ArbustesMorts" unique_id=916268333 instance=ExtResource("8_d181d")]
 transform = Transform3D(-1.1235446, 0, -0.2939424, 0, 1.1613588, 0, 0.2939424, 0, -1.1235446, -258.47638, 10.153314, -120.060974)
@@ -571,9 +571,6 @@ transform = Transform3D(0.11571921, 0, 0.94486445, 0, 0.95192426, 0, -0.94486445
 [node name="RocheEclats_10" type="Node3D" parent="RochesMalefiques" unique_id=680112929 instance=ExtResource("11_e2rmg")]
 transform = Transform3D(-0.18211484, 0, -0.8983664, 0, 0.9166395, 0, 0.8983664, 0, -0.18211484, -190.57343, 6.641645, -243.78539)
 
-[node name="RocheEclats_11" type="Node3D" parent="RochesMalefiques" unique_id=1987217486 instance=ExtResource("11_e2rmg")]
-transform = Transform3D(-0.9755646, 0, -0.55698884, 0, 1.1233712, 0, 0.55698884, 0, -0.9755646, -261.81708, 11.386518, -252.94756)
-
 [node name="RocheEclats_12" type="Node3D" parent="RochesMalefiques" unique_id=1398211461 instance=ExtResource("11_e2rmg")]
 transform = Transform3D(-0.9147709, 0, 0.086491294, 0, 0.91885066, 0, -0.086491294, 0, -0.9147709, -272.5308, 10.002988, -269.33102)
 
@@ -600,9 +597,6 @@ transform = Transform3D(-0.6681091, 0, -0.91780376, 0, 1.135224, 0, 0.91780376, 
 [node name="Ronces_01" type="Node3D" parent="Ronces" unique_id=124885842 instance=ExtResource("12_i637o")]
 transform = Transform3D(0.3041946, 0, -0.7885386, 0, 0.84517896, 0, 0.7885386, 0, 0.3041946, -271.31583, 5.7690473, -209.94693)
 
-[node name="Ronces_02" type="Node3D" parent="Ronces" unique_id=78645158 instance=ExtResource("12_i637o")]
-transform = Transform3D(-0.1504829, 0, -0.79101425, 0, 0.805201, 0, 0.79101425, 0, -0.1504829, -268.88916, 11.010914, -250.88237)
-
 [node name="Ronces_03" type="Node3D" parent="Ronces" unique_id=1766197650 instance=ExtResource("12_i637o")]
 transform = Transform3D(-0.1353883, 0, -0.8724431, 0, 0.8828855, 0, 0.8724431, 0, -0.1353883, -157.09421, 12.88393, -149.03952)
 
@@ -620,12 +614,6 @@ transform = Transform3D(-0.8111309, 0, 0.15160665, 0, 0.8251775, 0, -0.15160665,
 
 [node name="Ronces_08" type="Node3D" parent="Ronces" unique_id=1863126218 instance=ExtResource("12_i637o")]
 transform = Transform3D(0.7289818, 0, -0.3691364, 0, 0.81711453, 0, 0.3691364, 0, 0.7289818, -236.57506, 10.684971, -100.849236)
-
-[node name="Ronces_09" type="Node3D" parent="Ronces" unique_id=1571826453 instance=ExtResource("12_i637o")]
-transform = Transform3D(-0.9437044, 0, 0.6273098, 0, 1.1331794, 0, -0.6273098, 0, -0.9437044, -269.3472, 11.079243, -253.66525)
-
-[node name="Ronces_10" type="Node3D" parent="Ronces" unique_id=914341971 instance=ExtResource("12_i637o")]
-transform = Transform3D(0.8393863, 0, 0.42033148, 0, 0.93874806, 0, -0.42033148, 0, 0.8393863, -269.0703, 11.099323, -253.28355)
 
 [node name="Ronces_11" type="Node3D" parent="Ronces" unique_id=1354155358 instance=ExtResource("12_i637o")]
 transform = Transform3D(-0.055102997, 0, 1.131027, 0, 1.1323684, 0, -1.131027, 0, -0.055102997, -185.43001, 6.7937665, -217.99223)

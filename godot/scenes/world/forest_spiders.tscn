@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/araignee.tscn" id="16_spider"]
+
+[node name="Araignees" type="Node3D"]
+
+[node name="Araignee_Matriarche" parent="." instance=ExtResource("16_spider")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -230, 9.49, -150)
+enemy_name = "Matriarche de la Forêt Maléfique"
+corrupted_carapace = true
+max_health = 280.0
+damage = 28.0
+spider_scale = 3.4
+walk_speed = 1.6
+chase_speed = 2.8
+detection_radius = 16.0
+attack_range = 3.6
+leash_radius = 20.0
+patrol_radius = 8.5
+
+[node name="Araignee_Gardienne_Nord" parent="." instance=ExtResource("16_spider")]
+corrupted_carapace = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -234, 11.16, -226)
+enemy_name = "Araignée Gardienne"
+max_health = 130.0
+damage = 18.0
+spider_scale = 2.2
+walk_speed = 1.8
+chase_speed = 3.0
+detection_radius = 12.0
+attack_range = 2.7
+leash_radius = 18.0
+patrol_radius = 5.5
+
+[node name="Araignee_Gardienne_Est" parent="." instance=ExtResource("16_spider")]
+corrupted_carapace = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -182, 12.19, -162)
+enemy_name = "Araignée Gardienne"
+max_health = 120.0
+damage = 16.0
+spider_scale = 2.0
+walk_speed = 1.8
+chase_speed = 3.0
+detection_radius = 12.0
+attack_range = 2.5
+leash_radius = 16.0
+patrol_radius = 5.0
+
+[node name="Araignee_Rodeuse_01" parent="." instance=ExtResource("16_spider")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -246, 9.71, -210)
+enemy_name = "Araignée Rôdeuse"
+max_health = 70.0
+damage = 12.0
+spider_scale = 1.5
+walk_speed = 2.0
+chase_speed = 3.4
+detection_radius = 11.0
+attack_range = 2.2
+leash_radius = 15.0
+patrol_radius = 6.0
+
+[node name="Araignee_Rodeuse_02" parent="." instance=ExtResource("16_spider")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -178, 11.76, -134)
+enemy_name = "Araignée Rôdeuse"
+max_health = 65.0
+damage = 10.0
+spider_scale = 1.4
+walk_speed = 2.0
+chase_speed = 3.4
+detection_radius = 10.0
+attack_range = 2.0
+leash_radius = 15.0
+patrol_radius = 5.0
+
+[node name="Araignee_Rodeuse_03" parent="." instance=ExtResource("16_spider")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -226, 7.92, -262)
+enemy_name = "Araignée Rôdeuse"
+max_health = 65.0
+damage = 10.0
+spider_scale = 1.4
+walk_speed = 2.0
+chase_speed = 3.4
+detection_radius = 10.0
+attack_range = 2.0
+leash_radius = 15.0
+patrol_radius = 5.0

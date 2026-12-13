@@ -1,5 +1,7 @@
 extends StaticBody3D
 const Access = preload("res://scripts/cave_access.gd")
+const KICK_ROAR := preload("res://assets/audio/sfx/combat/ogre_kick_roar.wav")
+const KICK_THUD := preload("res://assets/audio/sfx/combat/dive_kick_impact.wav")
 const KICK_IMPACT := 16.0 / 24.0 # Blender frame 17, action starts at frame 1.
 const GUARD_POSITION := Vector3(0, 0, 1.25)
 const SLEEP_POSITION := Vector3(2.0, 0, 1.65)
@@ -10,6 +12,8 @@ var max_health := 1000.0
 var enemy_name := "Ogre gardien"
 var visual: Node3D
 var animator: AnimationPlayer
+var roar_player: AudioStreamPlayer3D
+var impact_player: AudioStreamPlayer3D
 var barrier: StaticBody3D
 var body_shape: CollisionShape3D
 var kick_applied := false
@@ -40,6 +44,21 @@ func _ready() -> void:
 		animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	animator.animation_finished.connect(_animation_finished)
 	animator.play("Idle_Respiration")
+	roar_player = _kick_audio(KICK_ROAR, 2.8, -4.0)
+	impact_player = _kick_audio(KICK_THUD, 1.1, -3.0)
+	impact_player.pitch_scale = 0.8
+
+func _kick_audio(sound: AudioStream, height: float, gain_db: float) -> AudioStreamPlayer3D:
+	var emitter := AudioStreamPlayer3D.new()
+	emitter.stream = sound
+	emitter.bus = &"SFX"
+	emitter.position.y = height
+	emitter.unit_size = 6.0
+	emitter.max_distance = 25.0
+	emitter.volume_db = gain_db
+	emitter.max_db = gain_db
+	add_child(emitter)
+	return emitter
 
 func configure(cave: Node3D) -> void:
 	barrier = StaticBody3D.new()
@@ -140,6 +159,7 @@ func start_kick() -> void:
 	var direction := to_local(player.global_position)
 	visual.rotation.y = atan2(direction.x, direction.z)
 	animator.play("Guardian_Kick", 0.12)
+	roar_player.play()
 
 func _physics_process(delta: float) -> void:
 	cooldown = maxf(0, cooldown - delta)
@@ -148,6 +168,7 @@ func _physics_process(delta: float) -> void:
 	kick_applied = true
 	var player := _player()
 	if player and player.global_position.distance_to(global_position) <= 4.8:
+		impact_player.play()
 		player.receive_guardian_kick(global_position)
 		Access.remember(self, Access.REPELLED)
 
@@ -177,6 +198,7 @@ func receive_sleep_dart() -> bool:
 	if state not in ["guard", "kick"]: return false
 	state = "drowsy"
 	kick_applied = true
+	roar_player.stop()
 	visual.rotation.y = 0
 	# Permanent encounter resolution is committed on impact, never on a missed throw.
 	Access.remember(self, Access.SEDATED)

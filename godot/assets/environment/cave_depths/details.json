@@ -33,12 +33,18 @@
     {
       "name": "01_Seuil_stalagmite_2",
       "position": [
-        26.871522209861062,
+        24.311522209861062,
         7.970000267028809,
-        -40.66431565718217
+        -40.11431565718217
       ],
       "radius": 1.3218551808165313,
       "height": 4
+    },
+    {
+      "name": "01_Seuil_paroi_retour",
+      "position": [29.22, 8.0, -40.0],
+      "radius": 0.97,
+      "height": 3.1
     },
     {
       "name": "01_Seuil_stalagmite_3",

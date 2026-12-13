@@ -30,7 +30,7 @@ func enter_subroom(path: String) -> void:
 	parent.add_child(room)
 	get_tree().current_scene = room
 	var next_player := room.get_node("Player") as CharacterBody3D
-	next_player.health = actor.health
+	_transfer_health(actor, next_player)
 	next_player.process_mode = Node.PROCESS_MODE_DISABLED
 	await get_tree().process_frame
 	await fade(0.0)
@@ -52,7 +52,7 @@ func leave_subroom() -> void:
 	var restored := room.get_node("Player") as CharacterBody3D
 	restored.position = Vector3(0, 0.5, -10.0)
 	restored.velocity = Vector3.ZERO
-	restored.health = actor.health
+	_transfer_health(actor, restored)
 	restored.pivot.rotation.y = PI
 	restored.process_mode = Node.PROCESS_MODE_DISABLED
 	restored.get_node("CameraPivot/SpringArm3D/Camera3D").make_current()
@@ -71,6 +71,11 @@ func _ready() -> void:
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(overlay)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func _transfer_health(source: CharacterBody3D, destination: CharacterBody3D) -> void:
+	destination.restore_health(source.health)
+	destination.regen_remaining = source.regen_remaining
+	destination.health_orb.snap()
 
 func fade(alpha: float) -> void:
 	var tween := create_tween()
@@ -106,6 +111,7 @@ func enter_cabin(portal: Node3D, interior_path := "res://scenes/interiors/cabin_
 	if was_current_scene: get_tree().current_scene = room
 	inside = true
 	var player := room.get_node("Player")
+	_transfer_health(outside_player, player)
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	await get_tree().process_frame
 	await fade(0.0)
@@ -127,6 +133,7 @@ func leave_cabin() -> void:
 		var old_room := room
 		room.get_parent().remove_child(room)
 		parked_parent.add_child(parked_world)
+		if player: _transfer_health(player, outside_player)
 		if was_current_scene: get_tree().current_scene = parked_world
 		outside_player.velocity = Vector3.ZERO
 		outside_player.get_node("CameraPivot/SpringArm3D/Camera3D").make_current()

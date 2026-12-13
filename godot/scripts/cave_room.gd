@@ -9,6 +9,9 @@ func _ready() -> void:
 	_build_lighting()
 	_build_depths_opening()
 	_build_warning_sign()
+	preload("res://scripts/healing_aloe.gd").plant(self, "entrance", [
+		Vector3(-1.5, 0, -2.6), Vector3(1.45, 0, -8.8),
+	])
 	_build_atmosphere()
 	preload("res://scripts/cave_crystals.gd").apply(self)
 	var player := $Player

@@ -405,6 +405,7 @@ func is_vulnerable() -> bool:
 
 func take_damage(amount: float, hit_position: Vector3, kind: String = "claw") -> void:
 	if kind != "fireball" or not is_vulnerable(): return
+	if not Inventory.has_fireball_relic(): return
 	if hit_position.distance_to(mouth_area.global_position) > 1.9: return
 	health = maxf(0.0, health - maxf(0.0, amount) * 2.0)
 	_update_label()

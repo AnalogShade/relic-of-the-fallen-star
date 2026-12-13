@@ -8,6 +8,15 @@
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qya36"]
 albedo_color = Color(0, 0, 0, 1)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_rocks0"]
+size = Vector3(2, 3.5, 6.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rocks1"]
+size = Vector3(2, 3.5, 8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rocks2"]
+size = Vector3(2, 3.5, 5)
+
 [node name="CaveRoom" type="Node3D" unique_id=1379835610 groups=["cave_music"]]
 script = ExtResource("1_3s3ne")
 
@@ -27,3 +36,35 @@ material = SubResource("StandardMaterial3D_qya36")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 1.2)
 
 [node name="Architecture" parent="." unique_id=129988859 instance=ExtResource("4_2htph")]
+
+[node name="RockBarriers" type="StaticBody3D" parent="."]
+
+[node name="LeftEntry" type="CollisionShape3D" parent="RockBarriers"]
+position = Vector3(-2.62, 1.25, 0.6)
+rotation = Vector3(0, 0.31, 0)
+shape = SubResource("BoxShape3D_rocks0")
+
+[node name="LeftMiddle" type="CollisionShape3D" parent="RockBarriers"]
+position = Vector3(-3.5, 1.25, -6.5)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("BoxShape3D_rocks1")
+
+[node name="LeftArch" type="CollisionShape3D" parent="RockBarriers"]
+position = Vector3(-3.02, 1.25, -12.2)
+rotation = Vector3(0, -0.32, 0)
+shape = SubResource("BoxShape3D_rocks2")
+
+[node name="RightEntry" type="CollisionShape3D" parent="RockBarriers"]
+position = Vector3(2.62, 1.25, 0.6)
+rotation = Vector3(0, -0.31, 0)
+shape = SubResource("BoxShape3D_rocks0")
+
+[node name="RightMiddle" type="CollisionShape3D" parent="RockBarriers"]
+position = Vector3(3.5, 1.25, -6.5)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("BoxShape3D_rocks1")
+
+[node name="RightArch" type="CollisionShape3D" parent="RockBarriers"]
+position = Vector3(3.02, 1.25, -12.2)
+rotation = Vector3(0, 0.32, 0)
+shape = SubResource("BoxShape3D_rocks2")

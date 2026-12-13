@@ -4,6 +4,7 @@ extends Node3D
 ## avec silences naturels, positionnement 3D aléatoire dans la canopée,
 ## et fondus progressifs (fade-in / fade-out).
 
+const CURSED_FOREST := preload("res://scripts/corrupted_forest_zone.gd")
 const BIRD_PATHS := [
 	"res://assets/audio/sfx/environment/birds/oiseaux_01_chorale_matinale.wav",
 	"res://assets/audio/sfx/environment/birds/oiseaux_02_chants_printemps.wav",
@@ -23,11 +24,13 @@ const MAX_SILENCE_TIME := 18.0  # Silence maximal entre les chants
 var audio_player: AudioStreamPlayer3D
 var bird_streams: Array[AudioStream] = []
 var player: Node3D = null
-var is_active := true
+@onready var delay := Timer.new()
 var last_index := -1
 var current_tween: Tween = null
 
 func _ready() -> void:
+	delay.one_shot = true
+	add_child(delay)
 	_init_audio()
 	_start_ambience_loop()
 
@@ -59,14 +62,17 @@ func _start_ambience_loop() -> void:
 
 func _ambience_cycle() -> void:
 	# Petit silence initial avant le premier chant
-	await get_tree().create_timer(randf_range(3.0, 7.0)).timeout
+	delay.start(randf_range(3.0, 7.0))
+	await delay.timeout
 	
-	while is_active and is_inside_tree():
+	while is_inside_tree():
 		if not is_instance_valid(player):
 			player = get_tree().get_first_node_in_group("player") as Node3D
-			if not player:
-				await get_tree().create_timer(1.0).timeout
-				continue
+		# Le premier chant dans le bois maudit accompagne les mots du Gardien.
+		if not player or _forest_is_silent():
+			delay.start(1.0)
+			await delay.timeout
+			continue
 		
 		# 1. Sélection d'un chant aléatoire (sans répéter le même successivement)
 		var next_idx := randi() % bird_streams.size()
@@ -95,9 +101,10 @@ func _ambience_cycle() -> void:
 		
 		# 4. Durée de chant
 		var play_duration := randf_range(MIN_PLAY_TIME, MAX_PLAY_TIME)
-		await get_tree().create_timer(play_duration).timeout
-		if not is_inside_tree() or not is_active:
-			break
+		while play_duration > 0.0 and is_instance_valid(player) and not _forest_is_silent():
+			delay.start(minf(play_duration, 1.0))
+			await delay.timeout
+			play_duration -= 1.0
 			
 		# 5. Fade-out vers le silence
 		if current_tween and current_tween.is_valid():
@@ -111,9 +118,9 @@ func _ambience_cycle() -> void:
 			
 		# 6. Période de silence / calme aléatoire
 		var silence_time := randf_range(MIN_SILENCE_TIME, MAX_SILENCE_TIME)
-		await get_tree().create_timer(silence_time).timeout
+		delay.start(silence_time)
+		await delay.timeout
 
-func _exit_tree() -> void:
-	is_active = false
-	if current_tween and current_tween.is_valid():
-		current_tween.kill()
+func _forest_is_silent() -> bool:
+	var pos := player.global_position
+	return CURSED_FOREST.is_in_forest(Vector2(pos.x, pos.z)) and not get_node("/root/QuestManager").is_quest_completed("forest_guardian")

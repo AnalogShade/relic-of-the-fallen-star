@@ -146,6 +146,9 @@ func can_interact() -> bool:
 func interact() -> void:
 	if not can_interact(): return
 	var bag := get_node("/root/Inventory")
+	if not bag.has_fireball_relic():
+		bag.ui.notify(Localization.t("world.lake_need_fire"))
+		return
 	if not bag.add_item("primordial_wave"):
 		bag.ui.notify(Localization.t("world.lake_frag_no_space"))
 		return

@@ -32,6 +32,9 @@ var water_ripple_sim: Node
 var jumped_this_air := false
 var air_jump_used := false
 var health := 100.0
+const REGEN_DELAY := 8.0
+const REGEN_INTERVAL := 3.0
+var regen_remaining := REGEN_DELAY
 var max_health: float:
 	get: return Progression.maximum_health()
 var guardian_knockback := 0.0
@@ -306,6 +309,7 @@ func _physics_process(delta: float) -> void:
 	# Les restaurations/transitions doivent respecter la même règle que les dégâts.
 	if health <= 0.0 or not is_finite(health):
 		respawn()
+	_tick_regeneration(delta)
 	if trip_remaining > 0.0:
 		var elapsed: float = $Nael.animator.current_animation_length - trip_remaining
 		if elapsed < 0.43 and elapsed + delta >= 0.43:
@@ -512,6 +516,37 @@ func _physics_process(delta: float) -> void:
 	if global_position.y < -8.0 or not world_bounds.has_point(Vector2(global_position.x, global_position.z)):
 		respawn()
 
+func restore_position(saved: Vector3) -> void:
+	var shape_node := $CollisionShape3D as CollisionShape3D
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape_node.shape
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid()]
+	var space := get_world_3d().direct_space_state
+	# Allow tiny floor contacts and preserve valid airborne or swimming saves.
+	query.transform = shape_node.global_transform
+	query.transform.origin += saved - global_position + Vector3.UP * 0.01
+	if space.intersect_shape(query, 1).is_empty():
+		global_position = saved
+		return
+
+	# Only on overlap, sweep the actual player body down onto nearby walkable ground.
+	var start := global_transform
+	var hit := KinematicCollision3D.new()
+	for ring in range(9):
+		for i in range(1 if ring == 0 else 16):
+			var offset := Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 16.0) * (ring * 0.4)
+			start.origin = saved + offset + Vector3.UP * 0.8
+			if not world_bounds.has_point(Vector2(start.origin.x, start.origin.z)):
+				continue
+			query.transform = start * shape_node.transform
+			if not space.intersect_shape(query, 1).is_empty():
+				continue
+			if test_move(start, Vector3.DOWN * 1.8, hit) and hit.get_normal().y >= cos(floor_max_angle):
+				global_position = start.origin + hit.get_travel()
+				return
+	global_position = spawn_position
+
 func _release_stalled_slope(start: Vector3, requested_velocity: Vector3) -> void:
 	if global_position.distance_squared_to(start) > 0.000001 or requested_velocity.length_squared() < 0.01:
 		return
@@ -605,6 +640,7 @@ func respawn() -> void:
 	rest_controller.cancel()
 	cancel_claw()
 	health = max_health
+	regen_remaining = REGEN_DELAY
 	damage_invulnerability = 2.0
 	if health_label != null: health_label.text = Localization.tf("hud.health", [ceili(health), int(max_health)])
 	_sync_health_bar(true)
@@ -623,6 +659,7 @@ func respawn() -> void:
 
 ## Restaure les PV sans contourner la remise au point de départ à zéro PV.
 func restore_health(saved_health: float) -> void:
+	regen_remaining = REGEN_DELAY
 	if not is_finite(saved_health) or saved_health <= 0.0:
 		respawn()
 	else:
@@ -675,6 +712,7 @@ func take_damage(amount: float, source: Vector3) -> bool:
 	HitFeedback.hit(self, source, 7.5)
 	cancel_claw()
 	health = maxf(0.0, health - amount)
+	regen_remaining = REGEN_DELAY
 	damage_invulnerability = 0.6
 	combat_feedback_time = 4.0
 	combat_ui.show()
@@ -687,12 +725,23 @@ func take_damage(amount: float, source: Vector3) -> bool:
 		return false
 	return true
 
-func heal(amount: float) -> void:
+func _tick_regeneration(delta: float) -> void:
+	if health >= max_health or health <= 0.0:
+		regen_remaining = REGEN_DELAY
+		return
+	regen_remaining -= delta
+	if regen_remaining <= 0.000001:
+		regen_remaining += REGEN_INTERVAL
+		heal(1.0, true)
+
+func heal(amount: float, passive := false) -> void:
 	if amount <= 0.0: return
 	var prev_health := health
 	health = minf(max_health, health + amount)
-	combat_feedback_time = 3.5
-	combat_ui.show()
+	# Passive ticks must not prolong the last attack message indefinitely.
+	if not passive:
+		combat_feedback_time = 3.5
+		combat_ui.show()
 	health_label.text = Localization.tf("hud.health_heal", [ceili(health), int(max_health), int(health - prev_health)])
 
 func _notification(what: int) -> void:

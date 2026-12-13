@@ -28,6 +28,7 @@ const POCKET_SPECS := [
 	{"pos": Vector2(-256.0, -212.0), "rx": 14.0, "rz": 12.5, "thick": 0.86, "h": 0.46},
 	{"pos": Vector2(-178.0, -192.0), "rx": 10.5, "rz": 9.5,  "thick": 0.36, "h": 0.32},
 	# Northern woods & exit bend toward dunes
+	{"pos": Vector2(-262, -267), "rx": 15.0, "rz": 9.5, "thick": 0.82, "h": 0.44},
 	{"pos": Vector2(-236.0, -234.0), "rx": 13.5, "rz": 11.5, "thick": 0.82, "h": 0.44},
 	{"pos": Vector2(-210.0, -220.0), "rx": 10.5, "rz": 9.0,  "thick": 0.48, "h": 0.36},
 	{"pos": Vector2(-264.0, -248.0), "rx": 14.0, "rz": 12.0, "thick": 0.90, "h": 0.46},

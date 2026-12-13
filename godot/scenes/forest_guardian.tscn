@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/forest_guardian.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/enemies/forest_guardian/guardian.glb" id="2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/griffe_whoosh_20_coup_sec.wav" id="3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/dive_kick_impact.wav" id="4"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 1.12
+height = 4.0
+
+[sub_resource type="StandardMaterial3D" id="warning"]
+shading_mode = 0
+albedo_color = Color(1, 0.34, 0.08, 1)
+emission_enabled = true
+emission = Color(1, 0.15, 0.05, 1)
+
+[sub_resource type="TorusMesh" id="circle"]
+material = SubResource("warning")
+inner_radius = 5.08
+outer_radius = 5.22
+rings = 64
+ring_segments = 8
+
+[node name="ForestGuardian" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 3
+floor_snap_length = 0.8
+script = ExtResource("1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 2, 0)
+shape = SubResource("body")
+
+[node name="Visual" parent="." instance=ExtResource("2")]
+scale = Vector3(2.55, 2.55, 2.55)
+
+[node name="CrystalLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 2.8, 1.4)
+light_color = Color(0.86, 0.31, 1, 1)
+light_energy = 1.6
+omni_range = 5.5
+
+[node name="Warning" type="MeshInstance3D" parent="."]
+visible = false
+mesh = SubResource("circle")
+cast_shadow = 0
+
+[node name="Sweep" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("3")
+bus = &"SFX"
+pitch_scale = 0.58
+unit_size = 6.0
+max_distance = 24.0
+
+[node name="Impact" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("4")
+bus = &"SFX"
+pitch_scale = 0.72
+unit_size = 7.0
+max_distance = 30.0

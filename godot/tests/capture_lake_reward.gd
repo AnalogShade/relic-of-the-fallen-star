@@ -25,6 +25,7 @@ func run() -> void:
 	camera.look_at(Vector3(15, 7.5, -213))
 	camera.current = true
 	await create_timer(0.3).timeout
+	root.get_node("Inventory").add_item("first_echo")
 	boss.take_damage(5000, boss.mouth_area.global_position, "fireball")
 	await create_timer(1.1).timeout
 	await capture("lake_fragment_flight")

@@ -21,6 +21,16 @@ const LEGACY_OBJECTIVE_IDS := {
 
 # Quêtes enregistrées dans le jeu
 var quests: Dictionary = {
+	"forest_guardian": {
+		"id": "forest_guardian", "state": QuestState.NOT_STARTED,
+		"objectives": [
+			{"id": "east", "completed": false},
+			{"id": "matriarch", "completed": false},
+			{"id": "north", "completed": false},
+			{"id": "weaken", "completed": false},
+			{"id": "listen", "completed": false}
+		]
+	},
 	"cave_way_in": {
 		"id": "cave_way_in", "title": "Un passage vers la caverne",
 		"chapter": "Quête secondaire", "giver": "Exploration", "location": "Forêt des lueurs",
@@ -498,9 +508,13 @@ func complete_objective(quest_id: String, objective_identifier) -> void:
 	refresh_journal_ui()
 	objective_updated.emit(quest_id, idx, true)
 
-func is_objective_completed(quest_id: String, objective_idx: int) -> bool:
+func is_objective_completed(quest_id: String, objective_idx) -> bool:
 	if not quests.has(quest_id): return false
 	var objs: Array = quests[quest_id].objectives
+	if objective_idx is String:
+		for obj in objs:
+			if obj.id == objective_idx: return obj.completed
+		return false
 	if objective_idx < 0 or objective_idx >= objs.size(): return false
 	return objs[objective_idx].completed
 

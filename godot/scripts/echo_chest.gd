@@ -72,7 +72,10 @@ func interact() -> void:
 	inventory.collected[LOOT_KEY] = true
 	relic.hide()
 	glow.hide()
-	inventory.ui.notify(Localization.t("world.echo_added"))
+	inventory.ui.set_prompt("")
+	# Like the cabin books, grant a full level and carry over earned XP.
+	Progression.add_experience(Progression.experience_required())
+	add_child(preload("res://scripts/echo_discovery.gd").new())
 	var qm = get_node_or_null("/root/QuestManager")
 	if qm:
 		if not qm.is_quest_active("echo_depths") and not qm.is_quest_completed("echo_depths"):

@@ -3,6 +3,7 @@ extends RefCounted
 const METAL = preload("res://assets/ui/astral/forge.png")
 const ITEMS = preload("res://assets/ui/astral/butin.png")
 const EXTRA_ICON_PATHS := {
+	"aloe": "res://assets/ui/astral/aloe.png",
 	"potato": "res://assets/ui/astral/potato.png",
 	"tomato": "res://assets/ui/astral/tomato.png",
 	"wheat": "res://assets/ui/items/wheat.svg",

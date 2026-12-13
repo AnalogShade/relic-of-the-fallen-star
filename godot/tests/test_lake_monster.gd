@@ -65,6 +65,9 @@ func run() -> void:
 	check(boss.health == old_health, "Boule de feu contre carapace sans effet")
 	boss.state_time = 0.1
 	boss.take_damage(40, mouth, "fireball")
+	check(boss.health == old_health, "Le Premier Écho est nécessaire même si la gueule est touchée")
+	root.get_node("Inventory").add_item("first_echo")
+	boss.take_damage(40, mouth, "fireball")
 	check(boss.health == old_health - 80, "Intérieur de la gueule vulnérable même hors fenêtre de charge")
 	boss.health = old_health # Restore fixture before exercising real projectiles.
 	boss.state_time = 1.5

@@ -1,4 +1,6 @@
 extends CharacterBody3D
+signal defeated
+
 const HitFeedback = preload("res://scripts/hit_feedback.gd")
 
 const CombatController = preload("res://scripts/enemy_combat.gd")
@@ -383,6 +385,7 @@ func take_damage(amount: float, source: Vector3, attack_kind: String = "claw") -
 
 func _die() -> void:
 	state = "dead"
+	defeated.emit()
 	combat.status_label.hide()
 	set_physics_process(false)
 	

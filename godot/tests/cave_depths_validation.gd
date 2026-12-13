@@ -141,28 +141,50 @@ func _ready() -> void:
 	await frames(20)
 	check(chest.can_interact(), "chest reachable in deepest room")
 	await capture("chest_closed")
+	Progression.add_experience(35)
+	var level_before := Progression.level
+	var xp_before := Progression.experience
+	var points_before := Progression.points
 	chest.interact()
 	await get_tree().create_timer(.95).timeout
 	check(chest.opened and chest.relic.visible and not bag.equipment.has("first_echo"), "opening reveals original relic without auto collecting")
 	bag.equipment.assign(["a","b","c","d","e","f"])
 	chest.interact()
 	check(chest.relic.visible and not bag.collected.has("cave/first_echo"), "full equipment preserves treasure")
+	check(Progression.level == level_before and not get_tree().paused, "opening or failing to take grants no level or celebration")
 	bag.equipment.clear()
 	chest.interact()
 	check(bag.equipment.has("first_echo") and not chest.relic.visible, "original relic collected in new room")
+	var discovery := chest.get_node_or_null("EchoDiscovery")
+	check(discovery != null and get_tree().paused, "discovery freezes gameplay")
 	chest.interact()
 	check(bag.equipment.count("first_echo")==1, "treasure cannot duplicate")
+	check(Progression.level == level_before + 1 and Progression.experience == xp_before and Progression.points == points_before + Progression.POINTS_PER_LEVEL, "treasure grants one level and keeps existing XP")
+	var confirm := InputEventAction.new()
+	confirm.action = "interact"
+	confirm.pressed = true
+	get_viewport().push_input(confirm)
+	await get_tree().create_timer(1.5).timeout
+	check(is_instance_valid(discovery) and get_tree().paused, "early confirmation does not skip the lift")
+	await capture("echo_discovery")
+	get_viewport().push_input(confirm)
+	await get_tree().create_timer(0.4).timeout
+	check(not is_instance_valid(discovery) and not get_tree().paused, "a fresh action resumes gameplay")
 	await capture("chest_collected")
+	var approach := Transform3D(Basis.IDENTITY, Vector3(27, 8.46, -37))
+	check(not actor.test_move(approach, Vector3(0, 0, -3)), "return tunnel clear to the threshold")
 	actor.position = Vector3(27,8.5,-38.4)
 	actor.velocity = Vector3.ZERO
 	await frames(4)
 	var return_portal := cave.get_node("EntranceReturn")
 	check(return_portal.dialog.visible, "return doorway also offers confirmation")
+	# The player regenerates health during the descent.
+	var health_before_return: float = actor.health
 	return_portal._confirm()
 	await frames(2)
 	await settled()
 	check(travel.room==lobby and lobby.is_inside_tree(), "return restores same entrance room")
-	check(lobby.get_node("Player").health==72, "return preserves health")
+	check(lobby.get_node("Player").health==health_before_return, "return preserves health")
 	await frames(10)
 	check(not travel.confirmation_open, "return spawn does not retrigger entry dialog")
 	travel.enter_subroom("res://scenes/interiors/cave_depths.tscn")

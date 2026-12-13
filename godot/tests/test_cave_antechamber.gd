@@ -35,6 +35,26 @@ func _run() -> void:
 
 	var player: CharacterBody3D = room.get_node("Player")
 	check(player.is_on_floor(), "Player grounded at entry spawn")
+	for z in [0.0, -5.3, -8.8, -11.5]:
+		var start := Transform3D(Basis.IDENTITY, Vector3(0, 0.5, z))
+		for side in [-1, 1]:
+			var hit := KinematicCollision3D.new()
+			var blocked := player.test_move(start, Vector3(3.0 * side, 0, 0), hit)
+			check(blocked and hit.get_collider() == room.get_node("RockBarriers"),
+				"Rock barrier blocks player at z=%s side=%s" % [z, side])
+
+	var entry := player.global_position
+	for side in [-1, 1]:
+		var trapped := Vector3(3.1 * side, entry.y, -5.3)
+		player.restore_position(trapped)
+		var recovered := player.global_position
+		check(absf(recovered.x) < 2.5 and recovered.distance_to(trapped) < 2.0,
+			"Blocked save returns to nearby aisle on side %s" % side)
+		await frames(5)
+		check(player.is_on_floor() and not player.test_move(player.global_transform, Vector3.LEFT * side * 0.5),
+			"Recovered player is grounded and can walk away")
+		player.restore_position(entry)
+		check(player.global_position == entry, "Valid saved position preserved")
 
 	var sign_node := room.get_node_or_null("CaveWarningSign")
 	check(sign_node != null and sign_node.is_in_group("interactable"), "CaveWarningSign interactable exists")
@@ -93,6 +113,24 @@ func _run() -> void:
 	await frames(3)
 	check(not portal.dialog.visible and not root.get_node("CabinTravel").busy and player.process_mode == mode_before, "Cancel restores control without reopening")
 	loc.set_language(original_language)
+
+	var save := {
+		"scene_file_path": room.scene_file_path,
+		"player": {"position": [3.1, 0.45, -5.3], "health": 72.0},
+	}
+	check(await root.get_node("SaveManager").apply_save_data(save), "Legacy cave save loads")
+	player = current_scene.get_node("Player")
+	await frames(5)
+	check(player.is_on_floor() and absf(player.position.x) < 2.5 and absf(player.position.z + 5.3) < 1.0
+		and player.health == 72.0, "Loading recovers near the rock and preserves health")
+
+	var barrier := current_scene.get_node("RockBarriers/RightMiddle") as CollisionShape3D
+	var oversized := BoxShape3D.new()
+	oversized.size = Vector3(8, 5, 8)
+	barrier.shape = oversized
+	await frames(2)
+	player.restore_position(barrier.global_position)
+	check(player.global_position == player.spawn_position, "No nearby space falls back to scene spawn")
 
 	print("ANTECHAMBER TEST ", checks, " checks / ", failures.size(), " failures")
 	quit(0 if failures.is_empty() else 1)

@@ -14,6 +14,7 @@ const DISPLAY_NAMES := {
 }
 
 const ENEMY_NAME_KEYS := {
+	"Gardien de la forêt": "enemy.name.forest_guardian",
 	"Scorpion des sables": "enemy.name.emberclaw",
 	"Sand Scorpion": "enemy.name.emberclaw",
 	"Jeune scorpion des sables": "enemy.name.emberclaw_young",

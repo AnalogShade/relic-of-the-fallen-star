@@ -18,6 +18,11 @@ func _ready() -> void:
 	_build_edges()
 	_build_obstacles(details)
 	_build_lighting(details)
+	preload("res://scripts/healing_aloe.gd").plant(self, "depths", [
+		Vector3(30, 8, -35), Vector3(18, 5, -20), Vector3(-2, 1, -5),
+		Vector3(-7, 1, 8), Vector3(-30, -2, 8), Vector3(-22, -5, 32),
+		Vector3(5, -7, 37),
+	])
 	var atmosphere := preload("res://scripts/cave_depths_atmosphere.gd").new()
 	add_child(atmosphere)
 	atmosphere.build(layout)
@@ -177,19 +182,9 @@ func _build_lighting(details: Dictionary) -> void:
 		add_child(lamp)
 
 func _build_return_marker() -> void:
-	var stone := StandardMaterial3D.new()
-	stone.albedo_color = Color("243944")
-	for p in [Vector3(25.5,9.5,-40),Vector3(28.5,9.5,-40),Vector3(27,11.1,-40)]:
-		var mesh := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(3.6,.6,.8) if p.x==27 else Vector3(.6,3,.8)
-		mesh.mesh = box
-		mesh.material_override = stone
-		mesh.position = p
-		add_child(mesh)
 	var label := Label3D.new()
 	label.text = Localization.t("loc.entrance_hall")
-	label.position = Vector3(27,11.8,-40)
+	label.position = Vector3(27,12.65,-39.65)
 	label.font_size = 40
 	label.pixel_size = .007
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED

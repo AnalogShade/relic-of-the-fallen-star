@@ -177,12 +177,15 @@ func run() -> void:
 	await press("interact")
 	await key(KEY_2)
 	check(dm.is_open and "Je t'aurai prévenu" in dm.current_pages[0], "Insisting displays the exact warning")
+	check(not guardian.roar_player.playing and not guardian.impact_player.playing, "Kick sounds wait for the warning to finish")
 	await key(KEY_SPACE)
 	check(guardian.state == "kick", "Warning completion starts the Blender kick")
+	check(guardian.roar_player.playing and not guardian.impact_player.playing, "The ogre roars during the wind-up before contact")
 	var home: Vector3 = guardian.global_position
 	var start: Vector3 = player.global_position
 	player.set_physics_process(true)
 	await frames(44)
+	check(guardian.impact_player.playing, "The kick impact sounds when Naël is hit")
 	await shot("ogre_kick",cave.to_global(Vector3(6,4,8)),guardian.global_position+Vector3.UP)
 	await frames(110)
 	player.set_physics_process(false)
