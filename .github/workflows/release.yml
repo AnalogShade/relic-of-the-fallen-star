@@ -10,8 +10,13 @@ on:
         description: "Numéro de version à publier (ex: 0.1.0 — créera la release v0.1.0)"
         required: true
         type: string
+      resume_mac_run:
+        description: "Facultatif · ID de la publication interrompue après les paquets Windows et Linux"
+        required: false
+        type: string
 
 permissions:
+  actions: read
   contents: write
 
 env:
@@ -20,7 +25,44 @@ env:
   GODOT_TEMPLATE_DIR: "4.6.1.stable"
 
 jobs:
+  # Reuse only assets built by this workflow on the exact public release tag.
+  # GitHub occasionally cannot allocate an ARM runner for the final DMG step.
+  recover:
+    if: inputs.resume_mac_run != ''
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      tag: ${{ steps.check.outputs.tag }}
+      sha: ${{ steps.check.outputs.sha }}
+    steps:
+      - name: Check the original release run and tag
+        id: check
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.resume_mac_run }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ && "$VERSION" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v${VERSION#v}"
+          api="repos/$GITHUB_REPOSITORY"
+          sha=$(gh api "$api/commits/$tag" --jq .sha)
+          gh api "$api/actions/runs/$SOURCE_RUN" | jq -e --arg sha "$sha" --arg tag "$tag" '
+            .path == ".github/workflows/release.yml" and .event == "push" and
+            .head_branch == $tag and .head_sha == $sha and .status == "completed" and
+            (.conclusion == "failure" or .conclusion == "cancelled")'
+          gh api "$api/actions/runs/$SOURCE_RUN/artifacts" | jq -e '
+            ["macos-export","windows-installer","linux-installer"] - [.artifacts[] | select(.expired == false) | .name] == []'
+          echo "version=${VERSION#v}" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
   export-and-package-windows:
+    if: inputs.resume_mac_run == ''
     name: Export Multi-OS (Godot 4.6.1) & Windows Installer
     runs-on: windows-latest
     outputs:
@@ -261,8 +303,11 @@ jobs:
 
   package-macos:
     name: Package macOS Universal Installer (.dmg)
-    needs: export-and-package-windows
-    runs-on: macos-latest
+    needs: [export-and-package-windows, recover]
+    if: >-
+      !cancelled() && (needs.export-and-package-windows.result == 'success' ||
+      needs.recover.result == 'success')
+    runs-on: ${{ inputs.resume_mac_run && 'macos-15-intel' || 'macos-latest' }}
 
     steps:
       - name: Checkout installer files (no LFS)
@@ -272,18 +317,21 @@ jobs:
           sparse-checkout: |
             installer/macos
             LICENSE
+          ref: ${{ needs.recover.outputs.sha || github.sha }}
 
       - name: Download macOS export artifact
         uses: actions/download-artifact@v4
         with:
           name: macos-export
           path: macos-raw
+          github-token: ${{ inputs.resume_mac_run && github.token || '' }}
+          run-id: ${{ inputs.resume_mac_run || github.run_id }}
 
       - name: Sign ad-hoc and build macOS .dmg installer
         shell: bash
         run: |
           set -euo pipefail
-          VER="${{ needs.export-and-package-windows.outputs.version }}"
+          VER="${{ needs.export-and-package-windows.outputs.version || needs.recover.outputs.version }}"
           mkdir -p dmg-stage dmg-out
 
           ditto -x -k macos-raw/RelicOfTheFallenStar-macOS.zip dmg-stage/
@@ -299,6 +347,8 @@ jobs:
             mv "$APP_PATH" "$TARGET_APP"
           fi
 
+          executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$TARGET_APP/Contents/Info.plist")
+          lipo "$TARGET_APP/Contents/MacOS/$executable" -verify_arch arm64 x86_64
           chmod +x "$TARGET_APP/Contents/MacOS/"*
           codesign --force --deep --sign - "$TARGET_APP"
           codesign --verify --deep --strict "$TARGET_APP"
@@ -315,7 +365,8 @@ jobs:
             -format UDZO \
             "dmg-out/${DMG_NAME}"
 
-          ls -lh "dmg-out/${DMG_NAME}"
+          hdiutil verify "dmg-out/$DMG_NAME"
+          ls -lh "dmg-out/$DMG_NAME"
 
       - name: Upload macOS DMG artifact
         uses: actions/upload-artifact@v4
@@ -396,7 +447,11 @@ jobs:
 
   publish-release:
     name: Publish Official GitHub Release
-    needs: [export-and-package-windows, package-macos, package-linux]
+    needs: [export-and-package-windows, package-macos, package-linux, recover]
+    if: >-
+      !cancelled() && needs.package-macos.result == 'success' &&
+      ((needs.export-and-package-windows.result == 'success' && needs.package-linux.result == 'success') ||
+      needs.recover.result == 'success')
     runs-on: ubuntu-latest
 
     steps:
@@ -404,9 +459,28 @@ jobs:
         uses: actions/checkout@v4
         with:
           lfs: false
+          ref: ${{ needs.recover.outputs.sha || github.sha }}
           sparse-checkout: docs/releases
 
-      - name: Download all platform packages
+      - name: Recover the completed Windows installer
+        if: inputs.resume_mac_run != ''
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.resume_mac_run }}
+          name: windows-installer
+          path: release-staging/windows-installer
+
+      - name: Recover the completed Linux installers
+        if: inputs.resume_mac_run != ''
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.resume_mac_run }}
+          name: linux-installer
+          path: release-staging/linux-installer
+
+      - name: Download packages from the current run
         uses: actions/download-artifact@v4
         with:
           pattern: "*-installer"
@@ -419,7 +493,7 @@ jobs:
           mkdir -p release-assets
           find release-staging -type f -exec mv -t release-assets {} +
           cd release-assets
-          VER="${{ needs.export-and-package-windows.outputs.version }}"
+          VER="${{ needs.export-and-package-windows.outputs.version || needs.recover.outputs.version }}"
           for package in "RelicOfTheFallenStar-Setup-${VER}.exe" \
             "RelicOfTheFallenStar-${VER}-macOS.dmg" \
             "RelicOfTheFallenStar-${VER}-Linux-x86_64.AppImage" \
@@ -434,8 +508,8 @@ jobs:
       - name: Write bilingual release notes
         shell: bash
         run: |
-          VER="${{ needs.export-and-package-windows.outputs.version }}"
-          TAG="${{ needs.export-and-package-windows.outputs.tag }}"
+          VER="${{ needs.export-and-package-windows.outputs.version || needs.recover.outputs.version }}"
+          TAG="${{ needs.export-and-package-windows.outputs.tag || needs.recover.outputs.tag }}"
           cat > release-notes.md <<EOF
           # Relic of the Fallen Star — ${TAG}
 
@@ -481,8 +555,8 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ needs.export-and-package-windows.outputs.tag }}
-          name: Relic of the Fallen Star ${{ needs.export-and-package-windows.outputs.tag }}
+          tag_name: ${{ needs.export-and-package-windows.outputs.tag || needs.recover.outputs.tag }}
+          name: Relic of the Fallen Star ${{ needs.export-and-package-windows.outputs.tag || needs.recover.outputs.tag }}
           body_path: release-notes.md
           generate_release_notes: false
           fail_on_unmatched_files: true
