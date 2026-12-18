@@ -94,6 +94,7 @@ var _base_ground_horizon: Color = Color(0.45, 0.50, 0.35)
 
 var _sky_mat: ProceduralSkyMaterial
 var _outdoor_sky_mat: ShaderMaterial
+var _initial_sky: Sky
 var _cloud_seconds: float = 0.0
 var _sky_refresh_elapsed: float = 0.0
 var _defer_sky_update: bool = false
@@ -159,8 +160,16 @@ func _capture_baseline() -> void:
 	if world_environment != null and world_environment.environment != null:
 		# Duplique l'environnement pour isoler les modifications d'exécution
 		if use_outdoor_sky or not Engine.is_editor_hint():
+			# Direct scene loads can drop the last reference to the authored
+			# sky during _ready. Let GLES3 finish creating its textures before
+			# releasing it, even when no PackedScene remains in the cache.
+			if use_outdoor_sky and world_environment.environment.sky and DisplayServer.get_name() != "headless":
+				_initial_sky = world_environment.environment.sky
+				RenderingServer.frame_post_draw.connect(_release_initial_sky, CONNECT_ONE_SHOT)
 			world_environment.environment = world_environment.environment.duplicate()
-			if world_environment.environment.sky != null:
+			# The outdoor rig installs its own Sky below. Creating and discarding
+			# a duplicate before the first draw strands two textures on GLES3.
+			if not use_outdoor_sky and world_environment.environment.sky != null:
 				world_environment.environment.sky = world_environment.environment.sky.duplicate()
 				if world_environment.environment.sky.sky_material != null:
 					world_environment.environment.sky.sky_material = world_environment.environment.sky.sky_material.duplicate()
@@ -181,6 +190,9 @@ func _capture_baseline() -> void:
 			_base_ground_bottom = _sky_mat.ground_bottom_color
 			_base_ground_horizon = _sky_mat.ground_horizon_color
 
+
+func _release_initial_sky() -> void:
+	_initial_sky = null
 
 func _configure_outdoor_sky(env: Environment) -> void:
 	# Replace the sky on the ONE existing environment, never add a second rig.

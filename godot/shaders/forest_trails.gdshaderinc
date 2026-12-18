@@ -1,6 +1,14 @@
 // Generated from diagnostics/paths_20261021/routes.json. World X/Z coordinates.
 float trail_distance(vec2 p) {
     float d=1000.0;
+    // Gromm's narrow footpath opens onto a worn patch around the hearth.
+    if (p.x >= 92.0 && p.x <= 104.0 && p.y >= -82.0 && p.y <= -54.0) {
+        d = segment_distance(p,vec2(96,-58),vec2(97,-63));
+        d = min(d,segment_distance(p,vec2(97,-63),vec2(100,-68)));
+        d = min(d,segment_distance(p,vec2(100,-68),vec2(99,-73)));
+        d = min(d,segment_distance(p,vec2(99,-73),vec2(100,-78)));
+        d = min(d*1.65, length(p-vec2(98.8,-75.0))-0.95);
+    }
     // Width <= 2.68 m, falloff 0.30 m and edge noise <= 0.88 m.
     // Only distances below 3.86 m can affect the soil. Bounds include 4 m
     // on all sides of each group, applied after the world-space warp.

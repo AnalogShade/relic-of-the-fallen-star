@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://assets/characters/golem.glb" id="2"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
+resource_local_to_scene = true
 radius = 0.45
 height = 1.2
 

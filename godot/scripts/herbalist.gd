@@ -32,6 +32,8 @@ var marker_time := 0.0
 var is_talking := false
 var is_engaged_with_player := false
 var is_at_cave := false
+const Blooms = preload("res://scripts/stream_blooms.gd")
+const Earthbeats = preload("res://scripts/earthbeats.gd")
 
 func _find_cave_entrance() -> Node3D:
 	if not is_inside_tree(): return null
@@ -124,6 +126,8 @@ func _setup_quest_marker() -> void:
 func _update_quest_marker() -> void:
 	var qm = get_node_or_null("/root/QuestManager")
 	var available: bool = qm != null and not qm.is_quest_active("echo_depths") and not qm.is_quest_completed("echo_depths")
+	if qm and qm.is_quest_completed("echo_depths"):
+		available = Blooms.has_offer(qm) or _has_watch_report(qm) or Earthbeats.has_confidence(qm)
 	quest_marker.visible = available and not distant and not is_talking
 
 func _process(delta: float) -> void:
@@ -290,6 +294,9 @@ func interact() -> void:
 	if not can_interact(): return
 	_start_maelor_dialogue()
 
+func _has_watch_report(qm: Node) -> bool:
+	return qm.is_quest_active("watch_signal") and qm.is_objective_completed("watch_signal", "summit")
+
 func _start_maelor_dialogue() -> void:
 	var qm = get_node_or_null("/root/QuestManager")
 	var dm = get_node_or_null("/root/DialogueManager")
@@ -368,6 +375,24 @@ func _start_maelor_dialogue() -> void:
 		dm.show_dialogue(Localization.t("npc.maelor.name"), Localization.t("npc.maelor.advice.title"), pages, func():
 			is_talking = false
 		)
+	elif _has_watch_report(qm):
+		var pages: Array[String] = [
+			Localization.t("nacre.father.1"), Localization.t("nacre.father.2"), Localization.t("nacre.father.3")
+		]
+		dm.dialogue_finished.connect(func(_speaker):
+			if is_instance_valid(self): is_talking = false
+		, CONNECT_ONE_SHOT)
+		var options: Array[String] = [Localization.t("nacre.accept")]
+		dm.show_choices(Localization.t("npc.maelor.name"), Localization.t("quest.watch_signal.title"), pages, options, func(index: int):
+			if index == 0 and _has_watch_report(qm):
+				qm.complete_objective("watch_signal", "maelor")
+				qm.complete_quest("watch_signal")
+				Progression.add_experience(100)
+		)
+	elif Earthbeats.has_confidence(qm):
+		Earthbeats.confidence(self)
+	elif qm.is_quest_completed("echo_depths") and not qm.is_quest_completed("home_seed"):
+		Blooms.talk(self, qm)
 	else:
 		# 4. Paroles bienveillantes une fois la quête terminée
 		var pages: Array[String] = [

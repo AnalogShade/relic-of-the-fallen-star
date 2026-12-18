@@ -14,6 +14,8 @@ const DISPLAY_NAMES := {
 }
 
 const ENEMY_NAME_KEYS := {
+	"Tourteau de verre": "enemy.name.glass_crab",
+	"Raie d’éclipse": "enemy.name.eclipse_ray",
 	"Gardien de la forêt": "enemy.name.forest_guardian",
 	"Scorpion des sables": "enemy.name.emberclaw",
 	"Sand Scorpion": "enemy.name.emberclaw",
@@ -43,6 +45,7 @@ const ENEMY_NAME_KEYS := {
 	"Golem": "enemy.name.golem",
 	"Grand Golem": "enemy.name.great_golem",
 	"Great Golem": "enemy.name.great_golem",
+	"Colosse de braise": "enemy.name.colossus",
 	"Dévoreur du lac": "enemy.name.lake_devourer",
 	"Lake Devourer": "enemy.name.lake_devourer",
 	"Ogre gardien": "enemy.name.ogre_guardian",
@@ -88,7 +91,8 @@ func get_language() -> String:
 func t(key: String) -> String:
 	var table: Dictionary = Data.TRANSLATIONS.get(current_language, Data.TRANSLATIONS["fr"])
 	if table.has(key):
-		return str(table[key])
+		var message := str(table[key])
+		return Bindings.with_hints(message) if "{" in message else message
 	var fallback: Dictionary = Data.TRANSLATIONS["fr"]
 	if fallback.has(key):
 		return str(fallback[key])

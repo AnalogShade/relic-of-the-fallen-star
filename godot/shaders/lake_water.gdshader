@@ -45,6 +45,7 @@ void add_lake_wave(inout vec4 ripple, vec2 pos, float h, vec4 wave, float size_f
 	ripple.w += max(crest, 0.0) * 1.35;
 }
 
+global uniform vec4 nova_wave;
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	VERTEX.y += (waves(world_pos.xz) - 0.5) * 0.012 + sample_water_ripple_vertex(world_pos.xz, 0.075);
@@ -55,6 +56,7 @@ void fragment() {
 	float dz = (waves(world_pos.xz + vec2(0.0, 0.035)) - h) / 0.035;
 	vec4 swim_rip = sample_water_ripple_data(world_pos.xz);
 	add_lake_wave(swim_rip, world_pos.xz, h, breach_wave, 1.0);
+	add_lake_wave(swim_rip, world_pos.xz, h, nova_wave, 0.53);
 	for (int i = 0; i < 2; i++) {
 		add_lake_wave(swim_rip, world_pos.xz, h, waist_waves[i], 0.72);
 	}

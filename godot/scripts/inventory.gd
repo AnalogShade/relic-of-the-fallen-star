@@ -4,6 +4,7 @@ signal changed
 const CAPACITY := 24
 const STACK_LIMIT := 99
 const ITEMS := {
+	"galet": {"name": "Galet", "description": "La petite tortue de Gromm.", "icon": "res://assets/ui/items/galet.svg", "equipment": false, "quest_item": true},
 	"aloe": {"name": "Aloès des cavernes", "description": "Le gel frais de ses feuilles charnues redonne 8 PV.", "icon": "res://assets/ui/astral/aloe.png", "equipment": false, "consumable": true, "heal": 8.0},
 	"primordial_wave": {"name": "Éclat de l’Onde primordiale", "description": "Deuxième fragment du Premier Souffle, libéré du Dévoreur du lac.\nQ : déployer une nova de 9 m qui repousse et blesse les ennemis.\nBrise les carapaces corrompues de la Forêt Maléfique.\nRecharge : 7 secondes. Le fragment agit depuis l’équipement, même rangé.", "icon": "res://assets/ui/items/primordial_wave.svg", "equipment": true},
 	"bread": {"name": "Pain du marché", "description": "Un pain à la croûte dorée du marché du château.\nNourrissant, redonne 18 PV.", "icon": "res://assets/ui/items/bread.svg", "equipment": false, "consumable": true, "heal": 18.0},
@@ -347,7 +348,12 @@ func set_open(value: bool) -> void:
 func _input(event: InputEvent) -> void:
 	# Escape belongs to the pause menu, including while the bag is open.
 	if event.is_action("release_mouse"): return
-	if event.is_action_pressed("inventory") and not event.is_echo():
+	if (is_open or QuestManager.is_journal_open or DialogueManager.is_open) and Bindings.is_navigation(event):
+		return
+	if is_open and event is InputEventJoypadButton and event.is_action_pressed("ui_cancel"):
+		set_open(false)
+		get_viewport().set_input_as_handled()
+	elif Bindings.pressed(event, "inventory"):
 		if not get_node("/root/CabinTravel").busy: set_open(not is_open)
 		get_viewport().set_input_as_handled()
 	elif is_open and (event is InputEventMouseMotion or event is InputEventKey):
@@ -381,6 +387,6 @@ func _physics_process(_delta: float) -> void:
 		if distance < best:
 			best = distance
 			target = candidate
-	ui.set_prompt("F  ·  " + target.interaction_text() if target else "")
+	ui.set_prompt(Bindings.hint("interact") + "  ·  " + target.interaction_text() if target else "")
 	if target and Input.is_action_just_pressed("interact"):
 		target.interact()

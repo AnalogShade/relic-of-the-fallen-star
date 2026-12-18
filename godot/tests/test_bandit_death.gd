@@ -26,7 +26,9 @@ func run() -> void:
 			world.add_child(bandit)
 			bandit.set_physics_process(false)
 			bandits.append(bandit)
-	check(bandits.size() == 25, "All 25 world bandits use the updated shared scene")
+	check(bandits.size() == 27, "All 27 world bandits use the updated shared scene")
+	seed(1358)
+	var falls := {}
 	for bandit in bandits:
 		check(bandit.corpse_lifetime == 8.0, str(bandit.name) + ": default corpse hold is eight seconds")
 		var skeleton := bandit.visual.find_child("Skeleton3D", true, false) as Skeleton3D
@@ -46,7 +48,14 @@ func run() -> void:
 		check(bandit.health == 0.0 and bandit.visible and not bandit.is_queued_for_deletion(), str(bandit.name) + ": lethal hit leaves a visible body")
 		check(bandit.state == "dead" and not bandit.is_physics_processing(), str(bandit.name) + ": dead AI stops")
 		check(not bandit.is_in_group("enemies") and bandit.collision_layer == 0, str(bandit.name) + ": corpse is not a target or obstacle")
-		check(bandit.animator.current_animation == "Death_Fall_Back" and is_equal_approx(bandit.animator.get_playing_speed(), 1.0), str(bandit.name) + ": attack is replaced by death at normal speed")
+		var pose = bandit.combat.pose
+		falls[pose.death] = true
+		check(bandit.animator.current_animation != "Punch" and is_equal_approx(bandit.animator.get_playing_speed(), 1.0), str(bandit.name) + ": attack is replaced by death at normal speed")
+		if pose.death != "back":
+			check(pose.death in ["knees", "side"], "Skeletal fall variation")
+			bandit.take_damage(10000.0, Vector3.ZERO)
+			check(pose.death != "" and bandit.state == "dead","Repeated hits ignored")
+			continue
 		bandit.animator.advance(1.0)
 		bandit.animator.advance(0.0)
 		skeleton.force_update_all_bone_transforms()
@@ -59,9 +68,14 @@ func run() -> void:
 		skeleton.force_update_all_bone_transforms()
 		var hips := skeleton.get_bone_global_pose(skeleton.find_bone("Hips")).origin
 		check(hips.y < 0.4, str(bandit.name) + ": final pose lies on ground")
+	check(falls.size() == 3, "Back, side and knee falls are all used")
+	# Advance the procedural falls to their last frame, just as for the clip.
+	for tween in get_processed_tweens():
+		if tween.is_valid(): tween.custom_step(1.15)
 	await process_frame
 	await process_frame
 	for bandit in bandits:
+		check(bandit.combat.pose.death == "back" or bandit.combat.pose.fall == 1.0, "Settled on final pose")
 		check(bandit.get_node("CollisionShape3D").disabled and not bandit.health_label.visible and not bandit.combat.status_label.visible, str(bandit.name) + ": corpse collision and combat labels disabled")
 		check(not bandit.animator.is_playing(), str(bandit.name) + ": final death pose holds")
 	paused = true

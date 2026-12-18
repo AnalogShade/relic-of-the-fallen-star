@@ -78,6 +78,11 @@ const SEGMENTS = [
 	[Vector2(-26.0,-7.0), Vector2(-31.0,-21.0)],
 	[Vector2(61.0,-66.0), Vector2(80.0,-59.0)],
 	[Vector2(80.0,-59.0), Vector2(96.0,-58.0)],
+	# Spur to Gromm's mountain refuge.
+	[Vector2(96,-58), Vector2(97,-63)],
+	[Vector2(97,-63), Vector2(100,-68)],
+	[Vector2(100,-68), Vector2(99,-73)],
+	[Vector2(99,-73), Vector2(100,-78)],
 	[Vector2(96.0,-58.0), Vector2(111.0,-64.0)],
 	[Vector2(111.0,-64.0), Vector2(128.0,-77.0)],
 	[Vector2(128.0,-77.0), Vector2(145.0,-81.0)],

@@ -5,6 +5,7 @@ extends RefCounted
 const MANIFEST := "res://assets/environment/scene_cleanup/cleanup.json"
 
 static func apply(world: Node3D) -> void:
+	_apply_stream_roots(world.get_node_or_null("Original/EnvironmentArt/TreeVariants"))
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
 	var rocks := world.get_node_or_null("RochesBlender")
 	if rocks != null and not rocks.has_meta("grounding_cleanup_applied"):
@@ -49,3 +50,27 @@ static func apply(world: Node3D) -> void:
 		for body: CollisionObject3D in node.find_children("*", "CollisionObject3D", true, false):
 			body.collision_layer = 0
 			body.collision_mask = 0
+
+# Five buttresses per tree, baked together by tests/bake_stream_roots.gd.
+# Reuse the first material override and body. Never restore a cleared tree.
+static func _apply_stream_roots(variants: Node) -> void:
+	if not variants or variants.has_meta("stream_roots_applied"):
+		return
+	variants.set_meta("stream_roots_applied", true)
+	for node in variants.get_children():
+		if not node is MeshInstance3D or not node.visible or not "TEST_Wood_Racine" in str(node.name):
+			continue
+		var index := str(node.name).get_slice("_", 3).to_int()
+		if index < 10 or index >= 30:
+			continue
+		if index % 5 != 0:
+			node.hide()
+			for col in node.find_children("*", "CollisionShape3D", true, false):
+				col.disabled = true
+			continue
+		var path := "res://assets/environment/scene_cleanup/stream_roots_%d" % (index / 5)
+		var bark: Material = node.get_active_material(0)
+		node.mesh = load(path + ".res")
+		node.set_surface_override_material(0, bark)
+		for col in node.find_children("*", "CollisionShape3D", true, false):
+			col.shape = load(path + "_collision.res")

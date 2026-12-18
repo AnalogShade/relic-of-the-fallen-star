@@ -18,6 +18,7 @@ static var _variant_materials: Dictionary = {}
 @export_enum("auto", "equilibre", "agressif", "prudent", "peureux") var temperament := "auto"
 @export var behavior_seed := 0
 @export var use_navigation := true
+@export_range(0, 3) var camp_seat := 0
 var combat: Node
 
 ## Camp guard: sight-based pursuit, a committed punch, then return to camp.
@@ -46,6 +47,8 @@ var sight_timer := 0.0
 var sees_player := false
 var path_timer := 0.0
 var path_destination := Vector3.INF
+var detour_side := 1.0
+var detour_time := 0.0
 @onready var visual: Node3D = $Visual
 @onready var animator: AnimationPlayer = visual.find_child("AnimationPlayer", true, false)
 @onready var navigation: NavigationAgent3D = $NavigationAgent3D
@@ -148,6 +151,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	path_timer = maxf(0.0, path_timer - delta)
+	detour_time = maxf(0.0, detour_time - delta)
 	sight_timer -= delta
 	sight_memory = maxf(0.0, sight_memory - delta)
 	if sight_timer <= 0.0:
@@ -205,41 +209,20 @@ func _die() -> void:
 	gold_drop.amount = randi_range(5, 12)
 	get_parent().add_child(gold_drop)
 	gold_drop.global_position = global_position
-	set_physics_process(false)
-	velocity = Vector3.ZERO
-	HitFeedback.clear_recoil(self)
-	remove_from_group("enemies")
-	collision_layer = 0
-	collision_mask = 0
-	$CollisionShape3D.set_deferred("disabled", true)
 	navigation.avoidance_enabled = false
-	health_label.hide()
-	combat.set_process(false)
-	combat.set_physics_process(false)
-	combat.status_label.hide()
-	attack_audio_player.stop()
-	animator.clear_queue()
-	animator.speed_scale = 1.0
-	if visual:
-		visual.rotation.x = 0.0
-		visual.rotation.z = 0.0
-	animator.play(DEATH_ANIMATION, 0.08, 1.0)
-	await animator.animation_finished
-	# A non-looping AnimationPlayer holds the last pose while the body remains.
-	await get_tree().create_timer(corpse_lifetime, false).timeout
-	if corpse_fade_duration > 0.0:
-		var fade := create_tween().set_parallel(true)
-		for mesh in visual.find_children("*", "GeometryInstance3D", true, false):
-			fade.tween_property(mesh, "transparency", 1.0, corpse_fade_duration)
-		await fade.finished
-	queue_free()
-
+	combat.collapse(corpse_lifetime, corpse_fade_duration)
 
 func _move_toward(destination: Vector3, speed: float, delta: float) -> void:
+	# The baked navmesh has no walkable cells in the gaps around the fire.
+	# Walk these short legs explicitly until we reach its outer paths.
+	var direct := false
+	if camp_seat and combat.entrance:
+		destination = combat.entrance.camp_waypoint(destination)
+		direct = combat.entrance.in_gap
 	var next := destination
 	var map := navigation.get_navigation_map()
 	var on_mesh := false
-	if use_navigation and NavigationServer3D.map_get_iteration_id(map) > 0 and not NavigationServer3D.map_get_regions(map).is_empty():
+	if use_navigation and not direct and NavigationServer3D.map_get_iteration_id(map) > 0 and not NavigationServer3D.map_get_regions(map).is_empty():
 		on_mesh = NavigationServer3D.map_get_closest_point(map, global_position).distance_to(global_position) < 2.0 and NavigationServer3D.map_get_closest_point(map, destination).distance_to(destination) < 2.0
 	if on_mesh:
 		# Reuse the baked route; only refresh a moving destination a few times a second.
@@ -248,11 +231,13 @@ func _move_toward(destination: Vector3, speed: float, delta: float) -> void:
 			navigation.target_position = destination
 			path_timer = 0.35
 		next = navigation.get_next_path_position()
-		if navigation.is_navigation_finished(): return
+		if navigation.is_navigation_finished():
+			on_mesh = false
+			next = destination
 	var direction := next - global_position
 	direction.y = 0.0
 	direction = direction.normalized()
-	if not on_mesh: direction = _safe_roaming_direction(direction)
+	if not on_mesh and not direct: direction = _safe_roaming_direction(direction)
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
 	if direction.length_squared() > 0.0:
@@ -260,15 +245,24 @@ func _move_toward(destination: Vector3, speed: float, delta: float) -> void:
 
 func _safe_roaming_direction(desired: Vector3) -> Vector3:
 	var space := get_world_3d().direct_space_state
-	for angle in [0.0, 0.65, -0.65, 1.2, -1.2]:
-		var direction := desired.rotated(Vector3.UP, angle)
-		var origin := global_position + Vector3.UP * 0.7
-		var wall := PhysicsRayQueryParameters3D.create(origin, origin + direction * 1.1, 1, [get_rid()])
-		if not space.intersect_ray(wall).is_empty(): continue
-		var low_origin := global_position + Vector3.UP * 0.3
-		var low_wall := PhysicsRayQueryParameters3D.create(low_origin, low_origin + direction * 0.8, 1, [get_rid()])
-		if not space.intersect_ray(low_wall).is_empty(): continue
-		var floor_query := PhysicsRayQueryParameters3D.create(origin + direction * 0.8, global_position + direction * 0.8 - Vector3.UP * 0.9, 1, [get_rid()])
+	# A centre ray misses roots that catch the shoulder. Sweep the real
+	# capsule just above the terrain and commit to one side of an obstacle.
+	var sweep := PhysicsShapeQueryParameters3D.new()
+	sweep.shape = $CollisionShape3D.shape
+	sweep.transform = $CollisionShape3D.global_transform
+	sweep.transform.origin.y += 0.12
+	sweep.collision_mask = 1
+	var angles := [0.0, 0.62, 1.16, 1.63, 2.08, -1.16, -1.63] if detour_time > 0 else [0.0, 0.62, -0.62, 1.16, -1.16, 1.63, -1.63]
+	for angle in angles:
+		var direction := desired.rotated(Vector3.UP, angle * detour_side)
+		var ahead := global_position + direction * 0.76
+		var floor_query := PhysicsRayQueryParameters3D.create(ahead + Vector3.UP * 0.68, ahead - Vector3.UP * 0.9, 1)
 		var ground := space.intersect_ray(floor_query)
-		if not ground.is_empty() and ground.normal.y > 0.65: return direction
+		if ground.is_empty() or ground.normal.y < 0.66: continue
+		sweep.motion = ground.position - global_position
+		if space.cast_motion(sweep)[0] < 0.98: continue
+		if angle != 0.0:
+			detour_side *= signf(angle)
+			detour_time = 0.42
+		return direction
 	return Vector3.ZERO

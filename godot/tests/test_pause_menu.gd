@@ -23,6 +23,10 @@ func run() -> void:
 	var menu := root.get_node("PauseMenu")
 	var bag := root.get_node("Inventory")
 	var audio_settings := root.get_node("AudioSettings")
+	# The menu saves every change immediately. Restore the existing preferences after the test.
+	var audio_path: String = audio_settings.CONFIG_PATH
+	var had_audio_file := FileAccess.file_exists(audio_path)
+	var audio_before := FileAccess.get_file_as_bytes(audio_path) if had_audio_file else PackedByteArray()
 	var probe := WorldProbe.new()
 	root.add_child(probe)
 	await physics_frame
@@ -101,6 +105,12 @@ func run() -> void:
 	menu.sfx_slider.value_changed.emit(0.75)
 	assert(is_equal_approx(audio_settings.sfx_volume, 0.75), "SFX volume must update")
 	assert(menu.sfx_vol_lbl.text == "75%", "SFX volume label must display percentage")
+	if had_audio_file:
+		var file := FileAccess.open(audio_path, FileAccess.WRITE)
+		file.store_buffer(audio_before)
+		file.close()
+	else:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(audio_path))
 
 	# Test Retour button
 	menu.options_back_btn.pressed.emit()

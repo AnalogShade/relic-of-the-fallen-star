@@ -5,6 +5,8 @@ var _abyss_light: OmniLight3D
 var _flicker_time := 0.0
 
 func _ready() -> void:
+	var access := preload("res://scripts/cave_access.gd")
+	access.remember(self, access.ENTERED)
 	_build_environment()
 	_build_lighting()
 	_build_depths_opening()

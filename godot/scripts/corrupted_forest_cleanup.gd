@@ -292,7 +292,7 @@ static func apply(world: Node3D, yield_frame := Callable()) -> void:
 				or "Sapin" in cname or "Pine" in cname or "Undergrowth" in cname
 				or "Grass" in cname or "Herb" in cname or "Bush" in cname or "Shrub" in cname
 			)
-			if is_living_veg:
+			if is_living_veg and not mesh_node.has_meta("whole_tree_clearance"):
 				if _filter_mesh_triangles_in_zone(mesh_node):
 					purged_meshes += 1
 

@@ -22,8 +22,9 @@ var direction := Vector3.ZERO
 var pending := ""
 var taps: Dictionary = {}
 var hit_ids: Dictionary = {}
-# Normalized lateral pelvis path from the 26-frame Blender action.
-const SIDE_TRAVEL := [0.0, -0.0108025, -0.0308642, -0.0416667, -0.0202381, 0.025, 0.0891625, 0.1771345, 0.275, 0.3901519, 0.5194843, 0.6333333, 0.7302722, 0.8167685, 0.875, 0.9124211, 0.9464736, 0.9743159, 0.9931052, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+# Frames 5 and 13 are the last push and first landing contacts in both clips.
+const SIDE_PUSH := 0.14
+const SIDE_LAND := 0.52
 const SIDE_CLIP_TIME := 25.0 / 30.0
 const SIDE_DISTANCE := 1.833465
 const ACTIONS := ["move_left", "move_right", "move_backward", "move_forward"]
@@ -35,10 +36,19 @@ func _ready() -> void:
 	actor.add_child.call_deferred(trail)
 
 func handle_input(event: InputEvent) -> void:
-	if not event is InputEventKey or event.echo: return
+	if event.is_echo(): return
 	if actor._is_ui_blocking() or actor.rest_state != "" or (DisplayServer.get_name() != "headless" and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED):
 		taps.clear()
 		return
+	if Bindings.pressed(event, "dodge"):
+		var axis := Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
+		if absf(axis.x) > absf(axis.y):
+			pending = "move_left" if axis.x < 0.0 else "move_right"
+		else:
+			pending = "move_forward" if axis.y < 0.0 else "move_backward"
+		taps.clear()
+		return
+	if not (event is InputEventKey or event is InputEventMouseButton): return
 	for action in ACTIONS:
 		if event.is_action_pressed(action):
 			var now := Time.get_ticks_msec() / 1000.0
@@ -95,10 +105,13 @@ func tick(delta: float) -> bool:
 	if backstepping:
 		rate = (_backstep_distance(elapsed) - _backstep_distance(elapsed - delta)) / delta
 	elif not charging:
+		if elapsed < SIDE_CLIP_TIME:
+			animator.speed_scale = (_side_frame(elapsed) - _side_frame(elapsed - delta)) / (30.0 * delta)
 		rate = (_side_distance(elapsed) - _side_distance(elapsed - delta)) / delta
 	elif elapsed >= 0.04 and elapsed < 0.04 + push_time:
 		rate = sin(PI * (elapsed - 0.04) / push_time) * peak_speed
-	rate *= distance_multiplier
+	if charging or backstepping:
+		rate *= distance_multiplier
 	actor.velocity.x = direction.x * rate
 	actor.velocity.z = direction.z * rate
 	actor.velocity.y = -0.5
@@ -148,10 +161,21 @@ func start(action: String) -> bool:
 	hit_ids.clear()
 	return true
 
+func _side_frame(time: float) -> float:
+	if time <= SIDE_PUSH: return 5.0 * time / SIDE_PUSH
+	if time <= SIDE_LAND: return remap(time, SIDE_PUSH, SIDE_LAND, 5.0, 13.0)
+	return remap(time, SIDE_LAND, SIDE_CLIP_TIME, 13.0, 25.0)
+
 func _side_distance(time: float) -> float:
-	var sample := clampf(time / SIDE_CLIP_TIME, 0.0, 1.0) * (SIDE_TRAVEL.size() - 1)
-	var index := mini(int(sample), SIDE_TRAVEL.size() - 2)
-	return lerpf(SIDE_TRAVEL[index], SIDE_TRAVEL[index + 1], sample - index) * SIDE_DISTANCE
+	# Keep foot compensation in metres. Only the leap scales with dodge range.
+	var frame := _side_frame(time)
+	var travel := SIDE_DISTANCE * distance_multiplier
+	var settle := minf(0.095, travel * 0.1)
+	if frame < 5.0:
+		return -0.032 * smoothstep(0.0, 3.0, frame) + 0.044 * smoothstep(3.0, 5.0, frame)
+	if frame < 13.0:
+		return lerpf(0.012, travel - settle, smoothstep(5.0, 13.0, frame))
+	return travel - settle * (1.0 - smoothstep(13.0, 19.0, frame))
 
 func _backstep_distance(time: float) -> float:
 	var t := clampf(time, 0.0, backstep_push_time)

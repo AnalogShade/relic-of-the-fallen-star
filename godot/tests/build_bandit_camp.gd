@@ -93,9 +93,9 @@ func build() -> void:
 			m.create_trimesh_collision()
 			for body in m.find_children("*","CollisionObject3D",true,false): excluded.append(body.get_rid())
 	own(tent)
-	var fire := Node3D.new()
+	var fire := preload("res://scripts/cozy_fire.gd").new()
 	fire.name="Flammes_Animees"
-	fire.set_script(load("res://scripts/cozy_fire.gd"))
+	fire.fire_style = fire.FireStyle.CAMP
 	camp.add_child(fire)
 	fire.position=Vector3(22,height(22,-59)+.26,-59)
 	fire.scale=Vector3(1.25,.85,1.25)

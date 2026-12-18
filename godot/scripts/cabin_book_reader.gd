@@ -65,6 +65,7 @@ func _ready() -> void:
 	add_child(sfx_player)
 	_build_ui()
 	Localization.language_changed.connect(_on_language_changed)
+	Bindings.prompts_changed.connect(_refresh_keys)
 
 func _exit_tree() -> void:
 	_clear_reading_head_pose()
@@ -145,6 +146,7 @@ func open_picker() -> void:
 	picker_panel.visible = true
 	reader_panel.visible = false
 	_refresh_picker_cards()
+	picker_cards_box.get_child(0).grab_focus()
 
 func open_book(book_id: String) -> void:
 	if BooksData.get_book(book_id).is_empty():
@@ -176,6 +178,7 @@ func open_book(book_id: String) -> void:
 	picker_panel.visible = false
 	reader_panel.visible = true
 	_populate_reader_view()
+	reader_back_btn.grab_focus()
 
 func close() -> void:
 	if not is_open:
@@ -359,7 +362,7 @@ func _input(event: InputEvent) -> void:
 	if get_tree().paused:
 		return
 	if is_open:
-		if event.is_action_pressed("release_mouse"):
+		if Bindings.pressed(event, "release_mouse") or event.is_action_pressed("ui_cancel"):
 			close()
 			get_viewport().set_input_as_handled()
 			return
@@ -375,7 +378,7 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 		return
 
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
+	if Bindings.pressed(event, "read_book"):
 		if _is_seated_in_armchair() and not _other_ui_blocking():
 			open_picker()
 			get_viewport().set_input_as_handled()
@@ -402,6 +405,7 @@ func _process(delta: float) -> void:
 		reading_camera.global_transform = camera_start_transform.interpolate_with(camera_target_transform, eased)
 
 	if mode == "reading":
+		reader_scroll.scroll_vertical += roundi(Input.get_axis("look_up", "look_down") * 500.0 * delta)
 		_position_open_book_prop()
 		_apply_reading_head_pose()
 		_update_scroll_completion()
@@ -445,6 +449,10 @@ func _complete_current_book() -> void:
 			var title := Localization.t("books." + current_book_id + ".title")
 			inv.ui.notify(Localization.tf("books.notify_level_up", [title]))
 	book_completed.emit(current_book_id, first_time)
+
+func _refresh_keys() -> void:
+	picker_close_btn.text = Localization.t("books.close")
+	reader_close_btn.text = Localization.t("books.close")
 
 func _on_language_changed(_lang: String) -> void:
 	if picker_title_lbl:
@@ -519,7 +527,7 @@ func _build_ui() -> void:
 
 	picker_close_btn = Button.new()
 	picker_close_btn.text = Localization.t("books.close")
-	picker_close_btn.focus_mode = Control.FOCUS_NONE
+	picker_close_btn.focus_mode = Control.FOCUS_ALL
 	Art.button(picker_close_btn, 14, 38, 220)
 	picker_close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	picker_close_btn.pressed.connect(close)
@@ -645,20 +653,21 @@ func _build_ui() -> void:
 
 	reader_back_btn = Button.new()
 	reader_back_btn.text = Localization.t("books.back")
-	reader_back_btn.focus_mode = Control.FOCUS_NONE
+	reader_back_btn.focus_mode = Control.FOCUS_ALL
 	Art.button(reader_back_btn, 14, 38, 220)
 	reader_back_btn.pressed.connect(open_picker)
 	footer.add_child(reader_back_btn)
 
 	reader_close_btn = Button.new()
 	reader_close_btn.text = Localization.t("books.close")
-	reader_close_btn.focus_mode = Control.FOCUS_NONE
+	reader_close_btn.focus_mode = Control.FOCUS_ALL
 	Art.button(reader_close_btn, 14, 38, 220)
 	reader_close_btn.pressed.connect(close)
 	footer.add_child(reader_close_btn)
 
 func _refresh_picker_cards() -> void:
 	for child in picker_cards_box.get_children():
+		picker_cards_box.remove_child(child)
 		child.queue_free()
 
 	var lang: String = Localization.get_language()
@@ -668,7 +677,7 @@ func _refresh_picker_cards() -> void:
 		var already_read := BooksData.is_read(self, bid)
 
 		var card := Button.new()
-		card.focus_mode = Control.FOCUS_NONE
+		card.focus_mode = Control.FOCUS_ALL
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		card.custom_minimum_size = Vector2(0, 118)
@@ -685,6 +694,7 @@ func _refresh_picker_cards() -> void:
 		hover_sb.set_border_width_all(2)
 		card.add_theme_stylebox_override("normal", normal_sb)
 		card.add_theme_stylebox_override("hover", hover_sb)
+		card.add_theme_stylebox_override("focus", hover_sb)
 		card.add_theme_stylebox_override("pressed", hover_sb)
 		card.pressed.connect(open_book.bind(bid))
 		picker_cards_box.add_child(card)

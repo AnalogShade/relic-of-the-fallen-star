@@ -18,7 +18,8 @@ func run():
 	player.set_physics_process(false)
 	var spawn: Vector3 = player.global_position
 	var space = world.get_world_3d().direct_space_state
-	check(activity.entries.size() == 41, "All 25 bandits and 16 spiders registered")
+	var broods = world.get_node("ForetMalefique").brood_count
+	check(activity.entries.size() == 43 + broods, "All 27 bandits, 16 spiders and live broods registered")
 	check(activity.sleeping_count >= 30, "Distant encounters sleep near starting area")
 	var actors = [world.get_node("Sectors/BanditsForestiers/Bandit_Renfort_20"),world.get_node("Sectors/AraigneesForestieres/Araignee_Forestiere_06")]
 	for actor in actors:

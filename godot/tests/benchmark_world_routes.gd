@@ -52,12 +52,13 @@ func _run() -> void:
 	await route("fermette", Vector3(-132,11.4,19),Vector3(-148,11.3,18),Vector3(5,2.4,2))
 	await route("plage", Vector3(0,2,126),Vector3(0,2,142),Vector3(0,2.4,-5))
 	await route("retour", Vector3(12,1.8,-44),Vector3(17,2.5,-58))
+	await route("retour_pont", Vector3(-7,1.7,12), Vector3(-3,1.4,3))
+	await route("retour_berge", Vector3(2,3.9,-26),Vector3(10,1.5,-41))
 	if "--approaches" in OS.get_cmdline_user_args():
 		await route("approche_oasis", Vector3(17,2.5,-58), Vector3(32,9,-169), Vector3(0,2.4,5), 720)
 		await route("approche_ferme", Vector3(-31,5,18), Vector3(-149,11,18), Vector3(5,2.4,2), 720)
 	world.queue_free()
-	for i in 5:
-		await process_frame
+	await preload("res://tests/finish_audio.gd").drain(self)
 	quit()
 
 func route(label: String, a: Vector3, b: Vector3, offset := Vector3(0,2.4,5), count := 120) -> void:
@@ -68,6 +69,7 @@ func route(label: String, a: Vector3, b: Vector3, offset := Vector3(0,2.4,5), co
 	var p95 := ceili(count * 0.95) - 1
 	var worst := 0.0
 	var slowest_point := a
+	var over_budget := 0
 	for i in range(-25, count):
 		var pos := a.lerp(b, maxf(i,0.0)/(count-1.0))
 		player.global_position = pos
@@ -80,6 +82,7 @@ func route(label: String, a: Vector3, b: Vector3, offset := Vector3(0,2.4,5), co
 		if i < 0: continue
 		var ms := (Time.get_ticks_usec() - start) / 1000.0
 		times.append(ms)
+		if ms > 1000.0 / 60.0: over_budget += 1
 		if ms > worst:
 			worst = ms
 			slowest_point = pos
@@ -88,6 +91,6 @@ func route(label: String, a: Vector3, b: Vector3, offset := Vector3(0,2.4,5), co
 		calls += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 	times.sort()
 	ticks.sort()
-	print("ROUTE %s mean=%.2f p95=%.2f max=%.2f tick=%.2f tick95=%.2f draws=%d tri=%d ram=%.1f vram=%.1f slowest=%s" % [
-		label, times.reduce(func(x, y): return x + y)/count, times[p95], times[-1], ticks.reduce(func(x, y): return x + y)/count, ticks[p95],
+	print("ROUTE %s mean=%.2f p95=%.2f max=%.2f over16=%d/%d tick=%.2f tick95=%.2f draws=%d tri=%d ram=%.1f vram=%.1f slowest=%s" % [
+		label, times.reduce(func(x, y): return x + y)/count, times[p95], times[-1], over_budget, count, ticks.reduce(func(x, y): return x + y)/count, ticks[p95],
 		calls/count,triangles/count, Performance.get_monitor(Performance.MEMORY_STATIC)/1048576.0, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)/1048576.0, slowest_point])

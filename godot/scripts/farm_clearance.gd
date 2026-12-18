@@ -67,7 +67,7 @@ static func _filter_mesh_triangles(mesh_node: MeshInstance3D, prune_rect: Rect2)
 			if col.shape is ConcavePolygonShape3D:
 				col.shape = out_mesh.create_trimesh_shape()
 
-static func _filter_multimesh(mm_node: MultiMeshInstance3D) -> void:
+static func _filter_multimesh(mm_node: MultiMeshInstance3D, ground_cover := false) -> void:
 	if mm_node == null or mm_node.multimesh == null:
 		return
 	var src := mm_node.multimesh
@@ -80,7 +80,8 @@ static func _filter_multimesh(mm_node: MultiMeshInstance3D) -> void:
 	for i in range(count):
 		var t := src.get_instance_transform(i)
 		var world_pos := xform * t.origin
-		if _in_clear_zone(world_pos):
+		# Reuse this pass over the ground cover to clear the wooden bridge.
+		if _in_clear_zone(world_pos) or (ground_cover and preload("res://scripts/pont_ruisseau.gd").covers_plant(world_pos.x, world_pos.z)):
 			removed = true
 		else:
 			keep.append(i)
@@ -129,7 +130,7 @@ static func apply(world: Node3D) -> void:
 		if container == null:
 			continue
 		for mm in container.find_children("*", "MultiMeshInstance3D", true, false):
-			_filter_multimesh(mm as MultiMeshInstance3D)
+			_filter_multimesh(mm as MultiMeshInstance3D, true)
 		if container_name == "VegetationFirstPass":
 			for group_name in ["ArbresPlaines", "ArbresMontagne", "TouffesRocheuses"]:
 				var grp := container.get_node_or_null(group_name)

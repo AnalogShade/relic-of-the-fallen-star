@@ -14,10 +14,14 @@ static func apply(world: Node3D) -> void:
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIRECTORY+"catalog.json"))
 	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIRECTORY+"layout.json"))
 	var layer := Node3D.new()
+	var planted := 0
 	layer.name = "StreamGrassTrial"
 	world.add_child(layer)
 	for entry in catalog.variants:
-		var placements: Array = layout.placements.get(entry.id, [])
+		var candidates: Array = layout.placements.get(entry.id, [])
+		var placements := candidates.filter(func(p: Array) -> bool:
+			return not preload("res://scripts/pont_ruisseau.gd").covers_plant(p[0], p[2])
+		)
 		if placements.is_empty():
 			continue
 		var scene: PackedScene = load(entry.file)
@@ -67,6 +71,7 @@ static func apply(world: Node3D) -> void:
 			var basis := Basis(Quaternion(Vector3.UP,normal))*Basis(Vector3.UP,float(p[6]))
 			basis = basis.scaled(Vector3.ONE*float(p[7])/maxf(height,.001))
 			mm.set_instance_transform(i,Transform3D(basis,Vector3(p[0],p[1]-.008,p[2])))
+		planted += placements.size()
 		layer.add_child(node)
 		source.free()
 	var r: Array = layout.rect
@@ -94,8 +99,8 @@ static func apply(world: Node3D) -> void:
 			node.multimesh = clean
 			removed += original.instance_count-keep.size()
 	layer.set_meta("legacy_replaced",removed)
-	layer.set_meta("total",layout.total)
-	print("STREAM_GRASS_TRIAL instances=",layout.total," variants=",layer.get_child_count()," legacy_replaced=",removed)
+	layer.set_meta("total",planted)
+	print("STREAM_GRASS_TRIAL instances=",planted," variants=",layer.get_child_count()," legacy_replaced=",removed)
 
 static func set_enabled(world: Node3D, enabled: bool) -> void:
 	var layer := world.get_node_or_null("StreamGrassTrial")

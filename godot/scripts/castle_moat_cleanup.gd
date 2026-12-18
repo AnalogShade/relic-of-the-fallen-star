@@ -18,6 +18,7 @@ static func apply(world: Node) -> void:
 	remove.reverse()
 	for i in remove:
 		clean.surface_remove(i)
+	preload("res://scripts/castle_towers.gd").new().rebuild(clean, architecture)
 	architecture.mesh = clean
 	for shape in architecture.find_children("*", "CollisionShape3D", true, false):
 		shape.shape = clean.create_trimesh_shape()

@@ -46,6 +46,7 @@ func _ready() -> void:
 func _assemble() -> void:
 	if not configuring:
 		_configure_world()
+		_prepare_fire()
 		return
 	# Keep gameplay and 3D rendering suspended while assembling the terrain.
 	var tree := get_tree()
@@ -57,8 +58,29 @@ func _assemble() -> void:
 	await _configure_world()
 	viewport.disable_3d = was_disabled
 	tree.paused = was_paused
+	_prepare_fire()
 	configuring = false
 	configuration_finished.emit()
+
+func _prepare_fire() -> void:
+	# GLES3 compiles on the first draw. Keep this sample smaller than a
+	# pixel while preparing the charge, before the first desert encounter.
+	if Engine.is_editor_hint() or DisplayServer.get_name() == "headless":
+		return
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var sample := MeshInstance3D.new()
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://shaders/emberclaw_fire.gdshader")
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * 0.00001
+	quad.material = material
+	sample.mesh = quad
+	sample.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sample.position.z = -1.0
+	camera.add_child(sample)
+	RenderingServer.frame_post_draw.connect(sample.queue_free, CONNECT_ONE_SHOT)
 
 func _loading_frame() -> void:
 	if configuring and Time.get_ticks_msec() - _last_draw >= 32:
@@ -81,6 +103,7 @@ func _configure_world() -> void:
 		camera.far = 4000.0
 	var ground := ShaderMaterial.new()
 	ground.shader = preload("res://shaders/world_ground.gdshader")
+	ground.set_shader_parameter("camp_soil", preload("res://assets/props/camp_bandits/terre_battue.png"))
 	preload("res://scripts/hybrid_grass_material.gd").configure(ground)
 	preload("res://scripts/mountain_ground_material.gd").configure(ground)
 	preload("res://scripts/desert_ground_material.gd").configure(ground)
@@ -134,6 +157,14 @@ func _configure_world() -> void:
 	preload("res://scripts/natural_surface_materials.gd").apply(self)
 	preload("res://scripts/rock_replacements.gd").apply(self)
 	preload("res://scripts/scene_grounding_cleanup.gd").apply(self)
+	if not Engine.is_editor_hint() and not has_node("StreamBlooms"):
+		var blooms := preload("res://scripts/stream_blooms.gd").new()
+		blooms.name = "StreamBlooms"
+		add_child(blooms)
+	if not Engine.is_editor_hint() and not has_node("NacreObservatory"):
+		var observatory := preload("res://scripts/nacre_observatory.gd").new()
+		observatory.name = "NacreObservatory"
+		add_child(observatory)
 	await _loading_frame()
 	preload("res://scripts/stream_source_rocks.gd").apply(self)
 	# Existing grass on the restored cave path is redistributed along its verges.
@@ -143,6 +174,10 @@ func _configure_world() -> void:
 	await _loading_frame()
 	preload("res://scripts/broadleaf_foliage.gd").apply(self)
 	preload("res://scripts/pine_foliage.gd").apply(self)
+	preload("res://scripts/castle_materials.gd").apply(self)
+	var bread_supply := get_node_or_null("Sectors/WesternPlains/MarketBreadSupply")
+	if bread_supply != null and bread_supply.has_method("sync_display"):
+		bread_supply.sync_display()
 	var sapins := get_node_or_null("SapinsChateau")
 	if sapins != null:
 		preload("res://scripts/natural_surface_materials.gd").apply(sapins)
@@ -159,11 +194,23 @@ func _configure_world() -> void:
 		add_child(mist)
 	await _loading_frame()
 	preload("res://scripts/stream_grass_trial.gd").apply(self)
+	if not Engine.is_editor_hint() and not has_node("Earthbeats"):
+		var beats := preload("res://scripts/earthbeats.gd").new()
+		beats.name = "Earthbeats"
+		add_child(beats)
 	if get_node_or_null("PontRuisseau") == null:
 		var bridge := preload("res://scripts/pont_ruisseau.gd").new()
 		bridge.name = "PontRuisseau"
 		add_child(bridge)
+	if not Engine.is_editor_hint() and not has_meta("baking_thicket") and not has_node("ForetMalefique/Thicket"):
+		var thicket := preload("res://scripts/corrupted_thicket.gd").new()
+		thicket.name = "Thicket"
+		$ForetMalefique.add_child(thicket)
 	if not Engine.is_editor_hint() and get_node_or_null("EnemyActivity") == null:
+		if not has_meta("baking_thicket") and not has_node("Marsh"):
+			var marsh := preload("res://scripts/forest_marsh.gd").new()
+			marsh.name = "Marsh"
+			add_child(marsh)
 		var activity := preload("res://scripts/enemy_activity.gd").new()
 		activity.name = "EnemyActivity"
 		add_child(activity)
@@ -171,6 +218,9 @@ func _configure_world() -> void:
 		var encounter := preload("res://scripts/cave_encounter.gd").new()
 		encounter.name = "CaveEncounter"
 		add_child(encounter)
+	# Apply the visual wood after path cuts and the refuge's fir placements.
+	if not has_meta("baking_wood"):
+		preload("res://scripts/tree_wood.gd").apply(self)
 	if not Engine.is_editor_hint() and get_node_or_null("LakeMonster") == null:
 		var lake_monster := preload("res://scripts/lake_monster.gd").new()
 		lake_monster.name = "LakeMonster"

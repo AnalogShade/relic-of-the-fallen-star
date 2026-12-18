@@ -19,6 +19,7 @@ func _ready() -> void:
 		if script == null or script.resource_path not in ["res://scripts/bandit.gd", "res://scripts/araignee.gd"]:
 			continue
 		entries.append({"actor": enemy, "mode": enemy.process_mode, "visible": enemy.visible, "sleeping": false})
+		preload("res://scripts/enemy_encounters.gd").prepare_forest(enemy, player)
 	update_activity(true)
 
 func _process(delta: float) -> void:
@@ -45,6 +46,10 @@ func update_activity(initial := false) -> void:
 		var wake_distance := maxf(28.0, maxf(actor.leash_radius, actor.detection_radius) + 8.0)
 		var sleep_distance := wake_distance if initial else wake_distance + 8.0
 		var fighting: bool = is_instance_valid(actor.combat) and not actor.combat.phase.is_empty()
+		# Let the three lookouts finish walking back to their seats even when
+		# the player sprints out of the active area or respawns elsewhere.
+		if actor.is_in_group("camp_lookouts") and (actor.state != "camp" or actor.combat.entrance.settling > 0):
+			fighting = true
 		if entry.sleeping and (distance < wake_distance or fighting):
 			actor.process_mode = entry.mode
 			entry.sleeping = false

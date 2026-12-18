@@ -5,6 +5,7 @@ const CELL_SIZE := 2.0
 const MAX_CELLS_PER_TRIANGLE := 16
 const EDGE_TOLERANCE := 0.0001
 var surfaces: Array[Dictionary] = []
+var has_marsh := false
 
 func _ready() -> void:
 	call_deferred("rebuild")
@@ -70,6 +71,9 @@ func _build_index(triangles: PackedVector3Array) -> Dictionary:
 	return grids
 
 func height_at(position: Vector3) -> float:
+	if has_marsh and position.x < -185:
+		var level := preload("res://scripts/marsh_shape.gd").height(Vector2(position.x,position.z))
+		if is_finite(level): return level
 	var height := -INF
 	for surface in surfaces:
 		var bounds: AABB = surface.bounds

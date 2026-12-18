@@ -1,0 +1,1030 @@
+[
+	{
+		"count": 1.0,
+		"file": "fir_000",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "VegetationFirstPass/ArbresPlaines/sapin_elance_02/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_001",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "VegetationFirstPass/ArbresPlaines/sapin_elance_08/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_002",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "VegetationFirstPass/ArbresPlaines/sapin_elance_13/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_003",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "VegetationFirstPass/ArbresPlaines/sapin_elance_15/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_004",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "VegetationFirstPass/ArbresPlaines/sapin_elance_17/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_005",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "VegetationFirstPass/ArbresPlaines/sapin_elance_18/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_006",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "VegetationFirstPass/ArbresPlaines/sapin_elance_23/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_007",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "VegetationFirstPass/ArbresPlaines/sapin_elance_24/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "palm_008",
+		"indices": [
+			6480.0
+		],
+		"kind": "palm",
+		"path": "Sectors/OasisDuNord/OasisPalmWood"
+	},
+	{
+		"count": 4.0,
+		"file": "oak_010",
+		"indices": [
+			11352.0,
+			56088.0,
+			6192.0,
+			3612.0
+		],
+		"kind": "oak",
+		"path": "Sectors/Tile_01_cretes_des_brumes/Art/Wood"
+	},
+	{
+		"count": 4.0,
+		"file": "oak_014",
+		"indices": [
+			5160.0,
+			54720.0,
+			4644.0,
+			10836.0
+		],
+		"kind": "oak",
+		"path": "Sectors/Tile_02_vallee_des_sources/Art/Wood"
+	},
+	{
+		"count": 4.0,
+		"file": "oak_018",
+		"indices": [
+			4644.0,
+			25992.0,
+			2064.0,
+			3096.0
+		],
+		"kind": "oak",
+		"path": "Sectors/Tile_03_monts_de_schiste/Art/Wood"
+	},
+	{
+		"count": 4.0,
+		"file": "oak_022",
+		"indices": [
+			6708.0,
+			56196.0,
+			12450.0,
+			2064.0
+		],
+		"kind": "oak",
+		"path": "Sectors/Tile_04_bois_du_foyer/Art/Wood"
+	},
+	{
+		"count": 4.0,
+		"file": "oak_026",
+		"indices": [
+			6708.0,
+			51984.0,
+			7740.0,
+			5160.0
+		],
+		"kind": "oak",
+		"path": "Sectors/Tile_05_collines_du_levant/Art/Wood"
+	},
+	{
+		"count": 4.0,
+		"file": "oak_030",
+		"indices": [
+			9288.0,
+			60192.0,
+			9288.0,
+			4128.0
+		],
+		"kind": "oak",
+		"path": "Sectors/Tile_06_vallons_des_fougeres/Art/Wood"
+	},
+	{
+		"count": 4.0,
+		"file": "oak_034",
+		"indices": [
+			10836.0,
+			54720.0,
+			5160.0,
+			4644.0
+		],
+		"kind": "oak",
+		"path": "Sectors/Tile_07_meandres_du_sud/Art/Wood"
+	},
+	{
+		"count": 4.0,
+		"file": "oak_038",
+		"indices": [
+			4644.0,
+			41040.0,
+			5676.0,
+			5160.0
+		],
+		"kind": "oak",
+		"path": "Sectors/Tile_08_hauts_pres/Art/Wood"
+	},
+	{
+		"count": 4.0,
+		"file": "oak_042",
+		"indices": [
+			3096.0,
+			10944.0,
+			516.0,
+			516.0
+		],
+		"kind": "oak",
+		"path": "Sectors/WesternPlains/Tile_33_dunes_des_pres_1/Wood"
+	},
+	{
+		"count": 2.0,
+		"file": "oak_046",
+		"indices": [
+			1032.0,
+			2736.0
+		],
+		"kind": "oak",
+		"path": "Sectors/WesternPlains/Tile_34_dunes_des_pres_2/Wood"
+	},
+	{
+		"count": 4.0,
+		"file": "oak_048",
+		"indices": [
+			2064.0,
+			15048.0,
+			1032.0,
+			2580.0
+		],
+		"kind": "oak",
+		"path": "Sectors/WesternPlains/Tile_35_dunes_des_pres_3/Wood"
+	},
+	{
+		"count": 4.0,
+		"file": "oak_052",
+		"indices": [
+			2064.0,
+			20520.0,
+			4128.0,
+			1548.0
+		],
+		"kind": "oak",
+		"path": "Sectors/WesternPlains/Tile_36_prairies_du_sud_1/Wood"
+	},
+	{
+		"count": 4.0,
+		"file": "oak_056",
+		"indices": [
+			1032.0,
+			16416.0,
+			1548.0,
+			3612.0
+		],
+		"kind": "oak",
+		"path": "Sectors/WesternPlains/Tile_37_prairies_du_sud_2/Wood"
+	},
+	{
+		"count": 4.0,
+		"file": "oak_060",
+		"indices": [
+			6192.0,
+			49248.0,
+			4644.0,
+			7740.0
+		],
+		"kind": "oak",
+		"path": "Sectors/WesternPlains/Tile_38_prairies_du_sud_3/Wood"
+	},
+	{
+		"count": 2.0,
+		"file": "oak_064",
+		"indices": [
+			1032.0,
+			2736.0
+		],
+		"kind": "oak",
+		"path": "Sectors/WesternPlains/Tile_39_plaine_du_chateau_1/Wood"
+	},
+	{
+		"count": 3.0,
+		"file": "oak_066",
+		"indices": [
+			516.0,
+			4104.0,
+			1032.0
+		],
+		"kind": "oak",
+		"path": "Sectors/WesternPlains/Tile_40_plaine_du_chateau_2/Wood"
+	},
+	{
+		"count": 4.0,
+		"file": "oak_069",
+		"indices": [
+			2064.0,
+			20520.0,
+			2580.0,
+			3096.0
+		],
+		"kind": "oak",
+		"path": "Sectors/WesternPlains/Tile_41_plaine_du_chateau_3/Wood"
+	},
+	{
+		"count": 2.0,
+		"file": "oak_073",
+		"indices": [
+			1032.0,
+			2736.0
+		],
+		"kind": "oak",
+		"path": "Sectors/WesternPlains/Tile_42_pres_des_hauteurs_1/Wood"
+	},
+	{
+		"count": 4.0,
+		"file": "oak_075",
+		"indices": [
+			8772.0,
+			46512.0,
+			5676.0,
+			3096.0
+		],
+		"kind": "oak",
+		"path": "Sectors/WesternPlains/Tile_44_pres_des_hauteurs_3/Wood"
+	},
+	{
+		"count": 4.0,
+		"file": "oak_079",
+		"indices": [
+			2580.0,
+			30096.0,
+			2064.0,
+			6708.0
+		],
+		"kind": "oak",
+		"path": "Sectors/WesternPlains/Tile_47_collines_occidentales_3/Wood"
+	},
+	{
+		"count": 5.0,
+		"file": "oak_083",
+		"indices": [
+			5160.0,
+			43800.0,
+			3198.0,
+			3096.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/OriginalGeometry/Wood"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_087",
+		"indices": [
+			516.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Tronc • croissance torsadée_002"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_088",
+		"indices": [
+			1800.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Racine • contrefort_010"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_096",
+		"indices": [
+			516.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Tronc • croissance torsadée_003"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_097",
+		"indices": [
+			1944.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Racine • contrefort_015"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_105",
+		"indices": [
+			516.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Tronc • croissance torsadée_004"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_106",
+		"indices": [
+			3384.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Racine • contrefort_020"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_114",
+		"indices": [
+			516.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Tronc • croissance torsadée_005"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_115",
+		"indices": [
+			2052.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Racine • contrefort_025"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_123",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinInterieur_01/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_124",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinInterieur_02/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_125",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinInterieur_03/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_126",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinInterieur_04/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_127",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinInterieur_05/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_128",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinInterieur_06/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_129",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinInterieur_07/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_130",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinInterieur_08/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_131",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinInterieur_09/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_132",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinInterieur_10/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_133",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinExterieur_01/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_134",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinExterieur_02/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_135",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinExterieur_03/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_136",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinExterieur_04/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_137",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinExterieur_05/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_138",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinExterieur_06/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_139",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinExterieur_07/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_140",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinExterieur_08/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_141",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinExterieur_09/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_142",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinExterieur_10/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_143",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinExterieur_11/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_144",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinExterieur_12/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_145",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinExterieur_13/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_146",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinExterieur_14/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_147",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinExterieur_15/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_148",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinExterieur_16/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_149",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinExterieur_17/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_150",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "SapinsChateau/SapinExterieur_18/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_151",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "CaveEncounter/Refuge/Firs/Fir1/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_152",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "CaveEncounter/Refuge/Firs/Fir2/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_153",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "CaveEncounter/Refuge/Firs/Fir3/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_154",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "CaveEncounter/Refuge/Firs/Fir4/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_155",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "CaveEncounter/Refuge/Firs/Fir5/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_156",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "CaveEncounter/Refuge/Firs/Fir6/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_157",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "CaveEncounter/Refuge/Firs/Fir7/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_158",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "CaveEncounter/Refuge/Firs/Fir8/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_159",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "CaveEncounter/Refuge/Firs/Fir9/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_160",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "CaveEncounter/Refuge/Firs/Fir10/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_161",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "CaveEncounter/Refuge/Firs/Fir11/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_162",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "CaveEncounter/Refuge/Firs/Fir12/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_163",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "CaveEncounter/Refuge/Firs/Fir13/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "fir_164",
+		"indices": [
+			924.0
+		],
+		"kind": "fir",
+		"path": "CaveEncounter/Refuge/Firs/Fir14/Visual/Sapin alpha • Tronc"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_089",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_014"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_090",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_015"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_091",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_016"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_092",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_017"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_093",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_018"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_094",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_019"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_095",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_020"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_098",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_021"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_099",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_022"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_100",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_023"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_101",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_024"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_102",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_025"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_103",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_026"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_104",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_027"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_107",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_028"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_108",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_029"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_109",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_030"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_110",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_031"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_111",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_032"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_112",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_033"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_113",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_034"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_116",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_035"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_117",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_036"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_118",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_037"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_119",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_038"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_120",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_039"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_121",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_040"
+	},
+	{
+		"count": 1.0,
+		"file": "oak_122",
+		"indices": [
+			114.0
+		],
+		"kind": "oak",
+		"path": "Original/EnvironmentArt/TreeVariants/TEST_Wood_Branche • ramification_041"
+	}
+]

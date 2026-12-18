@@ -76,10 +76,25 @@ func run_tests() -> void:
 	assert(birds_ambience.bird_streams.size() == 5, "Les 5 variations de chants d'oiseaux doivent etre chargees (trouve : %d)" % birds_ambience.bird_streams.size())
 	print("PASS: 5/5 variations de chants d'oiseaux correctement chargees")
 	
-	# Nettoyage
+	# Quitter la zone pendant un chant, avant la fin du minuteur.
+	birds_ambience.delay.start(0.01)
+	for i in 60:
+		await process_frame
+		if birds_player.stream != null: break
+	if birds_player.stream == null:
+		push_error("Aucun chant en cours avant de quitter la zone")
+		quit(1)
+		return
+	var chant: WeakRef = weakref(birds_player.stream)
 	stream_emitter.queue_free()
 	birds_ambience.queue_free()
 	dummy_player.queue_free()
+	await preload("res://tests/finish_audio.gd").drain(self)
+	if chant.get_ref() != null:
+		push_error("Chant conservé après le déchargement de la zone")
+		quit(1)
+		return
+	print("PASS Chant libéré après la sortie de la zone")
 	
 	print("--- TOUS LES TESTS D'AMBIANCE NATURE SONT VALIDES AVEC SUCCES ! ---")
 	quit(0)

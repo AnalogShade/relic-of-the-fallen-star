@@ -19,6 +19,8 @@ Dans l’éditeur d’actions, choisir l’armature puis chercher `Jeu |`. Ces 2
 
 ### Reconstruction depuis les sources
 
+La scène 019 est autonome. Pour rejouer la construction initiale avec `build_riftwalker.py`, récupérer la version 018 et les deux modèles Meshy Violet depuis [les sources d’origine](https://github.com/AnalogShade/relic-of-the-fallen-star/tree/a29c428593db172662d2ae026a7d8f45bd6a8f4e/3D%20MODELS/MAIN%20CHARACTER) avec Git LFS. Les placer dans le même dossier que la 019 si les copies locales sont absentes.
+
 Ces commandes supposent que les exécutables sont dans le PATH et que le projet Godot a déjà importé la version 019. Le dernier appel **réécrit la copie Blender 019** et produit un GLB temporaire. Sauvegarder les retouches manuelles avant de reconstruire. Le correctif du bord de la cape utilise les indices de sommets de Wraith du 13 décembre.
 
 ```powershell

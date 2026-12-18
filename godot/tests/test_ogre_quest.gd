@@ -92,7 +92,8 @@ func throw_dart_at(point: Vector3) -> void:
 	press_event.pressed = false
 	player._unhandled_input(press_event)
 	player.set_physics_process(true)
-	await frames(45)
+	# Include travel time for a shot taken beyond the guardian's sight.
+	await frames(60)
 	player.set_physics_process(false)
 
 func finish() -> void:
@@ -222,7 +223,7 @@ func run() -> void:
 	player.global_position = portal.to_global(Vector3(0,-.6,1))
 	check(not portal.can_interact(), "Cave portal refuses access while guardian is awake even if bypassing his body")
 	check(guardian.barrier.collision_layer == 1, "Physical passage collision enabled while guarding")
-	player.global_position = home + cave.global_basis.z*3.2 + Vector3.UP*.4
+	player.global_position = home + cave.global_basis.z*10.5 + Vector3.UP*.4
 	await frames(3)
 	bag.set_open(true)
 	check(bag.use_item(Access.DART) and bag.equipped == Access.DART, "Inventory click equips darts without launching")
@@ -253,7 +254,9 @@ func run() -> void:
 	check(root.get_node("CabinTravel").inside and current_scene.scene_file_path == "res://scenes/interiors/cave_room.tscn", "Portal actually transitions into the cave interior")
 	root.get_node("CabinTravel").leave_cabin()
 	await frames(90)
-	check(current_scene == world and guardian.state == "sleeping", "Returning from cave preserves the sleeping guardian")
+	check(current_scene == world and not cave.has_node("OgreGuardian") and not cave.has_node("GuardianPassage"), "Returning from cave clears the entrance")
+	check(world.has_node("CaveEncounter/Refuge/Gromm") and Access.has_fact(world, Access.ENTERED), "The guardian is back home after entering the cave")
+	check(portal.can_interact(), "The cave can be entered again after the guardian moves home")
 	check(await save_mgr.load_game_from_file(save_path), "Actual disk save reload succeeds")
 	world = current_scene
 	guardian = world.get_node("GrotteEntree/OgreGuardian")

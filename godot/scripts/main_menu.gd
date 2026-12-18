@@ -39,6 +39,7 @@ func _ready() -> void:
 	_resize()
 	PauseMenu.title_options_closed.connect(_options_closed)
 	Localization.language_changed.connect(_on_language_changed)
+	Bindings.prompts_changed.connect(_refresh_hint)
 	# Display the loading label before warming up combat effects.
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -159,10 +160,13 @@ func _menu_button(key: String, action: Callable) -> Button:
 	button.mouse_entered.connect(button.grab_focus)
 	return button
 
+func _refresh_hint() -> void:
+	hint_label.text = Localization.t("menu.pad_hint" if Bindings.active_device == Bindings.PAD else "menu.hint")
+
 func _on_language_changed(_lang: String) -> void:
 	chapter_label.text = Localization.t("menu.chapter")
 	status.text = Localization.t(status_key)
-	hint_label.text = Localization.t("menu.hint")
+	_refresh_hint()
 	location_label.text = Localization.t("menu.location")
 	tagline_label.text = Localization.t("menu.tagline")
 	if loading_label and loading_label.visible:
@@ -189,6 +193,7 @@ func _build_load_panel() -> void:
 	column.add_child(load_title_label)
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size.y = 204
+	scroll.follow_focus = true
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	column.add_child(scroll)
 	load_list = VBoxContainer.new()

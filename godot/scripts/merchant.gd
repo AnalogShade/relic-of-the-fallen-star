@@ -1,5 +1,7 @@
 extends CharacterBody3D
 ## Merrick stays in the market aisle and welcomes nearby visitors.
+const BreadSupply := preload("res://scripts/market_bread_supply.gd")
+
 @export var approach_radius := 5.0
 @export var leash_radius := 2.2
 @export var stop_distance := 1.9
@@ -7,6 +9,7 @@ extends CharacterBody3D
 var home: Vector3
 var player: Node3D
 var engaged := false
+var is_talking_dialogue := false
 var shop: CanvasLayer
 var animator: AnimationPlayer
 var clips := {}
@@ -24,6 +27,7 @@ func _ready() -> void:
 					clips[kind] = clip
 					animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	shop = preload("res://scripts/merchant_shop.gd").new()
+	shop.merchant = self
 	add_child(shop)
 	_play("Idle")
 
@@ -31,7 +35,7 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player):
 		player = get_tree().get_first_node_in_group("player") as Node3D
 	var direction := Vector3.ZERO
-	var talking := shop.visible
+	var talking := shop.visible or is_talking_dialogue
 	if is_instance_valid(player):
 		var home_offset := player.global_position - home
 		home_offset.y = 0.0
@@ -82,10 +86,34 @@ func _play(kind: String) -> void:
 	if animator and clips.has(kind) and animator.current_animation != clips[kind]:
 		animator.play(clips[kind], 0.25)
 
+func _build_shortage_dialogue() -> Dictionary:
+	return {
+		"speaker": Localization.t("shop.bread_shortage.speaker"),
+		"title": Localization.t("shop.bread_shortage.title"),
+		"pages": [Localization.t("shop.bread_shortage.p1")]
+	}
+
+func explain_bread_shortage() -> void:
+	BreadSupply.mark_shortage_heard()
+	if shop and shop.visible:
+		shop.close_shop()
+	var dm := get_node_or_null("/root/DialogueManager")
+	if dm == null:
+		return
+	is_talking_dialogue = true
+	var provider := func() -> Dictionary: return _build_shortage_dialogue()
+	var payload: Dictionary = provider.call()
+	var pages: Array[String] = []
+	for p in payload.pages:
+		pages.append(str(p))
+	var on_done := func() -> void:
+		is_talking_dialogue = false
+	dm.show_dialogue(str(payload.speaker), str(payload.title), pages, on_done, provider)
+
 func can_interact() -> bool:
 	var bag = get_node("/root/Inventory")
 	var dialogue = get_node("/root/DialogueManager")
-	if not is_instance_valid(player) or bag.is_open or dialogue.is_open or shop.visible: return false
+	if not is_instance_valid(player) or bag.is_open or dialogue.is_open or shop.visible or is_talking_dialogue: return false
 	if get_node("/root/CabinTravel").busy or player.global_position.distance_to(global_position) > 2.8: return false
 	var ray := PhysicsRayQueryParameters3D.create(player.global_position + Vector3.UP, global_position + Vector3.UP, 1)
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()

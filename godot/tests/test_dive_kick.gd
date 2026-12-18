@@ -133,6 +133,7 @@ func run() -> void:
 
 	check(actor.dive_kick.impact_triggered or not actor.dive_kick.active, "Dive kick impacted and finished cleanly")
 	check(not actor.dive_kick.active, "Dive kick exits active state after landing recovery")
+	check(absf(impact_point.y - 0.425) < 0.03, "Damage and shockwave wait for actual ground contact")
 	check(direct_bandit.health < direct_hp0 - 30.0, "Direct target took heavy damage (%.1f -> %.1f)" % [direct_hp0, direct_bandit.health])
 	check(direct_peak_y > direct_y0 + 0.45, "Direct target launched into the air (peak +%.2fm)" % (direct_peak_y - direct_y0))
 	check(direct_was_knockdown, "Direct target entered knockdown/stun state")
@@ -203,5 +204,49 @@ func run() -> void:
 	actor.dive_kick.tick(2.1)
 	check(actor.dive_kick.charges == 2 and is_equal_approx(actor.dive_kick.global_cooldown, 0.0), "Waiting full 6s restores both charges (charges=%d, cd=%.2f)" % [actor.dive_kick.charges, actor.dive_kick.global_cooldown])
 
+	await _test_vertical_landing()
 	print("TOTAL FAILURES: %d" % failures.size())
+	level.free()
+	await frames(2)
 	quit(0 if failures.is_empty() else 1)
+
+func _test_vertical_landing() -> void:
+	var spot := Vector3(23, 0, 12)
+	var golem = load("res://scenes/golem.tscn").instantiate()
+	golem.golem_type = "grand"
+	golem.position = spot
+	level.add_child(golem)
+	# Pin the golem against a cave boundary so recoil cannot clear Naël.
+	var edge := box(spot + Vector3(0, 1, 0.8), Vector3(4, 3, 0.3))
+	edge.collision_layer = 4
+	actor.global_position = spot + Vector3.UP * 4.5
+	actor.velocity = Vector3.ZERO
+	await frames(2)
+	actor.air_jump_used = true
+	check(actor.dive_kick.try_start(), "Dive starts directly above a large golem")
+	var stayed_grounded := true
+	var peak := 0.0
+	for i in 55:
+		await frames(1)
+		peak = maxf(peak, golem.global_position.y)
+		if actor.dive_kick.impact_triggered and absf(actor.global_position.y - 0.425) > 0.03:
+			stayed_grounded = false
+	check(peak > 0.15 and golem.health == golem.max_health - 45.0, "Trapped enemy still launches and takes exactly one direct hit")
+	check(stayed_grounded and actor.is_on_floor(), "No riding the launched enemy during or after recovery")
+	check(actor.test_move(actor.global_transform, Vector3.BACK), "Layer 4 cave boundary remains solid")
+	check(golem in actor.get_collision_exceptions(), "Overlapping bodies stay exempt after the recovery timer")
+	actor.global_position += Vector3.RIGHT * 2.0
+	await frames(3)
+	check(actor.get_collision_exceptions().is_empty() and actor not in golem.get_collision_exceptions(), "Both bodies collide normally after separation")
+
+	actor.global_position = golem.global_position + Vector3.UP * 3.0
+	actor.velocity = Vector3.ZERO
+	await frames(2)
+	actor.air_jump_used = true
+	check(actor.dive_kick.try_start(), "Can dive again after separating")
+	await frames(3)
+	check(golem in actor.get_collision_exceptions(), "Exception is installed before touching the golem")
+	actor.dive_kick.cancel()
+	actor.global_position += Vector3.RIGHT * 3.0
+	await frames(2)
+	check(actor.get_collision_exceptions().is_empty() and actor not in golem.get_collision_exceptions(), "Cancelling mid-air leaves no exceptions behind")

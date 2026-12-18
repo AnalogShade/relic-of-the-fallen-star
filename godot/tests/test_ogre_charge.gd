@@ -34,7 +34,48 @@ func run() -> void:
 	guardian.take_damage(35.0, actor.global_position)
 	check(guardian.state == "kick", "Two-argument attacks still trigger retaliation")
 	await frames(240)
+	await _test_tackle(guardian)
 	print("OGRE_CHARGE_RESULT: ", failures.size(), " failures")
 	level.free()
 	await frames(2)
 	quit(0 if failures.is_empty() else 1)
+
+func _test_tackle(guardian) -> void:
+	var home: Vector3 = guardian.global_position
+	actor.position = home + Vector3(0, 0.425, -3.5)
+	actor.velocity = Vector3.ZERO
+	actor.health = actor.max_health
+	guardian.notice_dart_release(actor)
+	check(guardian.state == "guard", "An unseen shot from behind does not alert the ogre")
+	actor.position = home + Vector3(0, 0.425, 6)
+	var wall := box(home + Vector3(0, 2, 3), Vector3(4, 4, 0.3))
+	await frames(2)
+	guardian.notice_dart_release(actor)
+	check(guardian.state == "guard", "A wall shields the shooter from sight")
+	wall.free()
+	await frames(2)
+	var hp: float = actor.health
+	guardian.notice_dart_release(actor)
+	check(guardian.state == "brace" and not guardian.receive_sleep_dart(), "React at release, before a projectile can sedate the guardian")
+	await frames(18)
+	check(guardian.tackle_pose.crouch > 0.8 and guardian.animator.current_animation != "Guardian_Kick", "Shoulder charge loads the legs instead of playing the kick")
+	wall = box(home + Vector3(0, 2, 3), Vector3(4, 4, 0.3))
+	await frames(45)
+	check(guardian.state == "brake" and guardian.position.z < home.z + 2.2 and actor.health == hp, "Obstacle interrupts a committed charge without damage")
+	wall.free()
+	await frames(110)
+	check(guardian.state == "guard" and guardian.global_position.is_equal_approx(home), "Blocked ogre returns to the original post")
+	guardian.notice_dart_release(actor)
+	actor.position.x += 3.0
+	await frames(54)
+	check(guardian.state == "tackle" and guardian.animator.current_animation == "Running", "Shoulder drive uses running strides")
+	await frames(200)
+	check(guardian.state == "guard" and actor.health == hp, "Stepping off the committed line avoids the charge")
+	actor.position = home + Vector3(0, 0.425, 1.3)
+	actor.health = 2.0
+	guardian.notice_dart_release(actor)
+	await frames(35)
+	check(actor.health == 1 and actor.trip_remaining > 0, "Point-blank hit leaves a wounded Naël alive")
+	check(actor.position.y > 0.65, "Initial blast lifts Naël before he falls")
+	await frames(125)
+	check(guardian.state == "guard" and actor.trip_remaining == 0, "Control returns after the fall even at point-blank range")

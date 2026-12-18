@@ -1,5 +1,10 @@
 extends CharacterBody3D
+signal defeated
 const HitFeedback = preload("res://scripts/hit_feedback.gd")
+# In the one-second marche cycle the planted foot travels ~0.4 m
+# in a quarter second at unit scale. Two steps per cycle.
+const STRIDE_METRES := 1.6
+const MAX_WALK_RATE := 1.65
 
 const CombatController = preload("res://scripts/enemy_combat.gd")
 @export var combat_animations: Dictionary = {}
@@ -40,6 +45,7 @@ var sees_player: bool = false
 var visual: Node3D
 var collision_shape: CollisionShape3D
 var animator: AnimationPlayer
+var clips: Dictionary[String, StringName] = {}
 var attack_audio_player: AudioStreamPlayer3D
 var attack_sounds: Array[AudioStream] = []
 
@@ -82,8 +88,8 @@ func _apply_archetype() -> void:
 			if custom_scale == 1.0: custom_scale = 0.80
 			max_health = 70.0
 			damage = 8.0
-			walk_speed = 1.55
-			run_speed = 3.7
+			walk_speed = 1.2
+			run_speed = 2.05
 			attack_range = 1.1
 			detection_radius = 7.0
 		"grand":
@@ -101,7 +107,7 @@ func _apply_archetype() -> void:
 			max_health = 100.0
 			damage = 12.0
 			walk_speed = 1.35
-			run_speed = 3.2
+			run_speed = 2.75
 			attack_range = 1.3
 			detection_radius = 7.5
 
@@ -123,6 +129,7 @@ func _setup_visuals_and_animations() -> void:
 
 	for clip in animator.get_animation_list():
 		var clean := _clean_anim_name(clip)
+		if not clips.has(clean): clips[clean] = clip
 		if clean in ["marche", "rest_position"]:
 			animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 		elif clean == "attaque":
@@ -152,16 +159,22 @@ func _clean_anim_name(name: String) -> String:
 func _play_anim(clip_target: String, blend: float = 0.15, speed: float = 1.0) -> void:
 	if animator == null:
 		return
-	var matched := ""
-	for anim in animator.get_animation_list():
-		if _clean_anim_name(anim) == clip_target:
-			matched = anim
-			break
+	var matched: StringName = clips.get(clip_target, &"")
 	if matched != "":
 		if animator.current_animation != matched or not animator.is_playing():
-			animator.play(matched, blend, speed)
-		else:
-			animator.speed_scale = speed
+			animator.play(matched, blend)
+		animator.speed_scale = speed
+
+func _move_and_animate(delta: float) -> void:
+	HitFeedback.apply_recoil(self, delta)
+	move_and_slide()
+	if animator == null or _clean_anim_name(animator.current_animation) != "marche":
+		return
+	# Measure actual horizontal progress after sliding, including partial
+	# moves against walls. Never multiply play(custom_speed) by speed_scale.
+	var travel := get_position_delta()
+	var speed := Vector2(travel.x, travel.z).length() / delta
+	animator.speed_scale = clampf(speed / (STRIDE_METRES * custom_scale), 0.0, MAX_WALK_RATE) if is_on_floor() else 0.0
 
 func _clear_sight(target: Node3D) -> bool:
 	var from_pos := global_position + Vector3.UP * (0.7 * custom_scale)
@@ -195,8 +208,7 @@ func _physics_process(delta: float) -> void:
 		animator.play()
 
 	if combat.tick(delta):
-		HitFeedback.apply_recoil(self, delta)
-		move_and_slide()
+		_move_and_animate(delta)
 		return
 
 	# Periodic sight sensing
@@ -211,8 +223,7 @@ func _physics_process(delta: float) -> void:
 
 	_process_navigation(delta)
 
-	HitFeedback.apply_recoil(self, delta)
-	move_and_slide()
+	_move_and_animate(delta)
 
 func _process_navigation(delta: float) -> void:
 	var pursuing := false
@@ -236,7 +247,7 @@ func _process_navigation(delta: float) -> void:
 				state = "chase"
 				var target_pos := player.global_position if sees_player else last_seen_position
 				_move_toward(target_pos, run_speed, delta)
-				_play_anim("marche", 0.12, run_speed / walk_speed)
+				_play_anim("marche", 0.12)
 
 	if not pursuing:
 		if state == "chase":
@@ -324,9 +335,8 @@ func take_damage(amount: float, source: Vector3, attack_kind: String = "claw") -
 	if health <= 0.0:
 		Progression.reward_enemy(self, 60)
 		state = "dead"
-		set_physics_process(false)
-		hide()
-		queue_free()
+		defeated.emit()
+		combat.collapse(3.0, 0.75)
 		return
 
 	if health_label != null:

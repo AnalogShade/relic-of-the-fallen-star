@@ -24,6 +24,7 @@ var gliding := false
 @export var swim_exit_depth := 0.72
 @export var float_depth := 0.9
 var swimming := false
+var wading_marsh := false
 var water_jump_active := false
 var water_height := -INF
 var water_surface: Node
@@ -78,6 +79,7 @@ const FireballScene: PackedScene = preload("res://scenes/spells/fireball_project
 var prepared_fireball: Node3D
 var fireball_requested := false
 var fireball_aiming := false
+var aiming_pad := -1
 var ranged_item := "" # Locked when aiming starts; darts share the cursor but have their own release pose.
 var fireball_cursor := Vector2.ZERO
 const FIREBALL_AIM_DISTANCE := 400.0
@@ -87,6 +89,13 @@ var fireball_reticle: Control
 var is_casting_spell := false
 var fireball_spawned := false
 var breath_time := 0.0
+const AbilityHUD = preload("res://scripts/ability_hud.gd")
+const FIREBALL_MAX_CHARGES := 2
+const FIREBALL_RECHARGE := 2.5
+var fireball_hud: AbilityHUD
+var fireball_charges := FIREBALL_MAX_CHARGES
+var fireball_recharge_left := 0.0
+# Short animation lock shared with the reed, independent of spell charges.
 var fireball_cooldown := 0.0
 var nova_ability: Node
 const FIREBALL_COOLDOWN_TIME := 0.8
@@ -149,7 +158,24 @@ func _exit_tree() -> void:
 		prepared_fireball.free()
 		prepared_fireball = null
 
+func _refresh_fireball_hud() -> void:
+	fireball_hud.set_state(Inventory.has_fireball_relic(), fireball_charges, FIREBALL_MAX_CHARGES, fireball_recharge_left, FIREBALL_RECHARGE)
+
+func _tick_fireball_charges(delta: float) -> void:
+	if fireball_charges >= FIREBALL_MAX_CHARGES:
+		return
+	fireball_recharge_left -= delta
+	while fireball_recharge_left <= 0.0:
+		fireball_charges += 1
+		if fireball_charges == FIREBALL_MAX_CHARGES:
+			fireball_recharge_left = 0.0
+			break
+		fireball_recharge_left += FIREBALL_RECHARGE
+
 func _on_fireball_inventory_changed() -> void:
+	if not Inventory.has_fireball_relic():
+		fireball_charges = FIREBALL_MAX_CHARGES
+		fireball_recharge_left = 0.0
 	_prepare_fireball.call_deferred()
 
 func _prepare_fireball() -> void:
@@ -195,6 +221,9 @@ func _ready() -> void:
 	add_child(health_orb)
 	health_orb.setup(self)
 
+	fireball_hud = AbilityHUD.new()
+	add_child(fireball_hud)
+	fireball_hud.setup("Fireball", preload("res://assets/ui/astral/fireball.png"), AbilityHUD.FIREBALL_X, _refresh_fireball_hud)
 	nova_ability = preload("res://scripts/spells/nova_ability.gd").new()
 	nova_ability.name = "NovaAbility"
 	add_child(nova_ability)
@@ -222,6 +251,7 @@ func _ready() -> void:
 	var cam := arm.get_node_or_null("Camera3D") as Camera3D
 	if cam:
 		base_camera_fov = cam.fov
+		HitFeedback.prepare(cam)
 	flight_wind_vfx = get_node_or_null("FlightWindVFX")
 	if flight_wind_vfx == null:
 		flight_wind_vfx = preload("res://scripts/flight_wind_vfx.gd").new()
@@ -240,8 +270,13 @@ func _ready() -> void:
 	add_child(water_ripple_sim)
 	arm.add_excluded_object(get_rid())
 	Localization.language_changed.connect(_on_language_changed)
+	Input.joy_connection_changed.connect(_on_pad_changed)
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _on_pad_changed(id: int, connected: bool) -> void:
+	if not connected and fireball_aiming and aiming_pad == id:
+		cancel_fireball_aim()
 
 func _on_language_changed(_lang: String) -> void:
 	if health_label and combat_ui and combat_ui.visible:
@@ -265,43 +300,52 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _is_ui_blocking():
 		cancel_fireball_aim()
 		return
-	if event.is_action_pressed("primordial_nova") and not event.is_echo():
+	if Bindings.pressed(event, "primordial_nova"):
 		nova_ability.try_cast()
 		return
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
-		if event.pressed:
-			begin_fireball_aim()
-		elif fireball_aiming:
-			update_fireball_aim()
-			fireball_target_locked = true
-			fireball_requested = true
-			fireball_aiming = false
-			fireball_reticle.hide()
+	var pad := event.device if event is InputEventJoypadButton or event is InputEventJoypadMotion else -1
+	if Bindings.pressed(event, "fireball"):
+		if not fireball_aiming and begin_fireball_aim():
+			aiming_pad = pad
 		return
-	if event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-				if event.ctrl_pressed and get_node("/root/Inventory").equipped == "axe":
-					axe_throw_requested = true
-				else:
-					request_claw()
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			arm.spring_length = maxf(2.0, arm.spring_length - 0.5)
-		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			arm.spring_length = minf(9.0, arm.spring_length + 0.5)
+	if fireball_aiming and pad == aiming_pad and Bindings.released(event, "fireball"):
+		update_fireball_aim()
+		fireball_target_locked = true
+		fireball_requested = true
+		fireball_aiming = false
+		fireball_reticle.hide()
+		return
+	var axe_button := Bindings.pressed(event, "axe")
+	if Bindings.pressed(event, "claw") or axe_button:
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			var throwing := axe_button or (pad == -1 and Input.is_action_pressed("axe_modifier"))
+			if throwing and get_node("/root/Inventory").equipped == "axe":
+				axe_throw_requested = true
+			elif not axe_button:
+				request_claw()
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif Bindings.pressed(event, "zoom_in"):
+		arm.spring_length = maxf(2.0, arm.spring_length - 0.5)
+	elif Bindings.pressed(event, "zoom_out"):
+		arm.spring_length = minf(9.0, arm.spring_length + 0.5)
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		if fireball_aiming:
-			var viewport_size := get_viewport().get_visible_rect().size
-			fireball_cursor = (fireball_cursor + event.relative).clamp(Vector2.ZERO, viewport_size)
-			update_fireball_aim()
-			return
-		pivot.rotation.y -= event.relative.x * mouse_sensitivity
-		arm.rotation.x = clampf(arm.rotation.x - event.relative.y * mouse_sensitivity, -1.1, 0.35)
-	if event.is_action_pressed("reset_player"):
+		_look(event.relative)
+	if Bindings.pressed(event, "reset_player"):
 		respawn()
 
+func _look(motion: Vector2) -> void:
+	if fireball_aiming:
+		var viewport_size := get_viewport().get_visible_rect().size
+		fireball_cursor = (fireball_cursor + motion).clamp(Vector2.ZERO, viewport_size)
+		update_fireball_aim()
+		return
+	pivot.rotation.y -= motion.x * mouse_sensitivity
+	arm.rotation.x = clampf(arm.rotation.x - motion.y * mouse_sensitivity, -1.1, 0.35)
+
 func _process(delta: float) -> void:
+	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	if not stick.is_zero_approx() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not _is_ui_blocking():
+		_look(stick * stick.length() * 1000.0 * delta)
 	_process_flight_wind(delta)
 
 func _physics_process(delta: float) -> void:
@@ -310,6 +354,8 @@ func _physics_process(delta: float) -> void:
 	if health <= 0.0 or not is_finite(health):
 		respawn()
 	_tick_regeneration(delta)
+	if fireball_charges < FIREBALL_MAX_CHARGES and not _is_ui_blocking():
+		_tick_fireball_charges(delta)
 	if trip_remaining > 0.0:
 		var elapsed: float = $Nael.animator.current_animation_length - trip_remaining
 		if elapsed < 0.43 and elapsed + delta >= 0.43:
@@ -319,7 +365,8 @@ func _physics_process(delta: float) -> void:
 		damage_flash.color.a = move_toward(damage_flash.color.a, 0.0, delta * 0.8)
 		velocity.x = 0.0
 		velocity.z = 0.0
-		velocity.y = -0.5 if is_on_floor() else velocity.y - gravity * delta
+		# The floor flag still describes the frame before the shoulder hit.
+		velocity.y = -0.5 if is_on_floor() and velocity.y <= 0.0 else velocity.y - gravity * delta
 		HitFeedback.apply_recoil(self, delta)
 		move_and_slide()
 		if global_position.y < -8.0 or not world_bounds.has_point(Vector2(global_position.x, global_position.z)):
@@ -386,6 +433,9 @@ func _physics_process(delta: float) -> void:
 			elif is_casting_spell:
 				if not fireball_spawned and animator.current_animation_position >= FIREBALL_RELEASE_TIME:
 					fireball_spawned = true
+					if fireball_charges == FIREBALL_MAX_CHARGES:
+						fireball_recharge_left = FIREBALL_RECHARGE
+					fireball_charges -= 1
 					spawn_fireball()
 				if animator.current_animation_position >= animator.current_animation_length:
 					is_attacking = false
@@ -490,6 +540,8 @@ func _physics_process(delta: float) -> void:
 		target_speed = maxf(speed, swim_jump_move_speed)
 	elif swimming:
 		target_speed = swim_speed
+	elif wading_marsh:
+		target_speed = minf(target_speed, 1.6)
 	if gliding:
 		target_speed = glide_speed
 		if axis.length() < 0.1:
@@ -602,10 +654,11 @@ func _update_swimming() -> void:
 		return
 	water_height = water_surface.height_at(global_position)
 	var depth := water_height - global_position.y
+	wading_marsh = water_surface.has_marsh and depth > -0.34 and preload("res://scripts/marsh_shape.gd").inside(Vector2(global_position.x,global_position.z))
 	# Keep the water leap active until landing or falling back into the water.
 	if water_jump_active and velocity.y <= 0.0 and (is_on_floor() or depth >= swim_enter_depth):
 		water_jump_active = false
-	var should_swim := not water_jump_active and is_finite(water_height) and depth >= (swim_exit_depth if swimming else swim_enter_depth)
+	var should_swim := not wading_marsh and not water_jump_active and is_finite(water_height) and depth >= (swim_exit_depth if swimming else swim_enter_depth)
 	if should_swim and not swimming:
 		cancel_claw()
 		gliding = false
@@ -669,7 +722,28 @@ func restore_health(saved_health: float) -> void:
 	health_label.text = Localization.tf("hud.health", [ceili(health), int(max_health)])
 
 func receive_guardian_kick(source: Vector3) -> void:
+	_prepare_guardian_hit()
+	# A wounded beginner always survives the guardian's warning kick.
+	take_damage(minf(25.0, maxf(0.0, health - 1.0)), source)
+	HitFeedback.hit(self, source, 12.5)
+	set_meta("hit_recoil_time", 0.55)
+	velocity.y = 6.0
+	guardian_knockback = 0.65
+	damage_invulnerability = 0.75
+
+func receive_guardian_tackle(source: Vector3) -> void:
+	_prepare_guardian_hit()
+	var remaining := maxf(1.0, minf(health - 1.0, ceilf(max_health * 0.05)))
+	take_damage(maxf(0.0, health - remaining), source)
+	HitFeedback.launch(self, source, 16.0, 4.2, 0.58)
+	jump_buffer = 0.0
+	coyote_time = 0.0
+	trip_remaining = $Nael.play_trip()
+	damage_invulnerability = trip_remaining + 0.4
+
+func _prepare_guardian_hit() -> void:
 	trip_remaining = 0.0
+	guardian_knockback = 0.0
 	dodge.cancel()
 	if dive_kick: dive_kick.cancel()
 	rest_controller.cancel()
@@ -678,14 +752,7 @@ func receive_guardian_kick(source: Vector3) -> void:
 	claw_requested = false
 	axe_throw_requested = false
 	fireball_requested = false
-	# A wounded beginner always survives the guardian's warning kick.
 	damage_invulnerability = 0.0
-	take_damage(minf(25.0, maxf(0.0, health - 1.0)), source)
-	HitFeedback.hit(self, source, 12.5)
-	set_meta("hit_recoil_time", 0.55)
-	velocity.y = 6.0
-	guardian_knockback = 0.65
-	damage_invulnerability = 0.75
 
 func receive_scorpion_hit(amount: float, source: Vector3, sweep: bool) -> void:
 	var grounded := is_on_floor() and not swimming and guardian_knockback <= 0.0
@@ -761,10 +828,11 @@ func begin_fireball_aim() -> bool:
 		return false
 	ranged_item = "sleep_dart" if inv.equipped == "sleep_dart" and inv.get_item_count("sleep_dart") > 0 else "first_echo"
 	if ranged_item == "first_echo":
-		if not inv.has_fireball_relic(): return false
+		if fireball_charges <= 0 or not inv.has_fireball_relic(): return false
 		_prepare_fireball.call_deferred()
 	fireball_cursor = get_viewport().get_visible_rect().size * 0.5
 	fireball_aiming = true
+	aiming_pad = -1
 	fireball_target_locked = false
 	update_fireball_aim()
 	fireball_reticle.show()
@@ -824,7 +892,7 @@ func start_fireball() -> bool:
 		return false
 	if ranged_item == "sleep_dart":
 		if inv.equipped != "sleep_dart" or inv.get_item_count("sleep_dart") <= 0: return false
-	elif not inv.has_fireball_relic():
+	elif fireball_charges <= 0 or not inv.has_fireball_relic():
 		return false
 	if is_attacking or fireball_cooldown > 0.0:
 		return false
@@ -886,6 +954,7 @@ func spawn_sleep_dart() -> void:
 	var dart := preload("res://scripts/sleep_dart.gd").new()
 	get_parent().add_child(dart)
 	dart.launch(release, heading, get_rid())
+	get_tree().call_group("cave_guardian", "notice_dart_release", self)
 	$HeldEquipment.reed.exhale(release, heading)
 	inv.ui.notify(Localization.tf("hud.dart_thrown", [inv.get_item_count("sleep_dart")]))
 
@@ -985,6 +1054,7 @@ func cancel_claw() -> void:
 
 func apply_claw_hit() -> void:
 	var forward: Vector3 = $Nael.global_basis.z.normalized()
+	get_tree().call_group("corrupted_roots", "try_melee", self, forward, 2.3 if active_axe_strike else claw_range)
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if not is_instance_valid(enemy) or enemy.is_queued_for_deletion() or not enemy.has_method("take_damage"):
 			continue
@@ -1214,7 +1284,7 @@ func _process_footsteps(delta: float) -> void:
 		return
 
 	# Secours par distance si l'animateur n'est pas actif (calibré sur la foulée réelle : 0.62m marche, 1.15m sprint)
-	var is_sprinting := Input.is_action_pressed("sprint")
+	var is_sprinting := not wading_marsh and Input.is_action_pressed("sprint")
 	var stride := 1.15 if is_sprinting else 0.62
 	step_distance += horizontal_speed * delta
 	if step_distance >= stride:
@@ -1225,7 +1295,7 @@ func _play_water_footstep(depth: float = 0.15) -> void:
 	if swimming or not is_on_floor() or water_footstep_sound == null or water_footstep_players.is_empty():
 		return
 	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
-	var is_running := Input.is_action_pressed("sprint") or horizontal_speed > 3.0
+	var is_running := not wading_marsh and (Input.is_action_pressed("sprint") or horizontal_speed > 3.0)
 	var depth_shift := clampf((depth - 0.1) * 0.05, 0.0, 0.04)
 	# Pitch abaissé (~5 à 8 demi-tons plus grave) pour éliminer la résonance aiguë et donner du corps au remous
 	var min_pitch := (0.68 if is_running else 0.62) - depth_shift

@@ -42,9 +42,8 @@ func setup(cave_root: Node3D, actor: CharacterBody3D) -> void:
 				for i in range(0, verts.size(), step):
 					drip_points.append(mi.global_transform * verts[i])
 
-	# Ensure WaterSurface indexes all newly loaded Water_Flaque_* triangles immediately.
-	if player != null and player.get("water_surface") != null:
-		player.water_surface.call_deferred("rebuild")
+	# WaterSurface already schedules its index after the scene is ready.
+	# The puddle pass above only changes materials, never the geometry.
 
 func _physics_process(delta: float) -> void:
 	if player == null or not is_instance_valid(player):
@@ -96,6 +95,8 @@ func _physics_process(delta: float) -> void:
 		if not is_finite(gh) or absf(gh - body.global_position.y) > 0.65:
 			continue
 		var id := body.get_instance_id()
+		if not _golem_timers.has(id):
+			body.tree_exiting.connect(_forget_golem.bind(id), CONNECT_ONE_SHOT)
 		var cd := float(_golem_timers.get(id, 0.0)) - delta
 		if cd <= 0.0:
 			sim.add_impulse(Vector3(body.global_position.x, gh, body.global_position.z), 0.56, -0.36)
@@ -113,3 +114,6 @@ func _physics_process(delta: float) -> void:
 		if not nearby.is_empty():
 			var chosen: Vector3 = nearby[_rng.randi_range(0, nearby.size() - 1)]
 			sim.add_impulse(chosen, 0.26, -0.18)
+
+func _forget_golem(id: int) -> void:
+	_golem_timers.erase(id)

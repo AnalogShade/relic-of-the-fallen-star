@@ -28,6 +28,10 @@ func _ready() -> void:
 	position = BRIDGE_POS
 	_build_bridge()
 
+# Same footprint for the vegetation batches and their harvest prompts.
+static func covers_plant(x: float, z: float) -> bool:
+	return absf(x - BRIDGE_POS.x) <= HALF_SPAN + APPROACH_EXT and absf(z - BRIDGE_POS.z) <= DECK_HALF_W
+
 static func deck_surface_y(local_x: float) -> float:
 	var ax := absf(local_x)
 	if ax <= HALF_SPAN:

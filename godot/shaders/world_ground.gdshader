@@ -1,4 +1,5 @@
 shader_type spatial;
+uniform sampler2D camp_soil : source_color, hint_default_black, filter_linear_mipmap_anisotropic, repeat_disable;
 varying vec3 world_pos;
 varying vec3 world_normal;
 varying float view_dist;
@@ -137,11 +138,19 @@ void fragment(){
     vec3 original_desert=mix(sand,dry_rock,smoothstep(.19,.48,slope));
     base=mix(base,original_desert,desert);
     ALBEDO=base;
-    // Trampled earth follows the existing relief of the temporary bandit camp.
+    // One 16 m soil map centred on the camp. Alpha stores height, not opacity.
     float camp_radius=length((world_pos.xz-vec2(22.0,-60.0))/vec2(5.3,7.0));
     float camp_wear=(1.0-smoothstep(.60,1.05,camp_radius+(noise(world_pos.xz*1.8)-.5)*.16));
     float camp_access=1.0-smoothstep(.45,1.05,segment_distance(world_pos.xz,vec2(16.8,-56.0),vec2(21.0,-58.0)));
-    ALBEDO=mix(ALBEDO,dirt,max(camp_wear*.70,camp_access*.62));
+    float camp_mask=max(camp_wear,camp_access);
+    float camp_height=0.0;
+    if (camp_mask>0.001) {
+        vec2 camp_uv=(world_pos.xz-vec2(22.0,-60.0))/16.0+0.5;
+        vec4 soil=texture(camp_soil,camp_uv);
+        float weight=camp_mask*(1.0-worn);
+        ALBEDO=mix(ALBEDO,soil.rgb,camp_mask);
+        camp_height=(soil.a-.38)*.028*weight;
+    }
     // Castle plains farmhouse yard & plowed wheat field soil (world-space, seamless on terrain).
     float farm_yard=0.0;
     float wheat_field=0.0;
@@ -238,7 +247,7 @@ void fragment(){
     float beach_height=(beach_ripple*0.014+grain*0.003)*coast*(1.0-wet*0.65)*near_relief_fade;
     float corrupt_height=(n*0.014+noise(world_pos.xz*18.0)*0.005)*corrupt_mask*(1.0-worn*0.88)*near_relief_fade;
     float furrow_height=(furrow_wave*0.022+n*0.004)*wheat_field*near_relief_fade;
-    float soil_height=path_height*worn+beach_height+corrupt_height+furrow_height;
+    float soil_height=path_height*worn+camp_height*near_relief_fade+beach_height+corrupt_height+furrow_height;
     NORMAL=normalize(NORMAL-sign(determinant)*(dFdx(soil_height)*r1+dFdy(soil_height)*r2)/max(abs(determinant),.00001));
     ROUGHNESS=mix(ROUGHNESS,.94,worn);
     ROUGHNESS=mix(ROUGHNESS,mix(0.82,0.96,furrow_wave),wheat_field*0.85);

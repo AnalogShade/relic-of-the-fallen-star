@@ -92,7 +92,7 @@ func run() -> void:
 		var interior_env: Environment = interior_envs[0].environment
 		check(interior_envs.size() == 1 and interior_env.sky == null and interior_env.ambient_light_source == Environment.AMBIENT_SOURCE_COLOR, interior + ": original interior environment only")
 		check(root.find_children("*", "WorldEnvironment", true, false).size() == 1, interior + ": no outdoor environment leaking inside")
-		check(is_equal_approx(interior_env.ambient_light_energy, 0.38 if interior == "cabin_room" else 0.20), interior + ": original ambient energy preserved")
+		check(is_equal_approx(interior_env.ambient_light_energy, 0.38 if interior == "cabin_room" else 0.34), interior + ": original ambient energy preserved")
 		await frames(5)
 		check(is_equal_approx(cycle.time_of_day, parked_hour) and is_equal_approx(cycle._cloud_seconds, parked_clouds), interior + ": outside clock and clouds remain parked")
 		if interior == "cave_room":
@@ -106,6 +106,6 @@ func run() -> void:
 		cycle.is_paused = true
 		await frames(2)
 	world.queue_free()
-	await frames(3)
+	await preload("res://tests/finish_audio.gd").drain(self)
 	print("OUTDOOR_SKY_FAILURES: ", failures)
 	quit(1 if failures else 0)

@@ -26,6 +26,19 @@ func run() -> void:
 	check(change_scene_to_file(world_path) == OK, "Open world loads from packaged PCK")
 	for i in range(60):
 		await physics_frame
+	for node_path in ["Marsh", "ForetMalefique/Thicket", "Earthbeats", "NacreObservatory"]:
+		check(current_scene != null and current_scene.has_node(node_path), "World content loaded: " + node_path)
+	for resource_path in [
+		"res://assets/environment/marsh/bank.res",
+		"res://assets/environment/marsh/surface.res",
+		"res://assets/environment/marsh/wood.res",
+		"res://assets/environment/marsh/rushes.res",
+		"res://assets/audio/music/colosse_de_braise.ogg",
+		"res://scenes/ember_colossus.tscn",
+		"res://assets/enemies/nacre/Astrolabe.glb",
+		"res://assets/environment/earthbeats/windfall.glb",
+	]:
+		check(ResourceLoader.exists(resource_path), "Packaged resource: " + resource_path)
 	var player := get_first_node_in_group("player") as CharacterBody3D
 	check(player != null, "Player exists in open_world")
 	if player:

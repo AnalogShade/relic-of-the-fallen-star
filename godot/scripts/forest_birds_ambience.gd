@@ -27,6 +27,7 @@ var player: Node3D = null
 @onready var delay := Timer.new()
 var last_index := -1
 var current_tween: Tween = null
+var _remaining := 0.0
 
 func _ready() -> void:
 	delay.one_shot = true
@@ -58,68 +59,53 @@ func _start_ambience_loop() -> void:
 	if bird_streams.is_empty():
 		push_warning("[ForestBirdsAmbience] Aucun fichier de chant d'oiseau trouvé.")
 		return
-	call_deferred("_ambience_cycle")
+	delay.timeout.connect(_ambience_cycle)
+	delay.start(randf_range(3.0, 7.0))
 
 func _ambience_cycle() -> void:
-	# Petit silence initial avant le premier chant
-	delay.start(randf_range(3.0, 7.0))
-	await delay.timeout
-	
-	while is_inside_tree():
-		if not is_instance_valid(player):
-			player = get_tree().get_first_node_in_group("player") as Node3D
-		# Le premier chant dans le bois maudit accompagne les mots du Gardien.
-		if not player or _forest_is_silent():
+	# Le minuteur appartient à la zone. Aucun chant en attente ne lui survit.
+	if not is_instance_valid(player):
+		player = get_tree().get_first_node_in_group("player") as Node3D
+	var silent := not player or _forest_is_silent()
+	if audio_player.stream == null:
+		if silent:
 			delay.start(1.0)
-			await delay.timeout
-			continue
-		
-		# 1. Sélection d'un chant aléatoire (sans répéter le même successivement)
-		var next_idx := randi() % bird_streams.size()
-		if bird_streams.size() > 1 and next_idx == last_index:
-			next_idx = (next_idx + 1) % bird_streams.size()
-		last_index = next_idx
-		var stream: AudioStream = bird_streams[next_idx]
-		
-		# 2. Positionnement 3D aléatoire dans les arbres autour du joueur
-		var angle := randf() * TAU
-		var dist := randf_range(11.0, 22.0)
-		var height := randf_range(4.5, 8.5)
-		var offset := Vector3(cos(angle) * dist, height, sin(angle) * dist)
-		audio_player.global_position = player.global_position + offset
-		
-		# 3. Lancement du chant avec Fade-in
-		audio_player.stream = stream
-		audio_player.volume_db = -80.0
-		audio_player.play()
-		
-		if current_tween and current_tween.is_valid():
-			current_tween.kill()
-		current_tween = create_tween()
-		var target_vol := TARGET_VOLUME_DB + randf_range(-1.5, 1.5)
-		current_tween.tween_property(audio_player, "volume_db", target_vol, FADE_IN_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		
-		# 4. Durée de chant
-		var play_duration := randf_range(MIN_PLAY_TIME, MAX_PLAY_TIME)
-		while play_duration > 0.0 and is_instance_valid(player) and not _forest_is_silent():
-			delay.start(minf(play_duration, 1.0))
-			await delay.timeout
-			play_duration -= 1.0
-			
-		# 5. Fade-out vers le silence
-		if current_tween and current_tween.is_valid():
-			current_tween.kill()
-		current_tween = create_tween()
-		current_tween.tween_property(audio_player, "volume_db", -80.0, FADE_OUT_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-		await current_tween.finished
-		
-		if audio_player.playing:
-			audio_player.stop()
-			
-		# 6. Période de silence / calme aléatoire
-		var silence_time := randf_range(MIN_SILENCE_TIME, MAX_SILENCE_TIME)
-		delay.start(silence_time)
-		await delay.timeout
+			return
+		_start_song()
+	if silent or _remaining <= 0.0:
+		_fade_to(-80.0, FADE_OUT_TIME)
+		current_tween.tween_callback(_end_song)
+		return
+	var interval := minf(_remaining, 1.0)
+	_remaining -= interval
+	delay.start(interval)
+
+func _start_song() -> void:
+	var next_idx := randi() % bird_streams.size()
+	if bird_streams.size() > 1 and next_idx == last_index:
+		next_idx = (next_idx + 1) % bird_streams.size()
+	last_index = next_idx
+	var angle := randf() * TAU
+	var dist := randf_range(11.0, 22.0)
+	var height := randf_range(4.5, 8.5)
+	audio_player.global_position = player.global_position + Vector3(cos(angle) * dist, height, sin(angle) * dist)
+	audio_player.stream = bird_streams[next_idx]
+	audio_player.volume_db = -80.0
+	audio_player.play()
+	_fade_to(TARGET_VOLUME_DB + randf_range(-1.5, 1.5), FADE_IN_TIME)
+	_remaining = randf_range(MIN_PLAY_TIME, MAX_PLAY_TIME)
+
+func _fade_to(volume: float, duration: float) -> void:
+	if current_tween and current_tween.is_valid():
+		current_tween.kill()
+	current_tween = create_tween()
+	var ease := Tween.EASE_IN if volume == -80.0 else Tween.EASE_OUT
+	current_tween.tween_property(audio_player, "volume_db", volume, duration).set_trans(Tween.TRANS_CUBIC).set_ease(ease)
+
+func _end_song() -> void:
+	audio_player.stop()
+	audio_player.stream = null
+	delay.start(randf_range(MIN_SILENCE_TIME, MAX_SILENCE_TIME))
 
 func _forest_is_silent() -> bool:
 	var pos := player.global_position

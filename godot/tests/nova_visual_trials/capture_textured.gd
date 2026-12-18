@@ -15,7 +15,7 @@ func run() -> void:
 	var title: Label = stage.get_children().filter(func(n): return n is CanvasLayer)[0].get_child(0)
 	for variant in ["reference", "textured", "layered"]:
 		title.text = {"reference": "A · NOVA ORIGINALE", "textured": "B · TEXTURE ALPHA + ROTATION", "layered": "C · TROIS COUCHES + ROTATION + AURA"}[variant] + "\nMême caméra et même instant · Compatibilité OpenGL"
-		var nova = load("res://scripts/spells/primordial_nova.gd").new()
+		var nova = load(OUT + "legacy_nova.gd").new()
 		seed(123)
 		stage.add_child(nova)
 		nova.global_position = stage.actor.global_position

@@ -71,8 +71,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2.39, 72)
 [node name="CampBandits" parent="Sectors" instance=ExtResource("camp_bandits")]
 
 [node name="Bandit_Garde" parent="Sectors" instance=ExtResource("bandit_guard")]
-position = Vector3(17, 2.35, -56)
+position = Vector3(20.2, 2.20, -58.98)
+camp_seat = 1
+color_variant = "jaune"
 temperament = "equilibre"
+
+[node name="Bandit_Guet" parent="Sectors" instance=ExtResource("bandit_guard")]
+position = Vector3(23.79, 2.34, -58.9)
+camp_seat = 2
+color_variant = "vert"
+temperament = "prudent"
+
+[node name="Bandit_Pilleur" parent="Sectors" instance=ExtResource("bandit_guard")]
+position = Vector3(21.97, 2.31, -57.56)
+camp_seat = 3
+color_variant = "naturel"
+temperament = "agressif"
 
 [node name="BanditsForestiers" type="Node3D" parent="Sectors"]
 

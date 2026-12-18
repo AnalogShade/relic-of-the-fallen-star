@@ -30,6 +30,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6875, 0.46, 1.65)
 [node name="HearthFire" type="Node3D" parent="." unique_id=1361891222]
 transform = Transform3D(1.25, 0, 0, 0, 1, 0, 0, 0, 1.25, 2.5625, 0.39, -1.375)
 script = ExtResource("5_8b3j7")
+fire_style = 2
 
 [node name="ArmchairSeat" type="Node3D" parent="."]
 position = Vector3(-1.6643, 0.72999, -0.63427)

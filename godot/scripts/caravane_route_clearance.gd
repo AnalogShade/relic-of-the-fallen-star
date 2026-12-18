@@ -105,6 +105,53 @@ static func _variant_group(name_text: String) -> int:
 	if "Leaves" in name_text: return number / 8
 	return -1
 
+# Les troncs, branches et cartes de feuillage sont fusionnés par matériau.
+# Sur ces tuiles les deux découpes (route et forêt maléfique) traversaient
+# des arbres. Intervalles de triangles [début, fin) des arbres entiers,
+# après scene_grounding_cleanup et broadleaf_foliage, toutes surfaces cumulées.
+# Le premier nombre vérifie la taille du maillage avant toute découpe.
+const TREE_CUTS := {
+	"Tile_02_vallee_des_sources": {
+		"Wood": [27632, 344,516, 4172,4628, 8276,8732, 9188,9644, 20588,21044, 23504,23676, 25224,25396, 25568,25740],
+		"Leaves": [190350, 139960,141182, 141780,142568, 143134,144648, 145260,157856, 159092,159748],
+	},
+	"Tile_42_pres_des_hauteurs_1": {
+		"Wood": [4396, 344,688, 1600,4396],
+		"Leaves": [26390, 0,1052, 1538,2008, 2980,3498, 4968,6892, 7486,8224, 12078,26390],
+	},
+	"Tile_43_pres_des_hauteurs_2": {
+		"Wood": [2512, 0,2512],
+		"Leaves": [17758, 0,17758],
+	},
+	"Tile_44_pres_des_hauteurs_3": {
+		"Wood": [21980, 6116,6572, 20776,20948],
+		"Leaves": [151308, 8504,9182, 11454,13296, 15598,16702, 18922,20086],
+	},
+	"Tile_47_collines_occidentales_3": {
+		"Wood": [21352, 172,344, 860,1032, 1204,1548, 2460,2916, 5196,5652, 6564,7020,
+			7932,8388, 9300,9756, 12036,12948, 13404,13860, 14316,14772, 15228,15684,
+			16140,17052, 17740,18084, 18600,18772, 19288,19460, 20320,20664, 21008,21352],
+		"Leaves": [143924, 0,41156, 41590,42450, 43688,44930, 45824,46774, 47202,47710, 48142,48586],
+	},
+}
+
+static func _tree_cuts(node: MeshInstance3D) -> Array:
+	if node.name != &"Wood" and node.name != &"Leaves":
+		return []
+	var tile := node.get_parent()
+	if tile.name == &"Art":
+		tile = tile.get_parent()
+	if not TREE_CUTS.has(str(tile.name)):
+		return []
+	var cuts: Array = TREE_CUTS[str(tile.name)][str(node.name)]
+	var count := 0
+	for s in node.mesh.get_surface_count():
+		count += node.mesh.surface_get_array_index_len(s)
+	if count != cuts[0] * 3:
+		push_warning("Tree mesh changed, check clearance: " + str(node.get_path()))
+		return []
+	return cuts
+
 static func _filter_mesh_triangles_along_loop(mesh_node: MeshInstance3D, clear_radius: float) -> bool:
 	if mesh_node == null or mesh_node.mesh == null:
 		return false
@@ -113,10 +160,12 @@ static func _filter_mesh_triangles_along_loop(mesh_node: MeshInstance3D, clear_r
 	# Rejet rapide par AABB global
 	var world_aabb := xform * src.get_aabb()
 	var center2 := Vector2(world_aabb.get_center().x, world_aabb.get_center().z)
+	var cuts := _tree_cuts(mesh_node)
 	var max_ext := maxf(world_aabb.size.x, world_aabb.size.z) * 0.65 + clear_radius + 2.0
-	if distance_to_loop(center2) > max_ext:
+	if cuts.is_empty() and distance_to_loop(center2) > max_ext:
 		return false
 
+	var offset := 0
 	var modified := false
 	var out_mesh := ArrayMesh.new()
 	for s in range(src.get_surface_count()):
@@ -131,21 +180,34 @@ static func _filter_mesh_triangles_along_loop(mesh_node: MeshInstance3D, clear_r
 		var tri_count: int = (indices.size() / 3) if has_idx else (verts.size() / 3)
 		var keep_indices := PackedInt32Array()
 		var removed_any := false
-		for t in range(tri_count):
-			var i0: int = indices[t * 3] if has_idx else (t * 3)
-			var i1: int = indices[t * 3 + 1] if has_idx else (t * 3 + 1)
-			var i2: int = indices[t * 3 + 2] if has_idx else (t * 3 + 2)
-			var w0 := xform * verts[i0]
-			var w1 := xform * verts[i1]
-			var w2 := xform * verts[i2]
-			var c := (w0 + w1 + w2) / 3.0
-			if _grid.local_distance(Vector2(c.x, c.z)) < clear_radius:
-				removed_any = true
-				modified = true
-			else:
-				keep_indices.append(i0)
-				keep_indices.append(i1)
-				keep_indices.append(i2)
+		if not cuts.is_empty():
+			var cursor := 0
+			for k in range(1, cuts.size(), 2):
+				var start := clampi(cuts[k] * 3 - offset, 0, indices.size())
+				var end := clampi(cuts[k + 1] * 3 - offset, 0, indices.size())
+				if end > start:
+					keep_indices.append_array(indices.slice(cursor, start))
+					cursor = end
+			keep_indices.append_array(indices.slice(cursor))
+			offset += indices.size()
+			removed_any = keep_indices.size() != indices.size()
+			modified = modified or removed_any
+		else:
+			for t in range(tri_count):
+				var i0: int = indices[t * 3] if has_idx else (t * 3)
+				var i1: int = indices[t * 3 + 1] if has_idx else (t * 3 + 1)
+				var i2: int = indices[t * 3 + 2] if has_idx else (t * 3 + 2)
+				var w0 := xform * verts[i0]
+				var w1 := xform * verts[i1]
+				var w2 := xform * verts[i2]
+				var c := (w0 + w1 + w2) / 3.0
+				if _grid.local_distance(Vector2(c.x, c.z)) < clear_radius:
+					removed_any = true
+					modified = true
+				else:
+					keep_indices.append(i0)
+					keep_indices.append(i1)
+					keep_indices.append(i2)
 		if removed_any:
 			if keep_indices.is_empty():
 				continue
@@ -158,6 +220,8 @@ static func _filter_mesh_triangles_along_loop(mesh_node: MeshInstance3D, clear_r
 			out_mesh.surface_set_material(out_mesh.get_surface_count() - 1, mesh_node.get_active_material(s))
 
 	if modified:
+		if not cuts.is_empty():
+			mesh_node.set_meta("whole_tree_clearance", true)
 		for s in range(mesh_node.get_surface_override_material_count()):
 			mesh_node.set_surface_override_material(s, null)
 		if out_mesh.get_surface_count() == 0:

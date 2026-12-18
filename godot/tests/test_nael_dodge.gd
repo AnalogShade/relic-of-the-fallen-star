@@ -47,6 +47,10 @@ func run() -> void:
 	await reset_actor()
 	var dodge = actor.dodge
 	var ap: AnimationPlayer = actor.get_node("Nael").animator
+	var travel_end: float = dodge.SIDE_DISTANCE * dodge.distance_multiplier
+	check(absf(dodge._side_distance(dodge.SIDE_PUSH)) < 0.02, "Sidestep keeps support foot planted until push-off")
+	check(absf(dodge._side_distance(dodge.SIDE_LAND) - travel_end) < 0.10, "Landing foot slides less than 10 cm")
+	check(is_equal_approx(dodge._side_distance(dodge.SIDE_CLIP_TIME), travel_end), "Sidestep retains configured distance")
 	check(not ap.has_animation("Nael_Dodge_Left"), "Draft animations removed from game asset")
 	check(ap.has_animation("esquive_front"), "Authored front charge imported")
 	check(ap.get_animation("esquive_front").loop_mode == Animation.LOOP_NONE, "Front charge does not loop")

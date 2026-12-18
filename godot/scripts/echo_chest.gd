@@ -2,6 +2,7 @@ extends Node3D
 const OPEN_KEY := "cave/echo_chest_open"
 const LOOT_KEY := "cave/first_echo"
 var opened := false
+var sealed := false
 var animating := false
 var lid: Node3D
 var relic: Node3D
@@ -10,13 +11,13 @@ var time := 0.0
 
 func _ready() -> void:
 	add_to_group("interactable")
-	var base: Node3D = load("res://assets/environment/world/echo_chest.glb").instantiate()
+	var base: Node3D = preload("res://assets/environment/world/echo_chest.glb").instantiate()
 	add_child(base)
-	lid = load("res://assets/environment/world/echo_chest_lid.glb").instantiate()
+	lid = preload("res://assets/environment/world/echo_chest_lid.glb").instantiate()
 	lid.name = "Lid"
 	lid.position = Vector3(0, 0.82, -0.5)
 	add_child(lid)
-	relic = load("res://assets/environment/world/first_echo.glb").instantiate()
+	relic = preload("res://assets/environment/world/first_echo.glb").instantiate()
 	relic.name = "Relic"
 	relic.position = Vector3(0, 1.08, 0)
 	add_child(relic)
@@ -45,6 +46,7 @@ func interaction_text() -> String:
 	return Localization.t("world.take_echo") if opened else Localization.t("world.open_chest")
 
 func can_interact() -> bool:
+	if sealed: return false
 	var inventory := get_node("/root/Inventory")
 	if animating or inventory.collected.has(LOOT_KEY) or get_node("/root/CabinTravel").busy: return false
 	var player := get_tree().get_first_node_in_group("player") as Node3D
@@ -81,7 +83,9 @@ func interact() -> void:
 		if not qm.is_quest_active("echo_depths") and not qm.is_quest_completed("echo_depths"):
 			qm.start_quest_from_cave("echo_depths")
 		if qm.is_quest_active("echo_depths"):
-			qm.complete_objective("echo_depths", 2)
+			# Compatibility for already-open chests from older saves.
+			if not qm.is_objective_completed("echo_depths", 2):
+				qm.complete_objective("echo_depths", 2)
 			qm.complete_objective("echo_depths", 3)
 
 func _process(delta: float) -> void:

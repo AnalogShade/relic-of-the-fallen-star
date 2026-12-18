@@ -15,6 +15,7 @@ func play_air_jump() -> void:
 	animator.play("Nael_FrontFlip_InPlace", 0.06, animator.get_animation("Nael_FrontFlip_InPlace").length / flight_time)
 
 const PRIMARY_CLAW_CLIPS := ["Nael_Claw_1", "Nael_Claw_2", "Nael_Claw_3"]
+const SEATED_CLIPS := preload("res://assets/characters/nael_seated_clips.res")
 var last_primary_claw := ""
 
 func choose_primary_claw() -> String:
@@ -56,14 +57,12 @@ func _ready() -> void:
 	$Armature/Skeleton3D.add_child(cape)
 	preload("res://scripts/nael_materials.gd").apply(self)
 	animator.add_animation_library(&"Reactions", preload("res://assets/characters/nael_trip.tres"))
-	var source: Node = load("res://assets/characters/nael_seated.glb").instantiate()
-	var source_player := source.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	# Share just the four baked motions. The full seated model includes a
+	# second set of character textures which no player ever displays.
 	var library := animator.get_animation_library("")
-	for clip in source_player.get_animation_list():
-		if clip.begins_with("Nael_"):
-			var name := "Nael_Seated_Idle_Loop" if clip == "Nael_Seated_Idle" else clip
-			library.add_animation(name, source_player.get_animation(clip).duplicate())
-	source.free()
+	for clip in SEATED_CLIPS.get_animation_list():
+		if not library.has_animation(clip):
+			library.add_animation(clip, SEATED_CLIPS.get_animation(clip))
 	grounded_model_y = position.y
 	rotation.y = body.get_node("CameraPivot").rotation.y + PI
 	for clip in ["Nael_Seated_Idle_Loop", "Nael_Idle_Breathe", "Nael_Walk", "Nael_Run", "Nael_Glide", "Nael_Fall", "Nael_Float", "Nael_Swim"]:

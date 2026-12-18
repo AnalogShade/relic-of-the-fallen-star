@@ -198,18 +198,23 @@ func _build_return_marker() -> void:
 	)
 
 func _build_golems() -> void:
+	var sanctuary := preload("res://scripts/cave_sanctuary.gd").new()
+	sanctuary.name = "Sanctuary"
+	add_child(sanctuary)
+	if sanctuary.cleared(): return
 	var golem_scene: PackedScene = preload("res://scenes/golem.tscn")
 	var container := Node3D.new()
 	container.name = "Golems"
 	add_child(container)
 
 	var golem_defs: Array[Dictionary] = [
-		# Salle 1 - Seuil (Y=8.0)
+		# Keep the whole first patrol down the ramp, outside sensing range
+		# of the arrival point even when Naël lingers on the landing.
 		{
 			"name": "Golem_Seuil_1",
 			"type": "petit",
-			"pos": Vector3(23.5, 8.0, -32.0),
-			"patrol": [Vector3(23.5, 8.0, -32.0), Vector3(25.5, 8.0, -30.0), Vector3(22.0, 7.8, -28.0)]
+			"pos": Vector3(19.5, 6.2, -27.4),
+			"patrol": [Vector3(19.5, 6.0, -27.4), Vector3(18.0, 5.5, -26.5), Vector3(20.5, 6.1, -26.9)]
 		},
 		# Salle 2 - Balcon (Y=5.0)
 		{
@@ -274,7 +279,7 @@ func _build_golems() -> void:
 			"name": "Grand_Golem_Gardien",
 			"type": "grand",
 			"pos": Vector3(8.5, -7.0, 34.0),
-			"patrol": [Vector3(8.5, -7.0, 34.0), Vector3(12.5, -7.0, 32.5), Vector3(10.0, -7.0, 36.5), Vector3(6.5, -7.0, 34.0)]
+			"patrol": [Vector3(8.5, -7.0, 34.0), Vector3(11.3, -7.0, 32.5), Vector3(10.0, -7.0, 36.5), Vector3(6.5, -7.0, 34.0)]
 		},
 		{
 			"name": "Golem_Gardien_2",
@@ -285,6 +290,7 @@ func _build_golems() -> void:
 	]
 
 	for data in golem_defs:
+		if sanctuary.slain(data.name): continue
 		var golem: CharacterBody3D = golem_scene.instantiate()
 		golem.name = data.name
 		golem.golem_type = data.type
@@ -294,6 +300,13 @@ func _build_golems() -> void:
 		golem.patrol_points = pts
 		golem.position = data.pos
 		container.add_child(golem)
+		sanctuary.watch(golem)
+	sanctuary.seal_chest(golem_defs.size())
+	# Wait for the new floor shapes to be registered for placement probes.
+	get_tree().physics_frame.connect(_arrange_golems.bind(container), CONNECT_ONE_SHOT)
+
+func _arrange_golems(container: Node3D) -> void:
+	preload("res://scripts/enemy_encounters.gd").prepare_depths(container)
 
 func _is_geometry_test() -> bool:
 	var r := get_tree().root

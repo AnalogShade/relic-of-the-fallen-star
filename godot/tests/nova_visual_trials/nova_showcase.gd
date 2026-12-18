@@ -1,6 +1,7 @@
 extends Node3D
 ## Standalone filming stage. Uses the real spell; never loads or writes a save.
 var camera: Camera3D
+var rig: Skeleton3D
 var hud: CanvasLayer
 var status: Label
 var active_nova: Node3D
@@ -45,6 +46,7 @@ func _ready() -> void:
 	actor.position.y = -0.425
 	actor.rotation.y = PI + 0.55
 	add_child(actor)
+	rig = actor.find_child("Skeleton3D",true,false)
 	preload("res://scripts/nael_materials.gd").apply(actor)
 	var animator := actor.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if animator and animator.has_animation("Nael_Idle_Breathe"):
@@ -99,6 +101,7 @@ func cast_nova() -> Node3D:
 	active_nova = preload("res://scripts/spells/primordial_nova.gd").new()
 	add_child(active_nova)
 	active_nova.position.y = 0.04
+	active_nova.bind_caster(rig)
 	cycle = 2.4
 	return active_nova
 

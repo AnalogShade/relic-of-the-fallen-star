@@ -43,7 +43,10 @@ var direction := Vector3.FORWARD
 var active_forward_speed := 8.5
 var impact_triggered := false
 var direct_hit_ids: Dictionary = {}
-var hud: CanvasLayer
+var pass_through: Array[PhysicsBody3D] = []
+var clearance := CapsuleShape3D.new()
+const AbilityHUD = preload("res://scripts/ability_hud.gd")
+var hud: AbilityHUD
 
 var whoosh_player: AudioStreamPlayer
 var impact_player: AudioStreamPlayer
@@ -52,6 +55,7 @@ var impact_sound: AudioStream
 
 func _ready() -> void:
 	actor = get_parent()
+	set_physics_process(false)
 	whoosh_player = AudioStreamPlayer.new()
 	whoosh_player.name = "DiveKickWhooshPlayer"
 	whoosh_player.bus = "SFX"
@@ -66,9 +70,13 @@ func _ready() -> void:
 	impact_sound = _load_sfx("res://assets/audio/sfx/combat/dive_kick_impact.wav")
 
 	charges = max_charges
-	hud = preload("res://scripts/nael_dive_kick_hud.gd").new()
+	hud = AbilityHUD.new()
 	add_child(hud)
-	hud.setup(self)
+	hud.setup("DiveKick", preload("res://assets/ui/astral/dive_kick.png"), AbilityHUD.DIVE_X, _refresh_hud)
+
+func _refresh_hud() -> void:
+	var duration := maxf(0.001, global_cooldown_time)
+	hud.set_state(true, charges, max_charges, global_cooldown, duration, clampf(1.0 - first_charge_delay / duration, 0.0, 1.0))
 
 func _load_sfx(path: String) -> AudioStream:
 	if not ResourceLoader.exists(path):
@@ -169,9 +177,8 @@ func _resolve_dive_direction() -> Vector3:
 		if dist > 7.5:
 			continue
 		if dist < 0.25:
-			best_enemy = enemy
-			active_forward_speed = min_target_forward_speed
-			break
+			active_forward_speed = 0.0
+			return desired
 		var dir_to := flat / dist
 		var alignment := desired.dot(dir_to)
 		var score := alignment - dist * 0.025
@@ -186,6 +193,55 @@ func _resolve_dive_direction() -> Vector3:
 		var fall_time := drop_h / maxf(dive_down_speed, 1.0)
 		active_forward_speed = clampf(flat_dist / maxf(fall_time, 0.08), min_target_forward_speed, max_target_forward_speed)
 	return best_dir
+
+# The cave's invisible edges share layer 4 with enemies. Keep the full
+# world mask and only exempt actual enemy bodies, in both directions.
+func _nearby_bodies(padding: float) -> Array[Dictionary]:
+	var shape_node := actor.get_node("CollisionShape3D") as CollisionShape3D
+	var capsule := shape_node.shape as CapsuleShape3D
+	clearance.height = capsule.height + padding * 2.0
+	clearance.radius = capsule.radius + padding
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = clearance
+	query.transform = shape_node.global_transform
+	query.collision_mask = actor.collision_mask
+	query.exclude = [actor.get_rid()]
+	return actor.get_world_3d().direct_space_state.intersect_shape(query)
+
+func _allow_descent(delta: float) -> void:
+	# Include the next motion and floor snap before move_and_slide can
+	# classify a head as ground. Never disable an enemy's world collisions.
+	for hit in _nearby_bodies(actor.velocity.length() * delta + actor.floor_snap_length + 0.1):
+		var body := hit.collider as PhysicsBody3D
+		if body == null or not body.is_in_group("enemies") or body in pass_through:
+			continue
+		actor.add_collision_exception_with(body)
+		body.add_collision_exception_with(actor)
+		pass_through.append(body)
+	set_physics_process(not pass_through.is_empty())
+
+func _physics_process(_delta: float) -> void:
+	# Also runs after cancellation or recovery. Restoring while overlapping
+	# can lift Naël again, especially when the launch is blocked by a wall.
+	if active:
+		return
+	var nearby := _nearby_bodies(0.08)
+	for i in range(pass_through.size() - 1, -1, -1):
+		var body := pass_through[i]
+		if is_instance_valid(body):
+			if nearby.any(func(hit): return hit.collider == body):
+				continue
+			actor.remove_collision_exception_with(body)
+			body.remove_collision_exception_with(actor)
+		pass_through.remove_at(i)
+	set_physics_process(not pass_through.is_empty())
+
+func _exit_tree() -> void:
+	for body in pass_through:
+		if is_instance_valid(body):
+			actor.remove_collision_exception_with(body)
+			body.remove_collision_exception_with(actor)
+	pass_through.clear()
 
 func cancel() -> void:
 	if not active:
@@ -236,21 +292,16 @@ func tick(delta: float) -> bool:
 		actor.velocity.x = direction.x * active_forward_speed
 		actor.velocity.z = direction.z * active_forward_speed
 		actor.velocity.y = -dive_down_speed
+		_allow_descent(delta)
 		actor.move_and_slide()
 
-		# Any enemy physically collided with by Nael's capsule (including stomping on their head!) is a direct hit.
-		for i in actor.get_slide_collision_count():
-			var col := actor.get_slide_collision(i).get_collider()
-			if col is Node and col.is_in_group("enemies") and col.has_method("take_damage"):
-				if not ("health" in col and col.health <= 0.0):
-					direct_hit_ids[col.get_instance_id()] = col
-
-		var direct_now := _find_direct_enemies()
-		for e in direct_now:
-			direct_hit_ids[e.get_instance_id()] = e
-
-		var landed := actor.is_on_floor()
-		if landed or not direct_hit_ids.is_empty():
+		# Remember actual contacts along the plunge. Only the terrain can
+		# start recovery, damage, launch, sound and the ground shockwave.
+		for hit in _nearby_bodies(0.02):
+			if hit.collider in pass_through:
+				direct_hit_ids[hit.collider_id] = hit.collider
+		if actor.is_on_floor():
+			actor.velocity = Vector3.ZERO
 			_trigger_impact()
 		elif elapsed >= MAX_DIVE_DURATION:
 			cancel()
@@ -263,12 +314,11 @@ func tick(delta: float) -> bool:
 		return true
 
 	if phase == "recovering":
-		actor.velocity.x = move_toward(actor.velocity.x, 0.0, 45.0 * delta)
-		actor.velocity.z = move_toward(actor.velocity.z, 0.0, 45.0 * delta)
 		if not actor.is_on_floor():
 			actor.velocity.y -= actor.gravity * 1.4 * delta
 		else:
 			actor.velocity.y = 0.0
+		_allow_descent(delta)
 		actor.move_and_slide()
 		if actor.is_on_floor():
 			actor.jumped_this_air = false

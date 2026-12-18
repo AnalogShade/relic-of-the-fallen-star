@@ -48,7 +48,14 @@ func _ready() -> void:
 	layer = 85
 	_build_ui()
 	Localization.language_changed.connect(_on_language_changed)
+	Bindings.prompts_changed.connect(_refresh_keys)
 	hide_dialogue()
+
+func _refresh_keys() -> void:
+	if not notice_prefix.is_empty():
+		_refresh_notice()
+	elif is_open:
+		next_btn.text = Localization.t("dlg.finish" if current_page_idx == current_pages.size() - 1 else "dlg.next")
 
 func _on_language_changed(_lang: String) -> void:
 	if prev_btn:
@@ -68,6 +75,10 @@ func _on_language_changed(_lang: String) -> void:
 				current_pages.clear()
 				for p in refreshed.pages:
 					current_pages.append(str(p))
+			if refreshed.has("options") and refreshed.options.size() == current_choices.size():
+				for i in current_choices.size():
+					current_choices[i] = refreshed.options[i]
+					choices_box.get_child(i).text = "%d · %s" % [i + 1, current_choices[i]]
 		_update_page()
 	else:
 		if speaker_label: speaker_label.text = Localization.t("dlg.default_speaker")
@@ -284,8 +295,8 @@ func _clear_choices() -> void:
 	panel.offset_top = -345
 	footer.show()
 
-func show_choices(speaker: String, title: String, pages: Array[String], options: Array[String], on_choice: Callable) -> void:
-	show_dialogue(speaker, title, pages)
+func show_choices(speaker: String, title: String, pages: Array[String], options: Array[String], on_choice: Callable, locale_provider: Callable = Callable()) -> void:
+	show_dialogue(speaker, title, pages, Callable(), locale_provider)
 	current_choices = options.duplicate()
 	choice_callback = on_choice
 	for i in options.size():
@@ -312,6 +323,7 @@ func _update_page() -> void:
 	prev_btn.visible = current_page_idx > 0
 	var choosing := not current_choices.is_empty() and current_page_idx == current_pages.size() - 1
 	choices_box.visible = choosing
+	if choosing: choices_box.get_child(0).grab_focus()
 	footer.visible = not choosing
 	next_btn.visible = not choosing
 	panel.offset_top = -405 if choosing else -345
@@ -379,7 +391,7 @@ func _on_shade_gui_input(event: InputEvent) -> void:
 		pass
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_open:
+	if get_tree().paused or not is_open:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and not current_choices.is_empty():
 		var index: int = event.keycode - KEY_1
@@ -388,9 +400,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			choose(index)
 			return
 		
-	if event.is_action_pressed("interact") or (event is InputEventKey and event.pressed and (event.keycode == KEY_SPACE or event.keycode == KEY_ENTER)):
+	if Bindings.pressed(event, "interact") or event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
 		_on_next_pressed()
-	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+	elif event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		hide_dialogue()

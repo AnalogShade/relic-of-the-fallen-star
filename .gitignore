@@ -6,11 +6,58 @@
 desktop.ini
 __pycache__/
 *.pyc
+.ruff_cache/
+
+# Anciennes révisions locales. Une nouvelle révision reste visible dans git status.
+/3D MODELS/MAIN CHARACTER/Meshy high res nael.blend
+/3D MODELS/MAIN CHARACTER/Meshy_AI_Violet_Riftwalker_20261213_texture.blend
+/3D MODELS/MAIN CHARACTER/Meshy_AI_Violet_Wraith_20261213_texture.blend
+/3D MODELS/MAIN CHARACTER/nael_low_poly_with_animations_018.blend
+/3D MODELS/Maelor/Maelor_004.blend
+/3D MODELS/caravan/Caravane_Complete.blend
+/3D MODELS/caravan/Caravane_Complete_v2.blend
+/3D MODELS/caravan/Meshy_AI_Midnight_Mane_Charger_20261213_texture.blend
+/3D MODELS/caravan/Meshy_AI_Moonlit_Caravan_20261212_texture.blend
+/3D MODELS/scorpion/Emberclaw_avant_rig.blend
+/3D MODELS/scorpion/Emberclaw_rig_sauvegarde.blend
+/3D MODELS/scorpion/Meshy_AI_Emberclaw_Scorpion_002.blend
+/3D MODELS/scorpion/Meshy_AI_Emberclaw_Scorpion_20261213_texture.blend
+/environments/VEGETATION FORET MALÉFIQUE/VEGETATION FORET MALÉFIQUE_001.blend
+/3D MODELS/Baie de nacre/Raie_00[12].blend
+/3D MODELS/Baie de nacre/Tourteau_00[1-3].blend
+/3D MODELS/Baie de nacre/Recif_00[1-6].blend
+/3D MODELS/Baie de nacre/Recif_Pourpre_00[1-4].blend
+/3D MODELS/Baie de nacre/Recif_Rosace_00[1-4].blend
+/3D MODELS/Les battements de la terre/*/Meshy_AI_*_20261216_texture.blend
+/3D MODELS/Les battements de la terre/02_*/Arbre_partiellement_corrompu_001.blend
+/3D MODELS/Les battements de la terre/03_*/Arbre_monumental_00[1-4].blend
+/3D MODELS/Les battements de la terre/03_*/Arbre_monumental_00[1-4]_*.png
+/3D MODELS/Les battements de la terre/03_*/Arbre_monumental_*avant*.png
 
 # Logs et captures temporaires
 *.log
 
+# Sorties de contrôle 3D. Garder les scènes, les images et les données de travail.
+/3D MODELS/**/*_comparaison.html
+/3D MODELS/ANIMALS/deer_topology_report.json
+/3D MODELS/ANIMALS/rabbit_validation.json
+/3D MODELS/MAIN CHARACTER/nael_animation_validation.json
+/3D MODELS/MAIN CHARACTER/swimming_loop_checks.json
+/3D MODELS/MAIN CHARACTER/swimming_validation.json
+/3D MODELS/Végétation/Verification_*.json
+/3D MODELS/chateau/sapin_alpha_test/validation*.json
+/3D MODELS/monstre lac/validation_*.json
+/3D MODELS/monstre lac/*_concat.txt
+/environments/foret arbre geant/ascent_path_validation.json
+/environments/foret_des_lueurs/stairs_inspection.json
+/environments/foret_des_lueurs/stairs_tree_removal_report.json
+/environments/foret_des_lueurs/world_expansion_validation.json
+
 # Dossiers de travail locaux, caches et artefacts temporaires (hors dépôt Git)
+/hooks/post-checkout
+/hooks/post-commit
+/hooks/post-merge
+/hooks/pre-push
 diagnostics/
 builds/Windows/
 builds/Linux/

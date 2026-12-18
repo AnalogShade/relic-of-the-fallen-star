@@ -5,6 +5,21 @@ const KICK_THUD := preload("res://assets/audio/sfx/combat/dive_kick_impact.wav")
 const KICK_IMPACT := 16.0 / 24.0 # Blender frame 17, action starts at frame 1.
 const GUARD_POSITION := Vector3(0, 0, 1.25)
 const SLEEP_POSITION := Vector3(2.0, 0, 1.65)
+const TacklePose = preload("res://scripts/ogre_tackle_pose.gd")
+const WINDUP := 0.38
+const DRIVE_SPEED := 9.0
+const RETURN_SPEED := 4.2
+const BRAKE_TIME := 0.48
+@export_range(2.0, 20.0, 0.5) var dart_sight_range := 9.0
+@export_range(30.0, 270.0, 5.0) var dart_sight_degrees := 160.0
+
+var tackle_pose: TacklePose
+var tackle_time := 0.0
+var return_path: Array[Vector3] = []
+var tackle_heading := Vector3.ZERO
+var tackle_yaw := 0.0
+var tackle_distance := 0.0
+var tackle_probe := CapsuleShape3D.new()
 
 var state := "guard"
 var health := 1000.0
@@ -40,8 +55,12 @@ func _ready() -> void:
 	visual.scale = Vector3.ONE * 1.95
 	add_child(visual)
 	animator = visual.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	for clip in ["Idle_Respiration", "Walk_Relaxed", "Guardian_Sleep"]:
+	for clip in ["Idle_Respiration", "Walk_Relaxed", "Guardian_Sleep", "Running"]:
 		animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	tackle_pose = TacklePose.new()
+	visual.find_children("*", "Skeleton3D", true, false)[0].add_child(tackle_pose)
+	tackle_probe.height = 2.85
+	tackle_probe.radius = 0.88
 	animator.animation_finished.connect(_animation_finished)
 	animator.play("Idle_Respiration")
 	roar_player = _kick_audio(KICK_ROAR, 2.8, -4.0)
@@ -163,6 +182,9 @@ func start_kick() -> void:
 
 func _physics_process(delta: float) -> void:
 	cooldown = maxf(0, cooldown - delta)
+	if state in ["brace", "tackle", "brake", "return", "settle"]:
+		_tick_tackle(delta)
+		return
 	if state != "kick" or kick_applied: return
 	if animator.current_animation_position < KICK_IMPACT: return
 	kick_applied = true
@@ -171,6 +193,121 @@ func _physics_process(delta: float) -> void:
 		impact_player.play()
 		player.receive_guardian_kick(global_position)
 		Access.remember(self, Access.REPELLED)
+
+func _can_see(player: CharacterBody3D) -> bool:
+	var from := global_position + Vector3.UP * 3.0
+	var to := player.global_position + Vector3.UP * 0.9
+	var ray := PhysicsRayQueryParameters3D.create(from, to, 1 | 4, [get_rid(), player.get_rid()])
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+func notice_dart_release(player: CharacterBody3D) -> void:
+	if state not in ["guard", "kick"]:
+		return
+	var offset := player.global_position - global_position
+	if offset.length() > dart_sight_range:
+		return
+	offset.y = 0.0
+	var heading := offset.normalized()
+	if visual.global_basis.z.normalized().dot(heading) < cos(deg_to_rad(dart_sight_degrees * 0.5)) or not _can_see(player):
+		return
+	# Commit to the line of the shot. A sidestep can evade the entire rush.
+	state = "brace"
+	kick_applied = true
+	tackle_time = 0.0
+	return_path.clear()
+	tackle_heading = heading
+	tackle_distance = offset.length() + 0.65
+	var local := global_basis.inverse() * heading
+	tackle_yaw = atan2(local.x, local.z)
+	animator.play("Idle_Respiration", 0.12)
+	roar_player.play()
+
+func _tick_tackle(delta: float) -> void:
+	tackle_time += delta
+	match state:
+		"brace":
+			visual.rotation.y = lerp_angle(visual.rotation.y, tackle_yaw, minf(1.0, delta * 16.0))
+			tackle_pose.drive = smoothstep(0.0, WINDUP, tackle_time)
+			tackle_pose.crouch = smoothstep(0.0, WINDUP * 0.76, tackle_time)
+			if tackle_time >= WINDUP:
+				state = "tackle"
+				tackle_time = 0.0
+				animator.play("Running", 0.09, DRIVE_SPEED / 8.0)
+		"tackle":
+			_drive_shoulder(delta)
+		"brake":
+			tackle_pose.thrust = 1.0 - smoothstep(0.05, 0.25, tackle_time)
+			tackle_pose.crouch = move_toward(tackle_pose.crouch, 0.0, delta * 6.0)
+			tackle_pose.drive = 1.0 - smoothstep(0.08, BRAKE_TIME, tackle_time)
+			if tackle_time >= BRAKE_TIME:
+				tackle_time = 0.0
+				if return_path.is_empty():
+					state = "settle"
+				else:
+					state = "return"
+					animator.play("Running", 0.16, RETURN_SPEED / 8.0)
+		"return":
+			visual.rotation.y = lerp_angle(tackle_yaw, tackle_yaw + PI, smoothstep(0.0, 0.26, tackle_time))
+			if tackle_time < 0.22:
+				return
+			# Reverse the exact successful steps. No second terrain probe can
+			# strand him on a lip or a seam on the way back.
+			var budget := RETURN_SPEED * delta
+			while budget > 0.0 and not return_path.is_empty():
+				var point := return_path.back() as Vector3
+				var distance := global_position.distance_to(point)
+				global_position = global_position.move_toward(point, budget)
+				if distance <= budget:
+					return_path.pop_back()
+				budget -= distance
+			if return_path.is_empty():
+				state = "settle"
+				tackle_time = 0.0
+				animator.play("Idle_Respiration", 0.2)
+		"settle":
+			visual.rotation.y = rotate_toward(visual.rotation.y, 0.0, delta * 10.0)
+			if tackle_time >= 0.32:
+				state = "guard"
+				visual.rotation.y = 0.0
+				cooldown = 0.6
+
+func _ground_step(motion: Vector3) -> Vector3:
+	var point := global_position + motion
+	var ray := PhysicsRayQueryParameters3D.create(point + Vector3.UP * 0.55, point - Vector3.UP * 0.65, 1, [get_rid()])
+	var ground := get_world_3d().direct_space_state.intersect_ray(ray)
+	if ground.is_empty() or ground.normal.y < 0.65:
+		return global_position
+	return ground.position
+
+func _drive_shoulder(delta: float) -> void:
+	var player := _player()
+	tackle_pose.crouch = 1.0 - smoothstep(0.0, 0.12, tackle_time)
+	tackle_pose.thrust = 1.0 - smoothstep(1.95, 3.3, tackle_distance)
+	var stride := minf(tackle_distance, DRIVE_SPEED * delta * smoothstep(0.0, 0.13, tackle_time))
+	var next := _ground_step(tackle_heading * stride)
+	var sweep := PhysicsShapeQueryParameters3D.new()
+	sweep.shape = tackle_probe
+	sweep.transform.origin = global_position + Vector3.UP * 1.9
+	sweep.motion = next - global_position
+	sweep.collision_mask = 1 | 4
+	sweep.exclude = [get_rid()]
+	var blocked := next == global_position or get_world_3d().direct_space_state.cast_motion(sweep)[0] < 1.0
+	if not blocked:
+		return_path.append(global_position)
+		global_position = next
+		tackle_distance -= stride
+	var contact := false
+	if player:
+		var offset := player.global_position - global_position
+		contact = Vector2(offset.x, offset.z).length() <= 1.34 and offset.y > -0.6 and offset.y < 2.5 and _can_see(player)
+		if contact and not player.dodge.avoids_damage():
+			impact_player.play()
+			player.receive_guardian_tackle(global_position)
+			Access.remember(self, Access.REPELLED)
+	if blocked or contact or tackle_distance <= 0.0:
+		state = "brake"
+		tackle_time = 0.0
+		animator.play("Idle_Respiration", 0.24)
 
 func _animation_finished(clip: StringName) -> void:
 	if clip == "Guardian_Kick" and state == "kick":

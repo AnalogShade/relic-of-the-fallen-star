@@ -4,6 +4,9 @@ func _ready() -> void:
 	add_to_group("interactable")
 
 func can_interact() -> bool:
+	for guard in get_tree().get_nodes_in_group("camp_lookouts"):
+		if guard.state == "camp" and guard.combat.entrance.seat.distance_to(global_position) < 1.0:
+			return false
 	var player := get_tree().get_first_node_in_group("player") as CharacterBody3D
 	if not player: return false
 	if player.rest_state != "":

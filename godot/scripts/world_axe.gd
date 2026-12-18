@@ -66,7 +66,9 @@ func _physics_process(delta: float) -> void:
 			velocity = Vector3.ZERO
 			var enemy: Node = hit.collider
 			while enemy and not enemy.has_method("take_damage"): enemy = enemy.get_parent()
-			if enemy and enemy.is_in_group("enemies"):
+			if enemy and enemy.is_in_group("corrupted_roots"):
+				enemy.take_damage(40.0, global_position)
+			elif enemy and enemy.is_in_group("enemies"):
 				enemy.take_damage(40.0 * Progression.physical_multiplier(), shooter.global_position if is_instance_valid(shooter) else global_position)
 				if not enemy.is_queued_for_deletion() and enemy.health > 0:
 					attached_enemy = enemy

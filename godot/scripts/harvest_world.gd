@@ -55,8 +55,9 @@ func _register_ferns() -> void:
 		existing[plant.pickup_id] = true
 	for entry in data.pickups:
 		if existing.has(entry.id): continue
+		var point: Array = entry.position
+		if preload("res://scripts/pont_ruisseau.gd").covers_plant(point[0], point[2]): continue
 		var pickup := preload("res://scripts/dream_fern_harvest.gd").new()
 		pickup.pickup_id = entry.id
 		add_child(pickup)
-		var point: Array = entry.position
 		pickup.global_position = Vector3(point[0], point[1], point[2])

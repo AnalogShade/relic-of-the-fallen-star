@@ -13,9 +13,8 @@ func run() -> void:
 	nova.set_physics_process(false)
 	nova.elapsed = 0.62
 	nova._update_visuals()
-	assert(is_equal_approx(nova.get_node("EnergyVeil0").position.y, 2.2))
-	assert(is_equal_approx(nova.get_node("EnergyVeil1").position.y, 4.4))
-	assert(nova.veil_materials[0].get_shader_parameter("radius") > nova.veil_materials[1].get_shader_parameter("radius"))
+	assert(nova.get_node("AstralCrest").mesh.subdivide_width >= 255)
+	assert(is_equal_approx(nova.crest.get_shader_parameter("radius"), nova.RADIUS*0.62/nova.EXPANSION))
 	for hidden in [false, true]:
 		stage.hud.visible = not hidden
 		for i in range(4): await process_frame
@@ -38,7 +37,7 @@ func run() -> void:
 	event.physical_keycode = KEY_Q
 	stage._input(event)
 	assert(is_instance_valid(stage.active_nova))
-	print("NOVA_SHOWCASE_PASS: elevated tiers, independent expansion, captures, orbit, autoplay, manual cast")
+	print("NOVA_SHOWCASE_PASS: astral crest, radius, captures, orbit, autoplay, manual cast")
 	stage.queue_free()
 	await process_frame
 	quit()

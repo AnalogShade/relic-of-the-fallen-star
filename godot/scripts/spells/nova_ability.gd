@@ -1,29 +1,21 @@
 extends Node
-const Art = preload("res://scripts/astral_ui.gd")
+const AbilityHUD = preload("res://scripts/ability_hud.gd")
 const COOLDOWN := 7.0
 var cooldown := 0.0
-var hint: Label
+var hud: AbilityHUD
 var actor: CharacterBody3D
 
 func _ready() -> void:
 	actor = get_parent() as CharacterBody3D
-	hint = Label.new()
-	hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	hint.offset_left = 22
-	hint.offset_right = 340
-	hint.offset_top = -208
-	hint.offset_bottom = -182
-	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	Art.hud_text(hint, 14, Color("9aefe0"), 4)
-	var hud := CanvasLayer.new()
-	hud.layer = 14
+	hud = AbilityHUD.new()
 	add_child(hud)
-	hud.add_child(hint)
+	hud.setup("Supernova", preload("res://assets/ui/astral/supernova.png"), AbilityHUD.NOVA_X, _refresh_hud)
+
+func _refresh_hud() -> void:
+	hud.set_state(Inventory.equipment.has("primordial_wave"), int(cooldown <= 0.0), 1, cooldown, COOLDOWN)
 
 func _physics_process(delta: float) -> void:
 	if not actor._is_ui_blocking(): cooldown = maxf(0, cooldown - delta)
-	hint.visible = get_node("/root/Inventory").equipment.has("primordial_wave")
-	hint.text = Localization.tf("hud.nova_cd", [cooldown]) if cooldown > 0 else Localization.t("hud.nova_ready")
 
 func try_cast() -> bool:
 	if actor.trip_remaining > 0.0: return false
@@ -35,5 +27,6 @@ func try_cast() -> bool:
 	nova.damage *= get_node("/root/Progression").magic_multiplier()
 	actor.get_parent().add_child(nova)
 	nova.global_position = actor.global_position
+	nova.bind_caster(actor.get_node("Nael/Armature/Skeleton3D"), actor)
 	cooldown = COOLDOWN
 	return true

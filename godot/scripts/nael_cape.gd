@@ -15,6 +15,7 @@ var phase := 0.0
 var clearance := -0.04
 var sway := 0.0
 var spread := 0.0
+var nova_lift := 0.0
 var last_forward := Vector3.ZERO
 
 func _ready() -> void:
@@ -47,6 +48,10 @@ func _process(delta: float) -> void:
 	var falling := clampf(-body.velocity.y / 10.0, 0.0, 1.0)
 	var wind := 1.0 if flying else maxf(drive, falling)
 	var lift := 0.04 + 0.52 * drive + 0.64 * falling
+	if nova_lift > 0.0:
+		wind = maxf(wind,nova_lift)
+		lift += 0.94*nova_lift
+		nova_lift = move_toward(nova_lift,0.0,dt*2.35)
 	if flying:
 		# The animated torso already rotates 90 degrees into the wind.
 		lift = 0.08

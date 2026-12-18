@@ -21,6 +21,60 @@ const LEGACY_OBJECTIVE_IDS := {
 
 # Quêtes enregistrées dans le jeu
 var quests: Dictionary = {
+	"marsh_rescue": {
+		"id": "marsh_rescue", "state": QuestState.NOT_STARTED,
+		"objectives": [{"id":"tool","completed":false},{"id":"free","completed":false}]
+	},
+	"marsh_lights": {
+		"id": "marsh_lights", "state": QuestState.NOT_STARTED,
+		"objectives": [{"id":"south","completed":false},{"id":"north","completed":false},{"id":"west","completed":false}]
+	},
+	"earthbeats": {
+		"id": "earthbeats", "state": QuestState.NOT_STARTED,
+		"objectives": [
+			{"id": "split", "completed": false},
+			{"id": "shoot", "completed": false},
+			{"id": "bank", "completed": false},
+			{"id": "answer", "completed": false}
+		]
+	},
+	"nacre_tide": {
+		"id": "nacre_tide", "state": QuestState.NOT_STARTED,
+		"objectives": [
+			{"id": "crab", "completed": false},
+			{"id": "ray", "completed": false},
+			{"id": "align", "completed": false}
+		]
+	},
+	"watch_signal": {
+		"id": "watch_signal", "state": QuestState.NOT_STARTED,
+		"objectives": [
+			{"id": "summit", "completed": false},
+			{"id": "maelor", "completed": false}
+		]
+	},
+	"stream_bloom": {
+		"id": "stream_bloom", "state": QuestState.NOT_STARTED,
+		"objectives": [
+			{"id": "upper", "completed": false},
+			{"id": "lower", "completed": false},
+			{"id": "report", "completed": false}
+		]
+	},
+	"home_seed": {
+		"id": "home_seed", "state": QuestState.NOT_STARTED,
+		"objectives": [
+			{"id": "seed", "completed": false},
+			{"id": "plant", "completed": false}
+		]
+	},
+	"lost_turtle": {
+		"id": "lost_turtle", "state": QuestState.NOT_STARTED,
+		"objectives": [
+			{"id": "find", "completed": false},
+			{"id": "return", "completed": false}
+		]
+	},
 	"forest_guardian": {
 		"id": "forest_guardian", "state": QuestState.NOT_STARTED,
 		"objectives": [
@@ -99,6 +153,7 @@ var journal_objectives_box: VBoxContainer
 var quest_picker: OptionButton
 var app_title_lbl: Label
 var app_sub_lbl: Label
+var journal_scroll: ScrollContainer
 var journal_close_btn: Button
 var obj_title_lbl: Label
 
@@ -114,6 +169,7 @@ func _ready() -> void:
 	_sync_quest_texts()
 	_build_ui()
 	Localization.language_changed.connect(_on_language_changed)
+	Bindings.prompts_changed.connect(_refresh_bindings)
 	_update_hud_button()
 
 func _sync_quest_texts() -> void:
@@ -135,6 +191,10 @@ func _sync_quest_texts() -> void:
 				obj.text = Localization.t(prefix + ".obj.talk_maelor_skipped")
 			else:
 				obj.text = Localization.t(prefix + ".obj." + obj_id)
+
+func _refresh_bindings() -> void:
+	journal_close_btn.text = Localization.t("quest.close")
+	_update_hud_button()
 
 func _on_language_changed(_lang: String) -> void:
 	_sync_quest_texts()
@@ -287,7 +347,7 @@ func _build_ui() -> void:
 	
 	journal_close_btn = Button.new()
 	journal_close_btn.text = Localization.t("quest.close")
-	journal_close_btn.focus_mode = Control.FOCUS_NONE
+	journal_close_btn.focus_mode = Control.FOCUS_ALL
 	Art.button(journal_close_btn, 14, 36, 196)
 	journal_close_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	journal_close_btn.pressed.connect(func(): set_journal_open(false))
@@ -295,7 +355,7 @@ func _build_ui() -> void:
 	
 	main_vbox.add_child(HSeparator.new())
 	quest_picker = OptionButton.new()
-	quest_picker.focus_mode = Control.FOCUS_NONE
+	quest_picker.focus_mode = Control.FOCUS_ALL
 	Art.button(quest_picker, 15, 40)
 	quest_picker.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	quest_picker.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -309,6 +369,7 @@ func _build_ui() -> void:
 	
 	# Conteneur défilable pour le contenu de la quête
 	var scroll := ScrollContainer.new()
+	journal_scroll = scroll
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	main_vbox.add_child(scroll)
@@ -379,6 +440,8 @@ func _build_ui() -> void:
 	journal_panel.visible = false
 
 func _process(delta: float) -> void:
+	if is_journal_open and not get_tree().paused:
+		journal_scroll.scroll_vertical += roundi(Input.get_axis("look_up", "look_down") * 500.0 * delta)
 	if has_quest_alert and is_instance_valid(hud_btn):
 		alert_time += delta * 4.5
 		var pulse := (sin(alert_time) * 0.5) + 0.5
@@ -501,7 +564,10 @@ func complete_objective(quest_id: String, objective_identifier) -> void:
 	objs[idx].completed = true
 	var inv = get_node_or_null("/root/Inventory")
 	if inv:
-		inv.ui.notify(Localization.tf("quest.notify_objective", [objs[idx].text]))
+		var summary: String = objs[idx].text
+		if quest_id == "earthbeats":
+			summary = Localization.t("earth.prompt." + objs[idx].id)
+		inv.ui.notify(Localization.tf("quest.notify_objective", [summary]))
 		inv.collected["quest/" + quest_id + "_obj_" + str(idx)] = true
 		
 	_update_hud_button()
@@ -585,6 +651,9 @@ func refresh_journal_ui() -> void:
 	if q.id == "echo_depths":
 		var note := preload("res://scripts/cave_access.gd").journal_note(self)
 		if not note.is_empty(): journal_desc_lbl.text += "\n\n" + note
+	if q.id == "earthbeats" and q.state == QuestState.COMPLETED:
+		var told: bool = Inventory.collected.get("story/earthbeats/maelor", false)
+		journal_desc_lbl.text += "\n\n" + Localization.t("earth.journal.told" if told else "earth.journal.done")
 	
 	if q.state == QuestState.COMPLETED:
 		journal_status_badge.text = Localization.t("quest.badge_completed")
@@ -606,6 +675,9 @@ func refresh_journal_ui() -> void:
 		icon.add_theme_font_size_override("font_size", 15)
 		var text := Label.new()
 		text.text = obj.text
+		if q.id == "earthbeats" and obj.id == "answer" and is_objective_completed(q.id, "split") \
+				and is_objective_completed(q.id, "shoot") and is_objective_completed(q.id, "bank"):
+			text.text = Localization.t("earth.journal.ready")
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		text.add_theme_font_size_override("font_size", 14)
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -660,23 +732,19 @@ func set_journal_open(value: bool) -> void:
 			
 	journal_shade.visible = is_journal_open
 	journal_panel.visible = is_journal_open
+	if is_journal_open:
+		(quest_picker if quest_picker.visible else journal_close_btn).grab_focus()
 	journal_toggled.emit(is_journal_open)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("release_mouse"):
+	if get_tree().paused: return
+	if Bindings.pressed(event, "release_mouse") or (is_journal_open and event.is_action_pressed("ui_cancel")):
 		if is_journal_open:
 			set_journal_open(false)
 			get_viewport().set_input_as_handled()
 		return
 		
-	# Action journal (touche J configurée) ou touche J directe
-	var is_j_pressed := false
-	if event.is_action_pressed("journal"):
-		is_j_pressed = true
-	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_J:
-		is_j_pressed = true
-		
-	if is_j_pressed:
+	if Bindings.pressed(event, "journal"):
 		var cabin = get_node_or_null("/root/CabinTravel")
 		if cabin and cabin.busy: return
 		set_journal_open(not is_journal_open)
@@ -719,6 +787,10 @@ func load_from_dict(data: Dictionary) -> void:
 		quests[q_id]["skipped_intro"] = was_skipped
 		var objs_save = q_data.get("objectives", {})
 		var q_objs: Array = quests[q_id].objectives
+		# Des sauvegardes plus anciennes ne contiennent pas le détail des couvées.
+		if q_id == "forest_guardian" and is_quest_completed(q_id):
+			for objective in q_objs: objective.completed = true
+			continue
 		if typeof(objs_save) == TYPE_DICTIONARY:
 			for objective in q_objs:
 				objective.completed = bool(objs_save.get(str(objective.id), false))

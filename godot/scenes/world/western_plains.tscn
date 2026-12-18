@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://ctt0apvufsnw3"]
 
 [ext_resource type="Script" uid="uid://d2sweah63qv52" path="res://scripts/castle_chimney_smoke.gd" id="21_3mnxq"]
+[ext_resource type="Script" path="res://scripts/market_bread_supply.gd" id="bread_supply"]
 [ext_resource type="PackedScene" uid="uid://b1ytr60vcoxky" path="res://assets/environment/world/chateau_des_plaines.glb" id="castle"]
 [ext_resource type="PackedScene" path="res://scenes/merchant.tscn" id="merchant"]
 [ext_resource type="PackedScene" uid="uid://bskxuxp4s8s57" path="res://assets/environment/world/tile_30_rivage_occidental_1.glb" id="tile_0"]
@@ -67,6 +68,10 @@
 
 [node name="Merrick" parent="." unique_id=2027606250 instance=ExtResource("merchant")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -203.7836, 12.08, -34.5358)
+
+[node name="MarketBreadSupply" type="Node3D" parent="."]
+position = Vector3(-207.55, 12.85, -36.05)
+script = ExtResource("bread_supply")
 
 [node name="ChimneySmoke" type="Node3D" parent="." unique_id=229755891]
 script = ExtResource("21_3mnxq")

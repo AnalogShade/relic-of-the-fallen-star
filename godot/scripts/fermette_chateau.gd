@@ -43,7 +43,7 @@ func _build_when_ready() -> void:
 	_built = true
 	_assemble_farm()
 
-func _ground_height(x: float, z: float, fallback := 11.2) -> Vector4:
+func _ground_height(x: float, z: float, fallback := 11.2, terrain_only := false) -> Vector4:
 	var space := get_world_3d().direct_space_state
 	if space == null:
 		return Vector4(fallback, 0.0, 1.0, 0.0)
@@ -52,8 +52,15 @@ func _ground_height(x: float, z: float, fallback := 11.2) -> Vector4:
 		Vector3(x, -10.0, z),
 		1
 	)
+	var excluded: Array[RID] = []
 	var hit := space.intersect_ray(query)
-	if not hit.is_empty():
+	while not hit.is_empty():
+		# Tree and rock colliders can still be registered while the plot is cleared.
+		if terrain_only and not str(hit.collider.get_parent().name).begins_with("Terrain"):
+			excluded.append(hit.rid)
+			query.exclude = excluded
+			hit = space.intersect_ray(query)
+			continue
 		var p: Vector3 = hit.position
 		var n: Vector3 = hit.normal
 		return Vector4(p.y, n.x, n.y, n.z)
@@ -232,7 +239,7 @@ func _build_wheat_multimesh(wheat_mat: ShaderMaterial) -> void:
 			if Vector2(px - (-147.2), pz - 16.0).length() < 0.85:
 				z += step_z
 				continue
-			var g := _ground_height(px, pz, 11.05)
+			var g := _ground_height(px, pz, 11.05, true)
 			var up := Vector3(g.y, g.z, g.w).normalized()
 			var rot_y := rng.randf_range(0.0, TAU)
 			var s_xz := rng.randf_range(0.88, 1.18)
@@ -276,7 +283,7 @@ func _build_harvestable_sheaves(wheat_mat: ShaderMaterial) -> void:
 	]
 	for idx in range(sheaf_positions.size()):
 		var pt: Vector2 = sheaf_positions[idx]
-		var g := _ground_height(pt.x, pt.y, 11.05)
+		var g := _ground_height(pt.x, pt.y, 11.05, true)
 		var node := Node3D.new()
 		node.name = "WheatSheaf_%02d" % (idx + 1)
 		node.set_script(HARVEST_SCRIPT)

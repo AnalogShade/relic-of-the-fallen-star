@@ -1,5 +1,28 @@
 extends Node
 ## Shared damage feedback. Recoil uses the body's collision-aware movement.
+const FLASH := preload("res://shaders/hit_flash.gdshader")
+const SPARK := preload("res://shaders/hit_impact.gdshader")
+
+## Draw both transparent passes once with the first scene frame. GLES3
+## otherwise compiles the programs on the first visible melee hit.
+static func prepare(camera: Camera3D) -> void:
+	if DisplayServer.get_name() == "headless": return
+	var sample := MeshInstance3D.new()
+	var patch := QuadMesh.new()
+	patch.size = Vector2(0.01, 0.01)
+	sample.mesh = patch
+	sample.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var glow := ShaderMaterial.new()
+	glow.shader = FLASH
+	glow.set_shader_parameter("strength", 0.0)
+	sample.material_overlay = glow
+	var spark := ShaderMaterial.new()
+	spark.shader = SPARK
+	spark.set_shader_parameter("fade", 0.0)
+	sample.material_override = spark
+	sample.position.z = -0.4
+	camera.add_child(sample)
+	RenderingServer.frame_post_draw.connect(sample.queue_free, CONNECT_ONE_SHOT)
 
 static func clear_recoil(actor: CharacterBody3D) -> void:
 	actor.remove_meta("hit_recoil")
@@ -48,15 +71,15 @@ var elapsed := 1.0
 
 func flash() -> void:
 	if flash_material == null:
-		var shader := Shader.new()
-		shader.code = "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; uniform float strength = 0.7; void fragment(){ ALBEDO=vec3(1.0,0.015,0.025); EMISSION=vec3(0.5,0.0,0.0); ALPHA=strength; }"
 		flash_material = ShaderMaterial.new()
-		flash_material.shader = shader
+		flash_material.shader = FLASH
 	if overlays.is_empty():
 		for mesh in get_parent().find_children("*", "MeshInstance3D", true, false):
+			if mesh.get_meta("ignore_hit_flash", false): continue
 			overlays[mesh] = mesh.material_overlay
 			mesh.material_overlay = flash_material
 	elapsed = 0.0
+	set_process(true)
 	flash_material.set_shader_parameter("strength", 0.8)
 
 func _process(delta: float) -> void:
@@ -67,6 +90,7 @@ func _process(delta: float) -> void:
 		for mesh in overlays:
 			if is_instance_valid(mesh): mesh.material_overlay = overlays[mesh]
 		overlays.clear()
+		set_process(false)
 
 static func impact(actor: Node3D, direction: Vector3) -> void:
 	var spark := MeshInstance3D.new()
@@ -75,10 +99,8 @@ static func impact(actor: Node3D, direction: Vector3) -> void:
 	quad.size = Vector2(0.85, 0.85)
 	spark.mesh = quad
 	spark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var shader := Shader.new()
-	shader.code = "shader_type spatial; render_mode unshaded, cull_disabled, depth_draw_never; uniform float fade = 1.0; void vertex(){ MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]); } void fragment(){ vec2 p=(UV-0.5)*2.0; float a=atan(p.y,p.x); float r=length(p); float edge=0.24+0.65*pow(abs(cos(a*4.0)),12.0); float mask=1.0-smoothstep(edge-0.06,edge,r); ALBEDO=mix(vec3(1.0,0.55,0.06),vec3(1.0,0.97,0.8),1.0-smoothstep(0.0,0.4,r)); EMISSION=ALBEDO*1.8; ALPHA=mask*fade; }"
 	var material := ShaderMaterial.new()
-	material.shader = shader
+	material.shader = SPARK
 	spark.material_override = material
 	actor.get_tree().current_scene.add_child(spark)
 	spark.global_position = actor.global_position + Vector3.UP * 0.9 - direction * 0.35

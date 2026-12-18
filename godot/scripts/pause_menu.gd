@@ -1,5 +1,6 @@
 extends CanvasLayer
 const Art = preload("res://scripts/astral_ui.gd")
+const ControlsPanel = preload("res://scripts/controls_panel.gd")
 ## Menu pause persistant avec Continuer, Sauvegarder (avec nom de partie personnalisé),
 ## Charger une partie et Quitter.
 
@@ -13,7 +14,7 @@ var main_view: VBoxContainer
 var save_view: VBoxContainer
 var load_view: VBoxContainer
 var options_view: VBoxContainer
-var controls_view: VBoxContainer
+var controls_view: ControlsPanel
 
 var continue_button: Button
 var save_button: Button
@@ -49,10 +50,6 @@ var music_title_lbl: Label
 var music_lbl: Label
 var sfx_title_lbl: Label
 var sfx_lbl: Label
-
-var controls_title_lbl: Label
-var controls_subtitle_lbl: Label
-var controls_content: VBoxContainer
 
 var music_check: CheckBox
 var music_slider: HSlider
@@ -93,7 +90,8 @@ func _ready() -> void:
 	_build_save_view(inventory_ui, gold)
 	_build_load_view(inventory_ui, gold)
 	_build_options_view(inventory_ui, gold)
-	_build_controls_view(inventory_ui, gold)
+	_build_controls_view()
+	Bindings.prompts_changed.connect(_refresh_pause_hint)
 	
 	var loc = get_node_or_null("/root/Localization")
 	if loc:
@@ -179,6 +177,7 @@ func _build_save_view(inventory_ui: CanvasLayer, gold: Color) -> void:
 	
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(0, 140)
+	scroll.follow_focus = true
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	save_view.add_child(scroll)
 	
@@ -222,6 +221,7 @@ func _build_load_view(inventory_ui: CanvasLayer, gold: Color) -> void:
 	
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(0, 220)
+	scroll.follow_focus = true
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	load_view.add_child(scroll)
 	
@@ -414,117 +414,17 @@ func _make_styled_slider() -> HSlider:
 	slider.add_theme_stylebox_override("grabber_area_highlight", grabber_area_hl)
 	return slider
 
-func _build_controls_view(inventory_ui: CanvasLayer, gold: Color) -> void:
-	controls_view = VBoxContainer.new()
-	controls_view.add_theme_constant_override("separation", 12)
+func _build_controls_view() -> void:
+	controls_view = ControlsPanel.new()
 	panel.add_child(controls_view)
-	
-	controls_title_lbl = inventory_ui.label(Localization.t("ctrl.title"), 24, gold)
-	controls_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	controls_view.add_child(controls_title_lbl)
-	
-	controls_subtitle_lbl = inventory_ui.label(Localization.t("ctrl.subtitle"), 13, Color("8da79c"))
-	controls_subtitle_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	controls_view.add_child(controls_subtitle_lbl)
-	
-	controls_view.add_child(HSeparator.new())
-	
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size.y = 350
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	controls_view.add_child(scroll)
-	
-	controls_content = VBoxContainer.new()
-	controls_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	controls_content.add_theme_constant_override("separation", 12)
-	scroll.add_child(controls_content)
-	
-	_populate_controls_content(inventory_ui, gold)
-	
-	controls_view.add_child(HSeparator.new())
-	
-	controls_back_btn = make_button(Localization.t("ctrl.back"), inventory_ui, 18, 46)
-	controls_back_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	controls_view.add_child(controls_back_btn)
-	controls_back_btn.pressed.connect(show_options_view)
-
-func _populate_controls_content(inventory_ui: CanvasLayer, gold: Color) -> void:
-	if not is_instance_valid(controls_content): return
-	for child in controls_content.get_children():
-		controls_content.remove_child(child)
-		child.queue_free()
-	
-	_add_controls_category(controls_content, inventory_ui, gold, Localization.t("ctrl.cat.movement"), [
-		[Localization.t("ctrl.walk"), Localization.t("ctrl.walk.key")],
-		[Localization.t("ctrl.sprint"), Localization.t("ctrl.sprint.key")],
-		[Localization.t("ctrl.jump"), Localization.t("ctrl.jump.key")],
-		[Localization.t("ctrl.dodge"), Localization.t("ctrl.dodge.key")],
-		[Localization.t("ctrl.charge"), Localization.t("ctrl.charge.key")],
-		[Localization.t("ctrl.camera"), Localization.t("ctrl.camera.key")],
-		[Localization.t("ctrl.zoom"), Localization.t("ctrl.zoom.key")],
-	])
-	
-	_add_controls_category(controls_content, inventory_ui, gold, Localization.t("ctrl.cat.combat"), [
-		[Localization.t("ctrl.claw"), Localization.t("ctrl.claw.key")],
-		[Localization.t("ctrl.axe"), Localization.t("ctrl.axe.key")],
-		[Localization.t("ctrl.fireball"), Localization.t("ctrl.fireball.key")],
-		[Localization.t("ctrl.nova"), Localization.t("ctrl.nova.key")],
-		[Localization.t("ctrl.interact"), Localization.t("ctrl.interact.key")],
-	])
-	
-	_add_controls_category(controls_content, inventory_ui, gold, Localization.t("ctrl.cat.menus"), [
-		[Localization.t("ctrl.inventory"), Localization.t("ctrl.inventory.key")],
-		[Localization.t("ctrl.journal"), Localization.t("ctrl.journal.key")],
-		[Localization.t("ctrl.pause"), Localization.t("ctrl.pause.key")],
-		[Localization.t("ctrl.respawn"), Localization.t("ctrl.respawn.key")],
-	])
-
-func _add_controls_category(parent: VBoxContainer, inventory_ui: CanvasLayer, gold: Color, cat_title: String, bindings: Array) -> void:
-	var cat_box := VBoxContainer.new()
-	cat_box.add_theme_constant_override("separation", 6)
-	parent.add_child(cat_box)
-	
-	var cat_lbl: Label = inventory_ui.label(cat_title, 14, gold)
-	cat_box.add_child(cat_lbl)
-	
-	var grid := VBoxContainer.new()
-	grid.add_theme_constant_override("separation", 4)
-	cat_box.add_child(grid)
-	
-	for item in bindings:
-		var action_name: String = item[0]
-		var key_text: String = item[1]
-		
-		var row_panel := PanelContainer.new()
-		row_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var row_style: StyleBoxFlat = inventory_ui.style(Color("16201e", 0.65), Color("2e3b36", 0.45), 1)
-		row_style.content_margin_left = 12
-		row_style.content_margin_right = 12
-		row_style.content_margin_top = 6
-		row_style.content_margin_bottom = 6
-		row_panel.add_theme_stylebox_override("panel", row_style)
-		
-		var inner_row := HBoxContainer.new()
-		row_panel.add_child(inner_row)
-		
-		var action_lbl: Label = inventory_ui.label(action_name, 14, Color("dcd5c0"))
-		action_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		inner_row.add_child(action_lbl)
-		
-		var key_badge := PanelContainer.new()
-		var badge_style: StyleBoxFlat = inventory_ui.style(Color("222f2b"), Color("496054"), 1)
-		badge_style.content_margin_left = 10
-		badge_style.content_margin_right = 10
-		badge_style.content_margin_top = 3
-		badge_style.content_margin_bottom = 3
-		key_badge.add_theme_stylebox_override("panel", badge_style)
-		
-		var key_lbl: Label = inventory_ui.label(key_text, 13, gold)
-		key_badge.add_child(key_lbl)
-		inner_row.add_child(key_badge)
-		
-		grid.add_child(row_panel)
+	controls_view.build()
+	controls_back_btn = controls_view.back
+	controls_back_btn.pressed.connect(func():
+		if controls_view.busy():
+			controls_view.cancel()
+		else:
+			show_options_view()
+			controls_button.grab_focus())
 
 func show_options_view() -> void:
 	main_view.hide()
@@ -545,8 +445,7 @@ func show_controls_view() -> void:
 		options_view.hide()
 	if controls_view:
 		controls_view.show()
-	if controls_back_btn:
-		controls_back_btn.grab_focus()
+	controls_view.select(Bindings.active_device)
 
 func _sync_options_from_settings() -> void:
 	_update_language_buttons()
@@ -590,8 +489,10 @@ func _on_language_changed(_lang: String) -> void:
 	if load_view and load_view.visible:
 		_refresh_saves_list_for_loading()
 
+func _refresh_pause_hint() -> void:
+	pause_hint_lbl.text = Localization.t("pause.hint")
+
 func _apply_translations() -> void:
-	var inventory_ui = get_node("/root/Inventory").ui
 	pause_title_lbl.text = Localization.t("pause.title")
 	pause_subtitle_lbl.text = Localization.t("pause.subtitle")
 	continue_button.text = Localization.t("pause.continue")
@@ -599,7 +500,7 @@ func _apply_translations() -> void:
 	load_button.text = Localization.t("pause.load")
 	options_button.text = Localization.t("pause.options")
 	quit_button.text = Localization.t("pause.quit")
-	pause_hint_lbl.text = Localization.t("pause.hint")
+	_refresh_pause_hint()
 
 	save_title_lbl.text = Localization.t("pause.save.title")
 	save_subtitle_lbl.text = Localization.t("pause.save.subtitle")
@@ -626,10 +527,7 @@ func _apply_translations() -> void:
 	controls_button.text = Localization.t("opt.controls_btn")
 	options_back_btn.text = Localization.t("opt.back")
 
-	controls_title_lbl.text = Localization.t("ctrl.title")
-	controls_subtitle_lbl.text = Localization.t("ctrl.subtitle")
-	controls_back_btn.text = Localization.t("ctrl.back")
-	_populate_controls_content(inventory_ui, inventory_ui.gold)
+	controls_view.select(controls_view.device)
 	_update_language_buttons()
 
 func _on_music_check_toggled(toggled_on: bool) -> void:
@@ -703,6 +601,7 @@ func show_load_view() -> void:
 	delete_btn.disabled = true
 	
 	_refresh_saves_list_for_loading()
+	load_back_btn.grab_focus()
 
 func _refresh_saves_list_for_saving() -> void:
 	for child in saves_list_container.get_children():
@@ -867,17 +766,31 @@ func _on_delete_confirmed() -> void:
 	_refresh_saves_list_for_loading()
 
 func _input(event: InputEvent) -> void:
+	Bindings.observe(event)
+	if is_open and controls_view.visible and controls_view.busy():
+		if controls_view.handle(event):
+			get_viewport().set_input_as_handled()
+		return
 	if not is_open and get_tree().current_scene and get_tree().current_scene.is_in_group("title_screen"):
 		return
 	if get_node("/root/CabinTravel").confirmation_open: return
 	var reader := get_tree().get_first_node_in_group("cabin_reader")
 	if reader and reader.is_open: return
-	if event.is_action_pressed("release_mouse"):
+	if not is_open and (Inventory.is_open or QuestManager.is_journal_open or DialogueManager.is_open) and Bindings.is_navigation(event):
+		return
+	if is_open and save_view.visible and save_name_input.has_focus() and event is InputEventKey and not event.is_action_pressed("ui_cancel"):
+		return
+	var pause_pressed := Bindings.pressed(event, "release_mouse")
+	if is_open:
+		if Bindings.is_navigation(event): return
+		pause_pressed = pause_pressed or event.is_action_pressed("ui_cancel")
+	if pause_pressed:
 		get_viewport().set_input_as_handled()
 		if event.is_echo(): return
 		if is_open:
 			if controls_view and controls_view.visible:
 				show_options_view()
+				controls_button.grab_focus()
 			elif save_view.visible or load_view.visible or (options_view and options_view.visible):
 				show_main_view()
 			else:
@@ -902,6 +815,7 @@ func resume() -> void:
 	from_title = false
 	is_open = false
 	hide()
+	if controls_view.busy(): controls_view.cancel()
 	show_main_view()
 	if continue_button:
 		continue_button.release_focus()

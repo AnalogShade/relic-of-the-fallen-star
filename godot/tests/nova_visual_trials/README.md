@@ -1,5 +1,19 @@
 # Nova visual trials
 
+## Astral crest
+
+The live spell now uses a textured crest, a ground wake and GPU spray.
+The A/B/C capture scripts below use the archived `legacy_nova.gd` for
+reproducibility. The showcase and world capture use the current spell.
+To compare the old and new visuals with the same camera, use an isolated
+APPDATA and run Godot with `--path godot --fixed-fps 60 --disable-vsync --audio-driver Dummy --resolution 1920x1080 --script res://tests/nova_visual_trials/benchmark_nova.gd`.
+Append `-- --forest` for the world test. It suspends enemy movement and
+pre-marks targets as struck to avoid changing the scene between casts.
+Each version gets one warm-up and five measured casts in alternating order.
+Frame times include the scene. Both variants use the current environment shaders.
+
+## Previous experiments
+
 Isolated visual experiments, rendered with Godot 4.6.1 / OpenGL Compatibility.
 The first soft/blur experiments are preserved here for comparison.
 The later generated-alpha effect is now integrated into the production spell.

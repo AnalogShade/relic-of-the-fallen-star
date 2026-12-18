@@ -1,3 +1,10 @@
+# Astral crest
+
+`astral_crest.png` is the transparent VFX strip generated with imagegen from
+the approved water wave concept on December 18, 2026. It wraps around the
+curved band in `nova_crest.gdshader` and feeds the hand trails. Keep the
+alpha channel and mipmaps. The old annular texture below supplies the wake.
+
 # Nova energy alpha v1
 
 Created with the built-in image_gen tool, using transparent_background=true.

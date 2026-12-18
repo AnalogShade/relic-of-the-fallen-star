@@ -211,6 +211,7 @@ func _ready() -> void:
 			bag.set_open(not bag.is_open))
 	bag.changed.connect(_bag_changed)
 	Localization.language_changed.connect(_on_language_changed)
+	Bindings.prompts_changed.connect(_on_language_changed.bind(""))
 	set_open(false)
 
 func _row(parent: Control, gap := 12) -> HBoxContainer:
@@ -251,7 +252,7 @@ func _grid(parent: Control, cells: int) -> GridContainer:
 	for i in cells:
 		var btn := Button.new()
 		btn.custom_minimum_size = Vector2(72, 72)
-		btn.focus_mode = Control.FOCUS_NONE
+		btn.focus_mode = Control.FOCUS_ALL
 		btn.add_theme_stylebox_override("disabled", Art.plate(Art.SLOT, Color("766d62")))
 		btn.add_theme_stylebox_override("hover", Art.plate(Art.SLOT, Color(1.6,1.45,1.2)))
 		btn.add_theme_stylebox_override("pressed", Art.plate(Art.SLOT))
@@ -287,6 +288,7 @@ func _grid(parent: Control, cells: int) -> GridContainer:
 		marker.hide()
 		btn.set_meta("id", "")
 		btn.mouse_entered.connect(_inspect.bind(btn))
+		btn.focus_entered.connect(_inspect.bind(btn))
 		btn.pressed.connect(_activate.bind(btn))
 	return grid
 
@@ -343,7 +345,7 @@ func _inspect(btn: Button) -> void:
 		action.text = Localization.tf("inv.eat", [int(data.heal)])
 		action.disabled = health_bar.value >= health_bar.max_value
 	else:
-		action.text = Localization.t("inv.ingredient")
+		action.text = Localization.t("inv.quest_item" if data.get("quest_item", false) else "inv.ingredient")
 		action.disabled = true
 
 func _on_language_changed(_lang: String) -> void:
@@ -435,6 +437,8 @@ func show_inventory() -> void:
 	if character_view: character_view.hide()
 	if progression_view: progression_view.hide()
 	page_title.text = Localization.t("inv.title")
+	if panel.visible:
+		(current_slot if current_slot else character_button).grab_focus()
 
 func show_character() -> void:
 	if not bag.is_open: return
@@ -480,4 +484,7 @@ func show_attributes() -> void:
 	if character_view: character_view.hide()
 	page_title.text = Localization.t("inv.page_attributes")
 	progression_view.show()
-	if Progression.points > 0: progression_view.buttons.strength.grab_focus()
+	if Progression.points > 0:
+		progression_view.buttons.strength.grab_focus()
+	else:
+		progression_view.back_button.grab_focus()

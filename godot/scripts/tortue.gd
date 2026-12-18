@@ -4,6 +4,7 @@
 @export var walk_speed: float = 0.14
 @export var slope_align_speed: float = 5.0
 @export var ground_snap_speed: float = 12.0
+var reach := 2.4
 
 @onready var model: Node3D = $Model
 @onready var animator: AnimationPlayer = $Model/AnimationPlayer
@@ -11,6 +12,10 @@
 var curve: Curve3D
 var curve_length: float = 0.0
 var progress: float = 0.0
+const QUEST := "lost_turtle"
+@onready var journal := get_node("/root/QuestManager")
+@onready var bag := get_node("/root/Inventory")
+@onready var marker := preload("res://scenes/quest_marker.tscn").instantiate() as Label3D
 
 # Circuit le long de la rivière, remontant vers le centre/pont, puis s'enfonçant dans la forêt et bouclant.
 const WAYPOINTS_2D = [
@@ -32,16 +37,67 @@ const WAYPOINTS_2D = [
 ]
 
 func _ready() -> void:
-	_setup_curve()
+	add_child(marker)
+	marker.text = "◆"
+	marker.font_size = 58
+	marker.position.y = 1.05
+	marker.visibility_range_end = 30.0
+	marker.hide()
+	journal.quest_completed.connect(_on_quest_completed)
+	if journal.is_quest_completed(QUEST):
+		_return_home()
+		return
+	if bag.get_item_count("galet") > 0:
+		_ride_in_bag()
+		return
+	add_to_group("interactable")
+	_setup_curve(WAYPOINTS_2D)
 	_setup_animation()
 	_snap_initial_position()
 
-func _setup_curve() -> void:
+func can_interact() -> bool:
+	if not visible or not journal.is_quest_active(QUEST): return false
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	return player != null and global_position.distance_to(player.global_position) <= reach
+
+func interaction_text() -> String:
+	return Localization.t("world.carry_galet")
+
+func interact() -> void:
+	if not can_interact(): return
+	if not bag.add_item("galet"):
+		bag.ui.notify(Localization.t("inv.full"))
+		return
+	_ride_in_bag()
+	journal.complete_objective(QUEST, "find")
+
+func _ride_in_bag() -> void:
+	if is_in_group("interactable"): remove_from_group("interactable")
+	hide()
+	collision_layer = 0
+	set_physics_process(false)
+	animator.stop()
+
+func _on_quest_completed(id: String) -> void:
+	if id == QUEST: _return_home()
+
+func _return_home() -> void:
+	# Same turtle, now circling the warm patch between Gromm and the trail.
+	_setup_curve([Vector2(96.6, -74.7), Vector2(96.2, -74.1), Vector2(96.3, -73.5),
+		Vector2(96.9, -73.0), Vector2(97.5, -73.2), Vector2(97.6, -73.8), Vector2(97.2, -74.5)])
+	_snap_initial_position()
+	_setup_animation()
+	collision_layer = 4
+	marker.hide()
+	show()
+	set_physics_process(true)
+
+func _setup_curve(points: Array) -> void:
 	curve = Curve3D.new()
-	for p in WAYPOINTS_2D:
+	for p in points:
 		curve.add_point(Vector3(p.x, 0.0, p.y))
 	# Fermeture de la boucle
-	curve.add_point(Vector3(WAYPOINTS_2D[0].x, 0.0, WAYPOINTS_2D[0].y))
+	curve.add_point(Vector3(points[0].x, 0.0, points[0].y))
 	curve_length = curve.get_baked_length()
 	progress = 0.0
 
@@ -67,9 +123,10 @@ func _snap_initial_position() -> void:
 	var hit := space.intersect_ray(ray)
 	if not hit.is_empty():
 		global_position.y = hit.position.y
-		_align_to_surface(hit.normal, Vector3(0, 0, -1), 1.0)
+		_align_to_surface(hit.normal, (curve.sample_baked(0.6) - pt).normalized(), 1.0)
 
 func _physics_process(delta: float) -> void:
+	marker.visible = journal.is_quest_active(QUEST)
 	if curve_length <= 0.0:
 		return
 	

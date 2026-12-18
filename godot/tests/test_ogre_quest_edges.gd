@@ -100,6 +100,23 @@ func run() -> void:
 	guardian.interact()
 	await key(KEY_3)
 	check(guardian.state == "guard" and bag.equipped == Access.DART and bag.get_item_count(Access.DART) == 2, "Third dialogue choice prepares darts without automatically hitting the ogre")
+	var guard_post := guardian.global_position
+	var shot_position := player.global_position
+	await throw_dart_at(guardian.global_position + Vector3.UP * 1.8)
+	check(guardian.state in ["brace", "tackle", "brake"] and bag.get_item_count(Access.DART) == 1, "Visible close shot provokes a rush and spends exactly one dart")
+	player.set_physics_process(true)
+	await frames(16)
+	check(player.health == 5 and player.trip_remaining > 0.0, "A shoulder hit knocks Naël down with 5 HP")
+	check(guardian.global_position.distance_to(guard_post) > 0.5, "Ogre actually leaves his post")
+	check(not Access.has_fact(world, Access.SEDATED) and guardian.barrier.collision_layer == 1, "Failed shot leaves the passage guarded")
+	await frames(130)
+	check(player.global_position.distance_to(shot_position) > 3.0, "Charge projects Naël away")
+	check(guardian.state == "guard" and guardian.global_position.is_equal_approx(guard_post), "Ogre walks back to his post")
+	player.set_physics_process(false)
+	player.global_position = guard_post + cave.global_basis.z * 10.5 + Vector3.UP * 0.425
+	player.velocity = Vector3.ZERO
+	bag.add_item(Access.DART)
+	await frames(3)
 	await throw_dart_at(guardian.global_position + Vector3.UP * 1.8)
 	check(guardian.state == "drowsy" and bag.get_item_count(Access.DART) == 0 and bag.equipped == "", "Aimed impact retires the blowpipe and all spare darts")
 	var flight_path: String = save_mgr.save_game("Dart impact test","user://saves/ogre_flight_test.json")

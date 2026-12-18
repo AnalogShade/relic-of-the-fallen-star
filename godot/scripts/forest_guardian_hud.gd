@@ -35,23 +35,28 @@ func _ready() -> void:
 	arrow.position = Vector2(64, 29)
 	frame.add_child(arrow)
 
-func point_to(target: Vector3, origin: Vector3, count: int) -> void:
+func point_to_waypoint(target: Vector3, origin: Vector3, caption: String) -> void:
 	show()
 	bar.hide()
 	var offset := target - origin
-	var distance := roundi(offset.length())
+	label.text = caption
 	arrow.show()
 	var camera := get_viewport().get_camera_3d()
 	if camera:
 		var right := camera.global_basis.x
 		right.y = 0.0
 		arrow.rotation = atan2(offset.dot(right), offset.dot(Vector3.UP.cross(right)))
+
+func point_to(target: Vector3, origin: Vector3, count: int) -> void:
+	var distance := roundi(target.distance_to(origin))
+	var caption: String
 	if count < 3 and not Inventory.equipment.has("primordial_wave"):
-		label.text = Localization.tf("guardian.broods", [count, distance])
+		caption = Localization.tf("guardian.broods", [count, distance])
 	elif count < 3:
-		label.text = Localization.tf("guardian.hunt", [count, distance])
+		caption = Localization.tf("guardian.hunt", [count, distance])
 	else:
-		label.text = Localization.tf("guardian.path", [distance])
+		caption = Localization.tf("guardian.path", [distance])
+	point_to_waypoint(target, origin, caption)
 
 func show_grip(fraction: float) -> void:
 	show()

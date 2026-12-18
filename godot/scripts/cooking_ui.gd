@@ -28,6 +28,7 @@ func _ready() -> void:
 	layout.add_child(title_label)
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(600, 340)
+	scroll.follow_focus = true
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	layout.add_child(scroll)
 	recipes = VBoxContainer.new()
@@ -58,6 +59,8 @@ func open_menu(source: Node3D) -> void:
 
 func refresh() -> void:
 	if not visible: return
+	close_btn.text = Localization.t("cook.close")
+	close_btn.grab_focus()
 	for child in recipes.get_children():
 		recipes.remove_child(child)
 		child.queue_free()
@@ -82,6 +85,7 @@ func refresh() -> void:
 		cook.custom_minimum_size.y = 46
 		cook.pressed.connect(_cook.bind(str(recipe_id)))
 		recipes.add_child(cook)
+		if not cook.disabled and close_btn.has_focus(): cook.grab_focus()
 
 func _cook(recipe_id: String) -> void:
 	if not is_instance_valid(cauldron) or not cauldron.can_interact():

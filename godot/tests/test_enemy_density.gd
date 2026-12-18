@@ -22,7 +22,7 @@ func run():
 	check(bandits.size() == 24,"24 forest bandits: 4 original + 20 added")
 	check(spiders.size() == 10,"10 additional forest spiders")
 	check(world.get_node("ForetMalefique/Araignees").get_child_count() == 6,"6 original spiders preserved")
-	check(guard_start.is_equal_approx(Vector3(17,2.35,-56)),"Original stream/camp guard preserved")
+	check(guard_start.distance_to(Vector3(22,2.3,-59)) < 2.5 and get_nodes_in_group("camp_lookouts").size() == 3,"Three guards by the fire")
 	for enemy in get_nodes_in_group("enemies"):
 		if not str(enemy.name).begins_with("Bandit_Renfort_") and not enemy in spiders: enemy.set_physics_process(false)
 	for i in 20:
@@ -31,7 +31,8 @@ func run():
 	for enemy in bandits + spiders:
 		if not str(enemy.name).begins_with("Bandit_Renfort_") and not enemy in spiders: continue
 		check(enemy.is_on_floor(),str(enemy.name)+": grounded")
-		check(enemy.health > 0 and enemy.is_in_group("enemies"),str(enemy.name)+": living combat enemy")
+		var dormant: bool = enemy.state == "burrow" and enemy.collision_layer == 0 and not enemy.visual.visible
+		check(enemy.health > 0 and (dormant or enemy.is_in_group("enemies")),str(enemy.name)+": alive and targetable above ground")
 		check(enemy.global_position.distance_to(spawn)>20.0,str(enemy.name)+": outside player start")
 		check(enemy.global_position.x > -170 or enemy in spiders,str(enemy.name)+": castle threshold clear")
 		if str(enemy.name).begins_with("Bandit_Renfort_"):

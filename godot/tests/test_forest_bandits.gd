@@ -10,6 +10,7 @@ func frames(count: int) -> void:
 		await physics_frame
 		await process_frame
 func run() -> void:
+	set_meta("encounter_seed",147)
 	var world = load("res://scenes/world/open_world.tscn").instantiate()
 	root.add_child(world)
 	current_scene = world
@@ -33,7 +34,14 @@ func run() -> void:
 			var candidate: Vector3 = bandit.home + Vector3(cos(i*TAU/8),0,sin(i*TAU/8))*3.5
 			var ground = space.intersect_ray(PhysicsRayQueryParameters3D.create(candidate + Vector3.UP*3,candidate-Vector3.UP*4,1))
 			if ground.is_empty(): continue
+			if not "Terrain" in str(ground.collider.get_path()): continue
 			if ground.normal.y < 0.85: continue
+			var sweep := PhysicsShapeQueryParameters3D.new()
+			sweep.shape = bandit.get_node("CollisionShape3D").shape
+			sweep.collision_mask = 1
+			sweep.transform.origin = bandit.global_position + Vector3.UP*0.98
+			sweep.motion = ground.position - bandit.global_position
+			if space.cast_motion(sweep)[0] < 0.99: continue
 			var ray = PhysicsRayQueryParameters3D.create(bandit.global_position+Vector3.UP,ground.position+Vector3.UP,1)
 			if space.intersect_ray(ray).is_empty():
 				target = ground.position + Vector3.UP*0.425

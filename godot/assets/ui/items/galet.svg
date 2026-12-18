@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+ <defs>
+  <radialGradient id="shell" cx=".3" cy=".2" r=".85"><stop stop-color="#f9cc67"/><stop offset=".5" stop-color="#bc6a29"/><stop offset="1" stop-color="#5c331c"/></radialGradient>
+  <linearGradient id="leaf" x2=".35" y2="1"><stop stop-color="#dbef83"/><stop offset="1" stop-color="#44845a"/></linearGradient>
+ </defs>
+ <g transform="rotate(-12 96 96)" stroke="#302717" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="url(#leaf)">
+  <path d="M40 109 6 104 29 126M45 110Q13 151 32 153Q49 157 65 124M108 121Q142 162 141 136L128 102"/>
+  <path d="M112 94Q130 96 136 79C141 54 177 59 181 81Q187 104 160 107C143 106 153 126 126 131L97 125"/>
+  <path fill="#f4c96a" d="M31 109Q47 145 112 130L138 106Z"/>
+  <path fill="url(#shell)" d="M21 100Q29 46 80 44Q128 43 139 105Q99 125 21 100Z"/>
+  <path stroke="#663b1d" stroke-width="4" fill="none" d="M24 89 50 80 61 55 93 49 117 68 115 91 95 109M50 80 67 101 95 91 95 66 61 55M94 66 116 68M95 91 115 91 135 97M67 101 63 111"/>
+  <path fill="#e0a345" d="M18 98Q77 114 139 100L143 110Q70 130 16 108Z"/>
+  <path d="M76 125Q48 160 78 158L99 128" />
+  <circle cx="162" cy="81" r="6" fill="#242412"/><circle cx="164" cy="79" r="2.5" fill="white" stroke="none"/>
+  <path d="M166 96Q173 99 179 94" fill="none" stroke-width="3"/>
+  <path d="M38 72Q60 41 92 51M29 104 51 108" stroke="#ffe6a0" fill="none" stroke-width="4"/>
+ </g>
+</svg>

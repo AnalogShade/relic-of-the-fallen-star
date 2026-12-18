@@ -34,6 +34,10 @@ var dodge_side := 1.0
 var knockdown_duration := 0.0
 var knockdown_tilt := 0.0
 var status_label: Label3D
+var pose: SkeletonModifier3D
+var entrance: RefCounted
+var flinch: Tween
+var last_side := 1.0
 
 func setup(body, archetype: String) -> void:
 	actor = body
@@ -54,6 +58,10 @@ func setup(body, archetype: String) -> void:
 	status_label.position = actor.health_label.position + Vector3.UP * 0.38
 	actor.add_child(status_label)
 	status_label.hide()
+	pose = preload("res://scripts/enemy_pose.gd").new()
+	pose.kind = kind
+	var rig: Skeleton3D = actor.visual.find_child("Skeleton3D", true, false)
+	rig.add_child(pose)
 
 func _home() -> Vector3:
 	return actor.home if kind == "bandit" else actor.home_position
@@ -136,6 +144,8 @@ func start_attack(is_counter := false) -> void:
 	_enter("windup", windup, Localization.t("enemy.status.counter") if counter else (Localization.t("enemy.status.heavy") if heavy else Localization.t("enemy.status.attack")), Color(1, 0.65, 0.2))
 
 func tick(delta: float) -> bool:
+	if entrance and entrance.tick(delta):
+		return true
 	aggression = maxf(0.0, aggression - delta * float(profile.decay))
 	posture = maxf(0.0, posture - delta * 7.0)
 	stagger_guard = maxf(0.0, stagger_guard - delta)
@@ -330,6 +340,9 @@ func _move(dir: Vector3, speed: float, delta: float) -> bool:
 	return true
 
 func receive_hit(amount: float, source: Vector3, attack_kind: String) -> float:
+	if entrance:
+		entrance.interrupt(source)
+	_react(source, attack_kind)
 	var dealt := amount * (float(profile.opening) if phase == "recover" else 1.0)
 	aggression = minf(100.0, aggression + float(profile.anger))
 	var health_after: float = actor.health - dealt
@@ -375,3 +388,111 @@ func receive_hit(amount: float, source: Vector3, attack_kind: String) -> float:
 		status_label.modulate = Color(1, 0.65, 0.2)
 		status_label.show()
 	return dealt
+
+func _react(source: Vector3, attack_kind: String) -> void:
+	if flinch: flinch.kill()
+	pose.hit = 0.0
+	var impulse: Vector3 = (actor.global_position - source) * Vector3(1, 0, 1)
+	var local: Vector3 = actor.visual.global_basis.orthonormalized().inverse() * impulse.normalized()
+	pose.away = local if not local.is_zero_approx() else Vector3.FORWARD
+	last_side = signf(local.x) if absf(local.x) > 0.28 else -last_side
+	pose.side = last_side
+	# A visual response even on armoured hits. Leave interruption, launch and
+	# recovery entirely to the combat state machine.
+	if attack_kind.begins_with("dive_kick"): return
+	var power := 1.18 if attack_kind in ["nova", "fireball"] else 0.83
+	var duration := 0.43 if kind == "golem" else (0.23 if kind == "spider" else 0.31)
+	flinch = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	flinch.tween_property(pose, "hit", power, duration * 0.19)
+	flinch.tween_property(pose, "hit", -power * 0.15, duration * 0.5)
+	flinch.tween_property(pose, "hit", 0.0, duration * 0.31)
+
+func collapse(hold: float, fade_time: float) -> void:
+	if flinch: flinch.kill()
+	pose.hit = 0
+	_clear_knockdown_visual()
+	actor.velocity = Vector3.ZERO
+	actor.set_physics_process(false)
+	HitFeedback.clear_recoil(actor)
+	actor.remove_from_group("enemies")
+	actor.collision_layer = 0
+	actor.collision_mask = 0
+	actor.get_node("CollisionShape3D").set_deferred("disabled", true)
+	actor.health_label.hide()
+	status_label.hide()
+	actor.attack_audio_player.stop()
+	_settle_on_ground()
+	var anim: AnimationPlayer = actor.animator
+	anim.clear_queue()
+	anim.speed_scale = 1.0
+	var duration := 1.1
+	# Use the incoming direction for the roll, with a separate random draw
+	# from the AI stream so identical attacks don't always give the same fall.
+	match kind:
+		"bandit":
+			pose.death = ["back", "side", "knees"].pick_random()
+			anim.play("Death_Fall_Back" if pose.death == "back" else "Idle", 0.08)
+		"spider":
+			pose.death = ["over", "fold"].pick_random()
+			actor._play_anim(actor.walk_anim_name, 0.08, 0.35)
+			duration = 0.84
+		"golem":
+			pose.death = ["crush", "side"].pick_random()
+			actor._play_anim("rest_position", 0.10)
+			duration = 1.24
+	if pose.death == "back":
+		await anim.animation_finished
+	# Bind the whole sequence to the body. Leaving the room mid-fall must
+	# cancel the delayed burst and cleanup along with its owner.
+	var fall := create_tween()
+	if pose.death != "back":
+		fall.tween_property(pose, "fall", 1.0, duration)
+		if kind == "golem":
+			fall.parallel().tween_callback(burst.bind(actor.custom_scale)).set_delay(duration * 0.78)
+		fall.tween_callback(anim.pause)
+	fall.tween_interval(hold)
+	if fade_time > 0.0:
+		for mesh in actor.visual.find_children("*", "GeometryInstance3D", true, false):
+			fall.parallel().tween_property(mesh, "transparency", 1.0, fade_time).set_delay(hold)
+	fall.tween_callback(actor.queue_free)
+
+func _settle_on_ground() -> void:
+	# Physics stops on the fatal frame, sometimes mid-launch or balanced on
+	# the uphill rim of a wide collider. Land the visual along the slope.
+	var start: Vector3 = actor.global_position + Vector3.UP * 0.32
+	var ray := PhysicsRayQueryParameters3D.create(start, start - Vector3.UP*12, 1, [actor.get_rid()])
+	var ground: Dictionary = actor.get_world_3d().direct_space_state.intersect_ray(ray)
+	if ground.is_empty() or ground.normal.y < 0.62: return
+	var delta_y: float = ground.position.y - actor.global_position.y
+	var landing := create_tween().set_parallel(true)
+	var length := clampf(sqrt(absf(delta_y) * 0.1), 0.22, 0.78)
+	landing.tween_property(actor.visual, "position:y", delta_y, length).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	var tilt := Quaternion(Vector3.UP, ground.normal.normalized())
+	landing.tween_property(actor.visual, "quaternion", tilt * actor.visual.quaternion, length)
+
+func burst(size: float, at := Vector3.INF) -> void:
+	# Chips of rock / clods of earth follow a short ballistic arc.
+	var chips := CPUParticles3D.new()
+	var shard := PrismMesh.new()
+	shard.size = Vector3(0.125, 0.075, 0.092) * size
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("72625e") if kind == "golem" else Color("624734")
+	shard.material = mat
+	chips.mesh = shard
+	chips.amount = 23
+	chips.lifetime = 0.63
+	chips.one_shot = true
+	chips.explosiveness = 0.94
+	chips.direction = Vector3.UP
+	chips.spread = 74
+	chips.initial_velocity_min = 1.45
+	chips.initial_velocity_max = 3.65
+	chips.angular_velocity_min = -480
+	chips.angular_velocity_max = 480
+	chips.scale_amount_min = 0.38
+	chips.position.y = 0.19 * size
+	actor.add_child(chips)
+	chips.top_level = true
+	if at.is_finite(): chips.global_position = at + Vector3.UP * 0.16
+	chips.finished.connect(chips.queue_free)
+	chips.restart()

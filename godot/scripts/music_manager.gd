@@ -5,6 +5,7 @@ extends Node
 const DEFAULT_MUSIC_PATH := "res://assets/audio/music/main_music.mp3"
 const DEFAULT_VOLUME_DB := -14.0
 const CAVE_MUSIC_PATH := "res://assets/audio/music/cave_sous_la_pierre_noire.ogg"
+const COLOSSUS_MUSIC_PATH := "res://assets/audio/music/colosse_de_braise.ogg"
 const MAELOR_MUSIC_PATH := "res://assets/audio/music/la_lumiere_des_fenetres.ogg"
 const TRANSITION_SECONDS := 1.5
 const REGIONS = preload("res://scripts/music_regions.gd")
@@ -15,6 +16,8 @@ const REGION_HOLD := 1.0
 var player: AudioStreamPlayer
 var music_stream: AudioStream
 var cave_player: AudioStreamPlayer
+var colossus_player: AudioStreamPlayer
+var _battle := false
 var maelor_player: AudioStreamPlayer
 var _in_cave := false
 var _in_maelor := false
@@ -46,6 +49,7 @@ func _ready() -> void:
 	_active = player
 	_mix[player] = 1.0
 	cave_player = _create_location_player("CaveBGMPlayer", CAVE_MUSIC_PATH)
+	colossus_player = _create_location_player("ColossusBGMPlayer", COLOSSUS_MUSIC_PATH)
 	maelor_player = _create_location_player("MaelorBGMPlayer", MAELOR_MUSIC_PATH)
 	for id in REGIONS.TRACKS:
 		_regions[id] = _create_location_player(str(id).capitalize() + "BGMPlayer", REGIONS.TRACKS[id])
@@ -114,10 +118,17 @@ func _sync_location_music() -> void:
 		return
 	_in_cave = in_cave
 	_in_maelor = in_maelor
+	if not in_cave: _battle = false
 	if in_maelor or in_cave:
-		_fade_to(maelor_player if in_maelor else cave_player, TRANSITION_SECONDS)
+		_fade_to(maelor_player if in_maelor else (colossus_player if _battle else cave_player), TRANSITION_SECONDS)
 	else:
 		_select_region(_current_region(), TRANSITION_SECONDS)
+
+func colossus_battle(active: bool) -> void:
+	if _battle == active: return
+	_battle = active
+	if _in_cave:
+		_fade_to(colossus_player if active else cave_player, 0.68 if active else 1.8)
 
 func _fade_to(target: AudioStreamPlayer, duration: float) -> void:
 	if target == _active:
@@ -140,13 +151,18 @@ func _crossfade(progress: float, initial: Dictionary) -> void:
 func _play_active_location_music() -> void:
 	if not _active.playing:
 		_active.play(_positions.get(_active, 0.0))
-		_active.stream_paused = _paused
+	_active.stream_paused = _paused
 
 func _stop_inactive_location_music() -> void:
 	for track in _mix:
-		if track == player or track == _active or not track.playing:
+		if track == _active or not track.playing:
 			continue
-		if track != cave_player and track != maelor_player:
+		if track == player:
+			# Keep the stream position without decoding a silent MP3 throughout
+			# a region, interior or boss encounter.
+			player.stream_paused = true
+			continue
+		if track != cave_player and track != maelor_player and track != colossus_player:
 			_positions[track] = track.get_playback_position()
 		track.stop()
 
@@ -170,7 +186,7 @@ func load_and_play(path: String) -> void:
 		push_warning("[MusicManager] Fichier musical introuvable : %s" % path)
 
 func _on_music_finished() -> void:
-	if player and player.stream:
+	if player and player.stream and not _music_stopped and _active == player:
 		player.play()
 
 func play_music() -> void:
@@ -182,8 +198,6 @@ func play_music() -> void:
 			_transition.kill()
 		_crossfade(1.0, _mix)
 		_music_stopped = false
-	if player and not player.playing:
-		player.play()
 	_play_active_location_music()
 
 func stop_music() -> void:
@@ -201,7 +215,7 @@ func pause_music() -> void:
 func resume_music() -> void:
 	_paused = false
 	for music_player in _mix:
-		music_player.stream_paused = false
+		music_player.stream_paused = music_player == player and _active != player and _mix[player] == 0.0
 
 func set_volume_db(value: float) -> void:
 	_volume_db = value
@@ -211,4 +225,4 @@ func get_volume_db() -> float:
 	return _volume_db
 
 func is_playing() -> bool:
-	return player.playing if player else false
+	return _active.playing if _active else false

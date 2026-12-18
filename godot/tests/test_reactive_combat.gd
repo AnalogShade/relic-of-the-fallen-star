@@ -35,10 +35,30 @@ func run() -> void:
 	await frames(3)
 	for archetype in ["bandit", "golem", "araignee"]:
 		await exercise(archetype)
+	await check_falls()
 	world.queue_free()
 	await frames(3)
 	print("REACTIVE_COMBAT_RESULT: %d failures" % failures.size())
 	quit(0 if failures.is_empty() else 1)
+
+func check_falls() -> void:
+	seed(983)
+	for kind in ["golem", "araignee"]:
+		var falls := {}
+		var corpses := []
+		for i in 10:
+			var enemy = load("res://scenes/%s.tscn" % kind).instantiate()
+			enemy.position = Vector3(i*2-10, 1.45, 7)
+			world.add_child(enemy)
+			enemy.take_damage(999, enemy.position + Vector3.RIGHT, "fireball")
+			falls[enemy.combat.pose.death] = true
+			corpses.append(enemy)
+		check(falls.size() == 2, kind + ": both collapse animations used")
+		check(corpses.all(func(e): return not e.is_in_group("enemies") and e.collision_layer == 0),kind + ": no dead targets or obstacles")
+		await frames(84)
+		check(corpses.all(func(e): return e.combat.pose.fall == 1.0 and absf(e.visual.global_position.y) < 0.04),kind + ": airborne kills land on the terrain")
+		await frames(238)
+		check(corpses.all(func(e): return not is_instance_valid(e)),kind + ": bodies fade and are freed")
 
 func exercise(archetype: String) -> void:
 	var enemy = load("res://scenes/%s.tscn" % archetype).instantiate()
@@ -55,6 +75,9 @@ func exercise(archetype: String) -> void:
 	combat.start_attack()
 	check(combat.phase == "windup" and player.health == 100, archetype + ": anticipation without immediate damage")
 	enemy.take_damage(25, player.position)
+	check(combat.pose.away.z < -0.9, archetype + ": recoil pose follows blow direction")
+	await frames(3)
+	check(combat.pose.hit > 0, archetype + ": bone reaction active while hit is fresh")
 	check(enemy.health == 975, archetype + ": hit always deals damage")
 	check(enemy.get_meta("hit_recoil_time", 0.0) > 0.0, archetype + ": damage starts physical recoil")
 	var feedback = enemy.get_node("HitFeedback")

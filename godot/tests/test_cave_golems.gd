@@ -68,6 +68,7 @@ func _test_archetypes() -> void:
 	check(is_equal_approx(standard.custom_scale, 1.05), "Standard archetype sets custom_scale to 1.05")
 	check(standard.max_health == 100.0, "Standard archetype max_health is 100")
 	check(standard.damage == 12.0, "Standard archetype damage is 12")
+	check(petit.collision_shape.shape != grand.collision_shape.shape and is_equal_approx(petit.collision_shape.shape.radius, 0.336), "Spawning other sizes preserves the small golem's own collider")
 
 	# Animations check
 	var anim: AnimationPlayer = standard.find_child("AnimationPlayer", true, false)
@@ -116,18 +117,36 @@ func _test_cave_deployment() -> void:
 		check(petits >= 3, "Multiple Petits Golems present (%d)" % petits)
 		check(standards >= 3, "Multiple Standards Golems present (%d)" % standards)
 		check(grands >= 2, "Multiple Grands Golems present (%d)" % grands)
+		var stones := golems_node.get_children().filter(func(g): return g.state == "stone")
+		check(stones.size() == 5, "One concealed golem per room after the landing")
 
-		# Check dispersion: player at entrance only triggers nearby enemies, not distant ones
+		# Watch a full patrol from the arrival point, then go down the ramp.
 		var player: CharacterBody3D = cave.get_node_or_null("Player") as CharacterBody3D
 		check(player != null, "Player present in cave")
-		await frames(20)
-
-		var chasing := 0
-		for child in golems_node.get_children():
-			if child is CharacterBody3D and child.state == "chase":
-				chasing += 1
-		print("ENEMIES CHASING AT ENTRANCE: ", chasing)
-		check(chasing <= 1, "Enemies are dispersed; player is not swarmed at entrance (chasing=%d)" % chasing)
+		var first = golems_node.get_node("Golem_Seuil_1")
+		var peaceful := true
+		var patrolling := false
+		for i in 30:
+			await frames(30)
+			for child in golems_node.get_children():
+				if child.state not in ["patrol", "wait", "stone"]:
+					peaceful = false
+			if first.animator.current_animation == "marche" and first.animator.get_playing_speed() > 0.5:
+				patrolling = true
+		check(peaceful and player.health == player.max_health, "No aggression through 15 seconds of observation")
+		check(patrolling, "First golem keeps patrolling while the player looks around")
+		player.global_position = Vector3(23.5, 8.2, -32)
+		await frames(30)
+		check(first.state == "chase", "Walking onto the ramp triggers normal pursuit")
+		var rate: float = first.animator.get_playing_speed()
+		check(rate > 0.8 and rate <= 1.65, "Small golem pursues with a measured stride (%.2f cycles/s)" % rate)
+		var sleeper = stones[-1]
+		player.set_physics_process(false)
+		player.global_position = sleeper.global_position + Vector3(0,0.5,2.2)
+		await frames(14)
+		check(sleeper.combat.entrance.alert and sleeper.combat.phase.is_empty(),"Stone wakes before attacking")
+		await frames(72)
+		check(sleeper.combat.pose.rest == 0 and sleeper.state != "stone","Stone resumes combat")
 
 	cave.queue_free()
 	await process_frame
@@ -135,6 +154,7 @@ func _test_cave_deployment() -> void:
 func _test_combat_mechanics() -> void:
 	var arena := Node3D.new()
 	root.add_child(arena)
+	current_scene = arena
 
 	# Ground floor
 	var floor_body := StaticBody3D.new()
@@ -185,8 +205,22 @@ func _test_combat_mechanics() -> void:
 	# Test Petit Golem elimination message
 	var petit: CharacterBody3D = golem_scene.instantiate()
 	petit.golem_type = "petit"
+	petit.position = Vector3(0, 0, 5.0)
 	arena.add_child(petit)
 	await frames(5)
+	var wall := StaticBody3D.new()
+	var barrier := CollisionShape3D.new()
+	var obstacle := BoxShape3D.new()
+	obstacle.size = Vector3(8, 3, 0.3)
+	barrier.shape = obstacle
+	wall.position = Vector3(0, 1.5, 4.0)
+	wall.add_child(barrier)
+	arena.add_child(wall)
+	petit.state = "patrol"
+	petit.patrol_points.assign([Vector3.ZERO])
+	petit.sight_timer = 0.0
+	await frames(60)
+	check(petit.animator.current_animation == "marche" and absf(petit.animator.get_playing_speed()) < 0.05, "Blocked feet stop cycling against a wall")
 	petit.take_damage(100.0, player.global_position)
 	var petit_name: String = petit.enemy_name if "enemy_name" in petit else "Bandit"
 	var feedback: String = "%s éliminé !" % petit_name if petit.health <= 0.0 else "Coup de griffe"

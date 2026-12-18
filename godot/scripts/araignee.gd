@@ -362,7 +362,15 @@ func take_damage(amount: float, source: Vector3, attack_kind: String = "claw") -
 			sight_memory = 8.0
 			return
 		corrupted_carapace = false
-		if is_instance_valid(corruption_shell): corruption_shell.queue_free()
+		if is_instance_valid(corruption_shell):
+			# The shield breaks here even as the spider recoils.
+			corruption_shell.top_level = true
+			corruption_shell.set_meta("ignore_hit_flash", true)
+			var burst := corruption_shell.create_tween().set_parallel()
+			burst.tween_property(corruption_shell,"scale",corruption_shell.scale*1.65,0.34).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			var shield_skin := corruption_shell.material_override as ShaderMaterial
+			burst.tween_method(func(t: float): shield_skin.set_shader_parameter("rupture",t),0.01,1.0,0.34)
+			burst.chain().tween_callback(corruption_shell.queue_free)
 		var bag := get_node_or_null("/root/Inventory")
 		if bag: bag.ui.notify(Localization.t("enemy.carapace_broken"))
 	
@@ -386,17 +394,4 @@ func take_damage(amount: float, source: Vector3, attack_kind: String = "claw") -
 func _die() -> void:
 	state = "dead"
 	defeated.emit()
-	combat.status_label.hide()
-	set_physics_process(false)
-	
-	if collision_shape:
-		collision_shape.set_deferred("disabled", true)
-		
-	if health_label:
-		health_label.text = Localization.tf("enemy.spider_dead", [Localization.enemy_name(enemy_name)])
-		
-	var tween := create_tween()
-	if visual:
-		tween.tween_property(visual, "position:y", -0.5 * spider_scale, 1.2)
-		tween.parallel().tween_property(visual, "scale", visual.scale * 0.7, 1.2)
-	tween.tween_callback(queue_free)
+	combat.collapse(2.3, 0.65)
